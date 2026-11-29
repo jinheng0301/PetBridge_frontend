@@ -556,4 +556,114 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get room_left_notice => 'このルームから退出しました';
+
+  @override
+  String get chat_notice_title => 'お部屋のお知らせ';
+
+  @override
+  String get chat_no_messages => 'まだメッセージはありません';
+
+  @override
+  String chat_preview_mine(String text) {
+    return '自分：$text';
+  }
+
+  @override
+  String chat_preview_from(String name, String text) {
+    return '$name：$text';
+  }
+
+  @override
+  String get chat_solo_body => '友だちを招待すると、ここでチャットできます';
+
+  @override
+  String get chat_notice_alone => 'お部屋にいるのはあなただけなので、まだお知らせを送れません';
+
+  @override
+  String chat_dm_hint(String name) {
+    return '$nameさんにメッセージ';
+  }
+
+  @override
+  String get chat_notice_hint => 'みんなにお知らせを送る';
+
+  @override
+  String get chat_send => '送信';
+
+  @override
+  String get chat_me => '自分';
+
+  @override
+  String get chat_new_messages => '新着メッセージ';
+
+  @override
+  String get chat_peer_left => '相手はこのお部屋を退出しました';
+
+  @override
+  String chat_too_long(int n) {
+    return '$n文字オーバー';
+  }
+
+  @override
+  String get chat_translating => '翻訳中';
+
+  @override
+  String get chat_translation_failed => '今は翻訳できません';
+
+  @override
+  String get chat_view_polished => '推敲';
+
+  @override
+  String get chat_view_translated => '翻訳';
+
+  @override
+  String get chat_view_original => '原文';
+
+  @override
+  String get chat_polish_button => 'AI で推敲';
+
+  @override
+  String get chat_polishing => '推敲中';
+
+  @override
+  String get chat_not_polished => '推敲なし';
+
+  @override
+  String get chat_polish_toggle => '推敲';
+
+  @override
+  String get chat_polish_used_up => '今日の推敲回数を使い切りました';
+
+  @override
+  String get chat_sending => '送信中';
+
+  @override
+  String get chat_queued => '送信待ち';
+
+  @override
+  String get chat_failed => '送信失敗。タップで再試行';
+
+  @override
+  String get chat_undelivered => 'メッセージを届けられませんでした';
+
+  @override
+  String get chat_delete_unsent => '削除';
+
+  @override
+  String get chat_dm_restricted => '未成年と成人は個別にメッセージをやり取りできません';
+
+  @override
+  String get chat_rate_limited => '送信が早すぎます。しばらくしてからお試しください';
+
+  @override
+  String get chat_notice_daily => 'このお部屋で今日送れるお知らせの上限に達しました。明日またお試しください';
+
+  @override
+  String get err_QUOTA_daily => '今日の推敲回数を使い切りました。明日またお試しください';
+
+  @override
+  String get err_QUOTA_minute => 'リクエストが多すぎます。しばらくしてからお試しください';
+
+  @override
+  String get err_QUOTA_unavailable => '推敲は現在ご利用いただけません';
 }

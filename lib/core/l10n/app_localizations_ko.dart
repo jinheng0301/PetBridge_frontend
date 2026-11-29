@@ -558,4 +558,114 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get room_left_notice => '이 방에서 나갔어요';
+
+  @override
+  String get chat_notice_title => '방 알림';
+
+  @override
+  String get chat_no_messages => '아직 메시지가 없어요';
+
+  @override
+  String chat_preview_mine(String text) {
+    return '나: $text';
+  }
+
+  @override
+  String chat_preview_from(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get chat_solo_body => '친구를 초대하면 여기서 대화할 수 있어요';
+
+  @override
+  String get chat_notice_alone => '방에 혼자 있어서 아직 알림을 보낼 수 없어요';
+
+  @override
+  String chat_dm_hint(String name) {
+    return '$name 님에게 메시지 보내기';
+  }
+
+  @override
+  String get chat_notice_hint => '모두에게 알림 보내기';
+
+  @override
+  String get chat_send => '보내기';
+
+  @override
+  String get chat_me => '나';
+
+  @override
+  String get chat_new_messages => '새 메시지';
+
+  @override
+  String get chat_peer_left => '상대방이 이 방을 나갔어요';
+
+  @override
+  String chat_too_long(int n) {
+    return '$n자 초과';
+  }
+
+  @override
+  String get chat_translating => '번역 중';
+
+  @override
+  String get chat_translation_failed => '지금은 번역할 수 없어요';
+
+  @override
+  String get chat_view_polished => '다듬은 글';
+
+  @override
+  String get chat_view_translated => '번역';
+
+  @override
+  String get chat_view_original => '원문';
+
+  @override
+  String get chat_polish_button => 'AI로 다듬기';
+
+  @override
+  String get chat_polishing => '다듬는 중';
+
+  @override
+  String get chat_not_polished => '다듬지 않음';
+
+  @override
+  String get chat_polish_toggle => '다듬기';
+
+  @override
+  String get chat_polish_used_up => '오늘의 다듬기 횟수를 다 썼어요';
+
+  @override
+  String get chat_sending => '보내는 중';
+
+  @override
+  String get chat_queued => '전송 대기 중';
+
+  @override
+  String get chat_failed => '전송 실패. 탭하여 다시 시도';
+
+  @override
+  String get chat_undelivered => '메시지를 전달하지 못했어요';
+
+  @override
+  String get chat_delete_unsent => '삭제';
+
+  @override
+  String get chat_dm_restricted => '미성년자와 성인은 서로 메시지를 보낼 수 없어요';
+
+  @override
+  String get chat_rate_limited => '너무 빨리 보내고 있어요. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String get chat_notice_daily => '이 방에서 오늘 보낼 수 있는 알림을 모두 보냈어요. 내일 다시 시도해 주세요';
+
+  @override
+  String get err_QUOTA_daily => '오늘의 다듬기 횟수를 다 썼어요. 내일 다시 시도해 주세요';
+
+  @override
+  String get err_QUOTA_minute => '요청이 너무 많아요. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String get err_QUOTA_unavailable => '지금은 다듬기를 사용할 수 없어요';
 }

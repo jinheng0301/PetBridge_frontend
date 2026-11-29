@@ -610,4 +610,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get room_left_notice => 'You\'ve left this room';
+
+  @override
+  String get chat_notice_title => 'Room notices';
+
+  @override
+  String get chat_no_messages => 'No messages yet';
+
+  @override
+  String chat_preview_mine(String text) {
+    return 'You: $text';
+  }
+
+  @override
+  String chat_preview_from(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get chat_solo_body => 'Invite friends to chat here';
+
+  @override
+  String get chat_notice_alone =>
+      'You\'re alone here, so there\'s no one to notify';
+
+  @override
+  String chat_dm_hint(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String get chat_notice_hint => 'Post a notice to everyone';
+
+  @override
+  String get chat_send => 'Send';
+
+  @override
+  String get chat_me => 'You';
+
+  @override
+  String get chat_new_messages => 'New messages';
+
+  @override
+  String get chat_peer_left => 'They have left this room';
+
+  @override
+  String chat_too_long(int n) {
+    return '$n over the limit';
+  }
+
+  @override
+  String get chat_translating => 'Translating';
+
+  @override
+  String get chat_translation_failed => 'Can\'t translate right now';
+
+  @override
+  String get chat_view_polished => 'Polished';
+
+  @override
+  String get chat_view_translated => 'Translation';
+
+  @override
+  String get chat_view_original => 'Original';
+
+  @override
+  String get chat_polish_button => 'Polish with AI';
+
+  @override
+  String get chat_polishing => 'Polishing';
+
+  @override
+  String get chat_not_polished => 'Not polished';
+
+  @override
+  String get chat_polish_toggle => 'Polish';
+
+  @override
+  String get chat_polish_used_up => 'You\'ve used today\'s polishes';
+
+  @override
+  String get chat_sending => 'Sending';
+
+  @override
+  String get chat_queued => 'Waiting to send';
+
+  @override
+  String get chat_failed => 'Not sent. Tap to retry';
+
+  @override
+  String get chat_undelivered => 'Message couldn\'t be delivered';
+
+  @override
+  String get chat_delete_unsent => 'Delete';
+
+  @override
+  String get chat_dm_restricted =>
+      'Minors and adults can\'t message each other';
+
+  @override
+  String get chat_rate_limited => 'You\'re sending too fast. Try again later';
+
+  @override
+  String get chat_notice_daily =>
+      'You\'ve reached today\'s notices in this room. Try again tomorrow';
+
+  @override
+  String get err_QUOTA_daily => 'No polishes left today. Try again tomorrow';
+
+  @override
+  String get err_QUOTA_minute => 'Too many requests. Try again later';
+
+  @override
+  String get err_QUOTA_unavailable => 'Polishing is unavailable';
 }

@@ -66,4 +66,68 @@ void main() {
     );
     expect(RoomDetail.fromJson(room(own: false)).regenRemainingToday, isNull);
   });
+
+  Map<String, Object?> message({
+    String? clientMsgId,
+    Map<String, Object?>? delivery,
+  }) => {
+    'id': '0193a1b2-0000-7000-8000-000000000001',
+    'room_id': '6f1c2a9e-3b7d-4c1e-9a2f-1d2e3f4a5b6c',
+    'sender': {
+      'user_id': '7a1c2a9e-3b7d-4c1e-9a2f-1d2e3f4a5b6c',
+      'nickname': 'Aki',
+      'pet_type': 'happy_shiba',
+    },
+    'scope': 'dm',
+    'to_user_id': '8b1c2a9e-3b7d-4c1e-9a2f-1d2e3f4a5b6c',
+    'kind': 'text',
+    'phrase_id': null,
+    'src_lang': 'ja',
+    'text': 'おはよう',
+    'client_msg_id': clientMsgId,
+    'polish_requested': false,
+    'created_at': '2026-11-25T01:02:03.456Z',
+    'delivery': delivery,
+  };
+
+  test('MessageView decodes the sender view with null delivery', () {
+    final view = MessageView.fromJson(message(clientMsgId: 'c1'));
+
+    expect(view.clientMsgId, 'c1');
+    expect(view.delivery, isNull);
+    expect(view.scope, MessageViewScope.dm);
+  });
+
+  test('MessageView decodes a receiver view', () {
+    final view = MessageView.fromJson(
+      message(
+        delivery: {
+          'id': '0193a1b2-0000-7000-8000-000000000002',
+          'target_lang': 'en',
+          'base_text': null,
+          'translation_status': 'pending',
+          'polished_text': null,
+          'polish_status': 'none',
+        },
+      ),
+    );
+
+    expect(view.clientMsgId, isNull);
+    expect(
+      view.delivery?.translationStatus,
+      DeliveryViewTranslationStatus.pending,
+    );
+    expect(view.delivery?.baseText, isNull);
+    expect(view.delivery?.polishStatus, DeliveryViewPolishStatus.none);
+  });
+
+  test('MessagePage decodes an empty page', () {
+    final page = MessagePage.fromJson(const {
+      'items': <Object?>[],
+      'has_more': false,
+    });
+
+    expect(page.items, isEmpty);
+    expect(page.hasMore, isFalse);
+  });
 }

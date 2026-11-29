@@ -554,6 +554,116 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get room_left_notice => '你已离开该小屋';
+
+  @override
+  String get chat_notice_title => '小屋通知';
+
+  @override
+  String get chat_no_messages => '还没有消息';
+
+  @override
+  String chat_preview_mine(String text) {
+    return '我：$text';
+  }
+
+  @override
+  String chat_preview_from(String name, String text) {
+    return '$name：$text';
+  }
+
+  @override
+  String get chat_solo_body => '邀请朋友后就能在这里聊天';
+
+  @override
+  String get chat_notice_alone => '小屋里只有你一个人，还不能发通知';
+
+  @override
+  String chat_dm_hint(String name) {
+    return '对 $name 说…';
+  }
+
+  @override
+  String get chat_notice_hint => '发一条通知给全屋…';
+
+  @override
+  String get chat_send => '发送';
+
+  @override
+  String get chat_me => '我';
+
+  @override
+  String get chat_new_messages => '有新消息';
+
+  @override
+  String get chat_peer_left => 'TA 已离开这间小屋';
+
+  @override
+  String chat_too_long(int n) {
+    return '超出 $n 字';
+  }
+
+  @override
+  String get chat_translating => '翻译中';
+
+  @override
+  String get chat_translation_failed => '暂无法翻译';
+
+  @override
+  String get chat_view_polished => '润色';
+
+  @override
+  String get chat_view_translated => '译文';
+
+  @override
+  String get chat_view_original => '原文';
+
+  @override
+  String get chat_polish_button => '让 AI 润色';
+
+  @override
+  String get chat_polishing => '润色中';
+
+  @override
+  String get chat_not_polished => '未润色';
+
+  @override
+  String get chat_polish_toggle => '润色';
+
+  @override
+  String get chat_polish_used_up => '今天的润色次数用完了';
+
+  @override
+  String get chat_sending => '发送中';
+
+  @override
+  String get chat_queued => '待发送';
+
+  @override
+  String get chat_failed => '发送失败，点按重试';
+
+  @override
+  String get chat_undelivered => '消息未能送达';
+
+  @override
+  String get chat_delete_unsent => '删除';
+
+  @override
+  String get chat_dm_restricted => '未成年人与成年人之间不能私聊';
+
+  @override
+  String get chat_rate_limited => '发得太快了，稍后再试';
+
+  @override
+  String get chat_notice_daily => '今天在这间小屋的通知已经发满了，明天再来';
+
+  @override
+  String get err_QUOTA_daily => '今天的润色次数用完了，明天再来';
+
+  @override
+  String get err_QUOTA_minute => '太频繁了，稍后再试';
+
+  @override
+  String get err_QUOTA_unavailable => '润色暂时不可用';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -1105,6 +1215,116 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get room_left_notice => '你已离开该小屋';
+
+  @override
+  String get chat_notice_title => '小屋通知';
+
+  @override
+  String get chat_no_messages => '还没有消息';
+
+  @override
+  String chat_preview_mine(String text) {
+    return '我：$text';
+  }
+
+  @override
+  String chat_preview_from(String name, String text) {
+    return '$name：$text';
+  }
+
+  @override
+  String get chat_solo_body => '邀请朋友后就能在这里聊天';
+
+  @override
+  String get chat_notice_alone => '小屋里只有你一个人，还不能发通知';
+
+  @override
+  String chat_dm_hint(String name) {
+    return '对 $name 说…';
+  }
+
+  @override
+  String get chat_notice_hint => '发一条通知给全屋…';
+
+  @override
+  String get chat_send => '发送';
+
+  @override
+  String get chat_me => '我';
+
+  @override
+  String get chat_new_messages => '有新消息';
+
+  @override
+  String get chat_peer_left => 'TA 已离开这间小屋';
+
+  @override
+  String chat_too_long(int n) {
+    return '超出 $n 字';
+  }
+
+  @override
+  String get chat_translating => '翻译中';
+
+  @override
+  String get chat_translation_failed => '暂无法翻译';
+
+  @override
+  String get chat_view_polished => '润色';
+
+  @override
+  String get chat_view_translated => '译文';
+
+  @override
+  String get chat_view_original => '原文';
+
+  @override
+  String get chat_polish_button => '让 AI 润色';
+
+  @override
+  String get chat_polishing => '润色中';
+
+  @override
+  String get chat_not_polished => '未润色';
+
+  @override
+  String get chat_polish_toggle => '润色';
+
+  @override
+  String get chat_polish_used_up => '今天的润色次数用完了';
+
+  @override
+  String get chat_sending => '发送中';
+
+  @override
+  String get chat_queued => '待发送';
+
+  @override
+  String get chat_failed => '发送失败，点按重试';
+
+  @override
+  String get chat_undelivered => '消息未能送达';
+
+  @override
+  String get chat_delete_unsent => '删除';
+
+  @override
+  String get chat_dm_restricted => '未成年人与成年人之间不能私聊';
+
+  @override
+  String get chat_rate_limited => '发得太快了，稍后再试';
+
+  @override
+  String get chat_notice_daily => '今天在这间小屋的通知已经发满了，明天再来';
+
+  @override
+  String get err_QUOTA_daily => '今天的润色次数用完了，明天再来';
+
+  @override
+  String get err_QUOTA_minute => '太频繁了，稍后再试';
+
+  @override
+  String get err_QUOTA_unavailable => '润色暂时不可用';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1656,4 +1876,114 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get room_left_notice => '你已離開該小屋';
+
+  @override
+  String get chat_notice_title => '小屋通知';
+
+  @override
+  String get chat_no_messages => '還沒有訊息';
+
+  @override
+  String chat_preview_mine(String text) {
+    return '我：$text';
+  }
+
+  @override
+  String chat_preview_from(String name, String text) {
+    return '$name：$text';
+  }
+
+  @override
+  String get chat_solo_body => '邀請朋友後就能在這裡聊天';
+
+  @override
+  String get chat_notice_alone => '小屋裡只有你一個人，還不能發通知';
+
+  @override
+  String chat_dm_hint(String name) {
+    return '對 $name 說…';
+  }
+
+  @override
+  String get chat_notice_hint => '發一則通知給全屋…';
+
+  @override
+  String get chat_send => '傳送';
+
+  @override
+  String get chat_me => '我';
+
+  @override
+  String get chat_new_messages => '有新訊息';
+
+  @override
+  String get chat_peer_left => '對方已離開這間小屋';
+
+  @override
+  String chat_too_long(int n) {
+    return '超出 $n 字';
+  }
+
+  @override
+  String get chat_translating => '翻譯中';
+
+  @override
+  String get chat_translation_failed => '暫時無法翻譯';
+
+  @override
+  String get chat_view_polished => '潤飾';
+
+  @override
+  String get chat_view_translated => '譯文';
+
+  @override
+  String get chat_view_original => '原文';
+
+  @override
+  String get chat_polish_button => '讓 AI 潤飾';
+
+  @override
+  String get chat_polishing => '潤飾中';
+
+  @override
+  String get chat_not_polished => '未潤飾';
+
+  @override
+  String get chat_polish_toggle => '潤飾';
+
+  @override
+  String get chat_polish_used_up => '今天的潤飾次數用完了';
+
+  @override
+  String get chat_sending => '傳送中';
+
+  @override
+  String get chat_queued => '待傳送';
+
+  @override
+  String get chat_failed => '傳送失敗，點一下重試';
+
+  @override
+  String get chat_undelivered => '訊息未能送達';
+
+  @override
+  String get chat_delete_unsent => '刪除';
+
+  @override
+  String get chat_dm_restricted => '未成年人與成年人之間不能私訊';
+
+  @override
+  String get chat_rate_limited => '發得太快了，請稍後再試';
+
+  @override
+  String get chat_notice_daily => '今天在這間小屋的通知已經發滿了，明天再來';
+
+  @override
+  String get err_QUOTA_daily => '今天的潤飾次數用完了，明天再來';
+
+  @override
+  String get err_QUOTA_minute => '太頻繁了，請稍後再試';
+
+  @override
+  String get err_QUOTA_unavailable => '潤飾暫時無法使用';
 }

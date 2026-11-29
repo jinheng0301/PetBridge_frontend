@@ -26,5 +26,20 @@ String localizedError(AppLocalizations l, AppFailure f) => switch (f.code) {
   'NOT_ROOM_OWNER' => l.err_NOT_ROOM_OWNER,
   'OWNER_CANNOT_LEAVE' => l.err_OWNER_CANNOT_LEAVE,
   'ROOM_NOT_FOUND' => l.err_ROOM_NOT_FOUND,
+  'CONTENT_BLOCKED' => _contentBlocked(l, f),
+  'QUOTA_EXCEEDED' => switch (f.details['reason']) {
+    'daily_quota' => l.err_QUOTA_daily,
+    'minute_limit' => l.err_QUOTA_minute,
+    _ => l.err_QUOTA_unavailable,
+  },
   _ => l.err_UNKNOWN,
 };
+
+/// Without `fields` a message was refused; onboarding names `nickname`.
+String _contentBlocked(AppLocalizations l, AppFailure f) {
+  if (!f.details.containsKey('fields')) return l.chat_undelivered;
+  final fields = f.details['fields'];
+  return fields is List && fields.contains('nickname')
+      ? l.onb_nickname_err_server
+      : l.err_UNKNOWN;
+}

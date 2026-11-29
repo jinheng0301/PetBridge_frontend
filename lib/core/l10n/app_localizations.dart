@@ -1141,6 +1141,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ve left this room'**
   String get room_left_notice;
+
+  /// Title of the room notice board, in the chat list and on its page.
+  ///
+  /// In en, this message translates to:
+  /// **'Room notices'**
+  String get chat_notice_title;
+
+  /// Preview of a conversation with no messages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get chat_no_messages;
+
+  /// Chat list preview of a message the user sent.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String chat_preview_mine(String text);
+
+  /// Chat list preview of a room notice someone else posted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {text}'**
+  String chat_preview_from(String name, String text);
+
+  /// Chat tab body when the user is alone in the room.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends to chat here'**
+  String get chat_solo_body;
+
+  /// Room notice page while the user is alone in the room and cannot post.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re alone here, so there\'s no one to notify'**
+  String get chat_notice_alone;
+
+  /// Hint of the direct message input.
+  ///
+  /// In en, this message translates to:
+  /// **'Message {name}'**
+  String chat_dm_hint(String name);
+
+  /// Hint of the room notice input.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a notice to everyone'**
+  String get chat_notice_hint;
+
+  /// Send button of the chat inputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chat_send;
+
+  /// Sender label on the user's own room notices.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chat_me;
+
+  /// Pill that jumps to the newest message while scrolled up.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages'**
+  String get chat_new_messages;
+
+  /// Direct message page after the other member left the room; also on a message refused for that.
+  ///
+  /// In en, this message translates to:
+  /// **'They have left this room'**
+  String get chat_peer_left;
+
+  /// Counter under the input when the text is too long; n is how many characters over.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} over the limit'**
+  String chat_too_long(int n);
+
+  /// Label on a message card while its translation is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating'**
+  String get chat_translating;
+
+  /// Label on a message card whose translation failed; the original is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t translate right now'**
+  String get chat_translation_failed;
+
+  /// Message card view switch: the polished text.
+  ///
+  /// In en, this message translates to:
+  /// **'Polished'**
+  String get chat_view_polished;
+
+  /// Message card view switch: the translation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get chat_view_translated;
+
+  /// Message card view switch: the original text.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get chat_view_original;
+
+  /// Button on a received message card that asks for an AI polish.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish with AI'**
+  String get chat_polish_button;
+
+  /// Label on a message card while its polish is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Polishing'**
+  String get chat_polishing;
+
+  /// Label on a message card whose polish fell back to the translation.
+  ///
+  /// In en, this message translates to:
+  /// **'Not polished'**
+  String get chat_not_polished;
+
+  /// Switch in the input that asks for polish on the message to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish'**
+  String get chat_polish_toggle;
+
+  /// Shown when a message was sent without the polish it asked for, and on a disabled polish control.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used today\'s polishes'**
+  String get chat_polish_used_up;
+
+  /// State under the user's own message while it is being sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get chat_sending;
+
+  /// State under the user's own message waiting to be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get chat_queued;
+
+  /// State under the user's own message that failed and can be retried.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to retry'**
+  String get chat_failed;
+
+  /// CONTENT_BLOCKED on a message: not retryable, no reason given.
+  ///
+  /// In en, this message translates to:
+  /// **'Message couldn\'t be delivered'**
+  String get chat_undelivered;
+
+  /// Deletes a message that was never sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get chat_delete_unsent;
+
+  /// AGE_RESTRICTED on a direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Minors and adults can\'t message each other'**
+  String get chat_dm_restricted;
+
+  /// RATE_LIMITED on a message, without a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re sending too fast. Try again later'**
+  String get chat_rate_limited;
+
+  /// RATE_LIMITED on a room notice with reason notice_daily.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached today\'s notices in this room. Try again tomorrow'**
+  String get chat_notice_daily;
+
+  /// QUOTA_EXCEEDED with reason daily_quota.
+  ///
+  /// In en, this message translates to:
+  /// **'No polishes left today. Try again tomorrow'**
+  String get err_QUOTA_daily;
+
+  /// QUOTA_EXCEEDED with reason minute_limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Try again later'**
+  String get err_QUOTA_minute;
+
+  /// QUOTA_EXCEEDED with reason global_budget or disabled, or no known reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Polishing is unavailable'**
+  String get err_QUOTA_unavailable;
 }
 
 class _AppLocalizationsDelegate

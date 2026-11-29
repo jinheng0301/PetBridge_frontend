@@ -774,5 +774,164 @@
   "room_left_notice": "You've left this room",
   "@room_left_notice": {
     "description": "Snackbar when the user was removed from a room or it was dissolved."
+  },
+  "chat_notice_title": "Room notices",
+  "@chat_notice_title": {
+    "description": "Title of the room notice board, in the chat list and on its page."
+  },
+  "chat_no_messages": "No messages yet",
+  "@chat_no_messages": {
+    "description": "Preview of a conversation with no messages."
+  },
+  "chat_preview_mine": "You: {text}",
+  "@chat_preview_mine": {
+    "description": "Chat list preview of a message the user sent.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_preview_from": "{name}: {text}",
+  "@chat_preview_from": {
+    "description": "Chat list preview of a room notice someone else posted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_solo_body": "Invite friends to chat here",
+  "@chat_solo_body": {
+    "description": "Chat tab body when the user is alone in the room."
+  },
+  "chat_notice_alone": "You're alone here, so there's no one to notify",
+  "@chat_notice_alone": {
+    "description": "Room notice page while the user is alone in the room and cannot post."
+  },
+  "chat_dm_hint": "Message {name}",
+  "@chat_dm_hint": {
+    "description": "Hint of the direct message input.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_notice_hint": "Post a notice to everyone",
+  "@chat_notice_hint": {
+    "description": "Hint of the room notice input."
+  },
+  "chat_send": "Send",
+  "@chat_send": {
+    "description": "Send button of the chat inputs."
+  },
+  "chat_me": "You",
+  "@chat_me": {
+    "description": "Sender label on the user's own room notices."
+  },
+  "chat_new_messages": "New messages",
+  "@chat_new_messages": {
+    "description": "Pill that jumps to the newest message while scrolled up."
+  },
+  "chat_peer_left": "They have left this room",
+  "@chat_peer_left": {
+    "description": "Direct message page after the other member left the room; also on a message refused for that."
+  },
+  "chat_too_long": "{n} over the limit",
+  "@chat_too_long": {
+    "description": "Counter under the input when the text is too long; n is how many characters over.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_translating": "Translating",
+  "@chat_translating": {
+    "description": "Label on a message card while its translation is pending."
+  },
+  "chat_translation_failed": "Can't translate right now",
+  "@chat_translation_failed": {
+    "description": "Label on a message card whose translation failed; the original is shown."
+  },
+  "chat_view_polished": "Polished",
+  "@chat_view_polished": {
+    "description": "Message card view switch: the polished text."
+  },
+  "chat_view_translated": "Translation",
+  "@chat_view_translated": {
+    "description": "Message card view switch: the translation."
+  },
+  "chat_view_original": "Original",
+  "@chat_view_original": {
+    "description": "Message card view switch: the original text."
+  },
+  "chat_polish_button": "Polish with AI",
+  "@chat_polish_button": {
+    "description": "Button on a received message card that asks for an AI polish."
+  },
+  "chat_polishing": "Polishing",
+  "@chat_polishing": {
+    "description": "Label on a message card while its polish is pending."
+  },
+  "chat_not_polished": "Not polished",
+  "@chat_not_polished": {
+    "description": "Label on a message card whose polish fell back to the translation."
+  },
+  "chat_polish_toggle": "Polish",
+  "@chat_polish_toggle": {
+    "description": "Switch in the input that asks for polish on the message to send."
+  },
+  "chat_polish_used_up": "You've used today's polishes",
+  "@chat_polish_used_up": {
+    "description": "Shown when a message was sent without the polish it asked for, and on a disabled polish control."
+  },
+  "chat_sending": "Sending",
+  "@chat_sending": {
+    "description": "State under the user's own message while it is being sent."
+  },
+  "chat_queued": "Waiting to send",
+  "@chat_queued": {
+    "description": "State under the user's own message waiting to be sent."
+  },
+  "chat_failed": "Not sent. Tap to retry",
+  "@chat_failed": {
+    "description": "State under the user's own message that failed and can be retried."
+  },
+  "chat_undelivered": "Message couldn't be delivered",
+  "@chat_undelivered": {
+    "description": "CONTENT_BLOCKED on a message: not retryable, no reason given."
+  },
+  "chat_delete_unsent": "Delete",
+  "@chat_delete_unsent": {
+    "description": "Deletes a message that was never sent."
+  },
+  "chat_dm_restricted": "Minors and adults can't message each other",
+  "@chat_dm_restricted": {
+    "description": "AGE_RESTRICTED on a direct message."
+  },
+  "chat_rate_limited": "You're sending too fast. Try again later",
+  "@chat_rate_limited": {
+    "description": "RATE_LIMITED on a message, without a reason."
+  },
+  "chat_notice_daily": "You've reached today's notices in this room. Try again tomorrow",
+  "@chat_notice_daily": {
+    "description": "RATE_LIMITED on a room notice with reason notice_daily."
+  },
+  "err_QUOTA_daily": "No polishes left today. Try again tomorrow",
+  "@err_QUOTA_daily": {
+    "description": "QUOTA_EXCEEDED with reason daily_quota."
+  },
+  "err_QUOTA_minute": "Too many requests. Try again later",
+  "@err_QUOTA_minute": {
+    "description": "QUOTA_EXCEEDED with reason minute_limit."
+  },
+  "err_QUOTA_unavailable": "Polishing is unavailable",
+  "@err_QUOTA_unavailable": {
+    "description": "QUOTA_EXCEEDED with reason global_budget or disabled, or no known reason."
   }
 }
