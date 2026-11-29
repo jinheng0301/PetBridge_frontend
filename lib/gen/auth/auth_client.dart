@@ -165,7 +165,7 @@ abstract class AuthClient {
 
   /// Rotate the refresh token
   ///
-  /// Returns a new access token and a new refresh token; the old refresh token stops working. Presenting an already-used refresh token revokes the whole token family (REFRESH_REUSED), except within 60 seconds of its rotation while the family still holds a live token: that is treated as a client retrying a rotation whose response it lost, and returns a new pair (every other token of the family stops working). Clients should refresh with a single in-flight request, and keep their tokens on network errors and 5xx.
+  /// Returns a new access token and a new refresh token; the old refresh token stops working. Presenting an already-used refresh token revokes the whole token family (REFRESH_REUSED), except within 60 seconds of its rotation while the family still holds a live token: that is treated as a client retrying a rotation whose response it lost, and returns a new pair (every other token of the family stops working). Clients should refresh with a single in-flight request, and keep their tokens on network errors, 429 and 5xx. Limited to 60 requests per minute per client IP, shared with logout.
   @POST('/api/v1/auth/refresh')
   @Headers({'Content-Type': 'application/json'})
   Future<LoginDevResponse200> refreshToken({
@@ -202,7 +202,7 @@ abstract class AuthClient {
 
   /// Revoke a refresh token family
   ///
-  /// Idempotent; unknown tokens also return 204. The access token stays valid until it expires (default 15 minutes).
+  /// Idempotent; unknown tokens also return 204. The access token stays valid until it expires (default 15 minutes). Shares the refresh rate limit.
   @POST('/api/v1/auth/logout')
   @Headers({'Content-Type': 'application/json'})
   Future<void> logout({
