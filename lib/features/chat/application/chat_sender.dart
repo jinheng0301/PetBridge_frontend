@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/db/uuid_v7.dart';
@@ -9,6 +10,7 @@ import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/data/chat_repository.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
+import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 
 /// Something to tell the user in passing.
@@ -25,6 +27,22 @@ enum SendNotice {
 bool canRetry(OutboxItem item) =>
     item.state == OutboxState.failed && !_final.contains(item.errorCode);
 
+/// Whether trying again later may work: no connection, the server briefly
+/// not ready, or a server error.
+bool isTransient(AppFailure failure) =>
+    failure.code == AppFailure.network ||
+    failure.code == 'NOT_READY' ||
+    (failure.status ?? 0) >= 500;
+
+/// Transient failures after which an item is given up.
+const _maxAttempts = 3;
+
+/// How long an item may wait to be sent by itself.
+const _maxWait = Duration(hours: 24);
+
+/// Why an item that waited too long failed.
+const _expired = 'expired';
+
 const _roomNotFound = 'ROOM_NOT_FOUND';
 
 /// Sending it again would not help.
@@ -36,15 +54,22 @@ const Set<String> _final = {
 
 /// Sends messages through the [ChatStore]'s outbox (spec 6.8): stored
 /// first, then sent one at a time per conversation. What fails stays in the
-/// outbox, under the same id, until the user retries or discards it.
+/// outbox, under the same id, until the user retries or discards it. What
+/// fails for want of a connection waits, queued, and goes out again (in
+/// order) when a room has synced, when the app is resumed and at start;
+/// after three such failures, or 24 hours, it fails.
 class ChatSender {
   new({
     required this._store,
     required this._repository,
     required this._clock,
     required this._onRoomNotFound,
+    Stream<ChatSignal>? signals,
   }) {
-    _started = _settleLeftovers();
+    _started = _start();
+    _signals = signals?.listen((signal) {
+      if (signal is RoomSynced) unawaited(_flush(roomId: signal.roomId));
+    });
   }
 
   /// In runes, without the blanks around the text.
@@ -59,6 +84,18 @@ class ChatSender {
 
   final _notices = StreamController<SendNotice>.broadcast();
   final _queues = <Conversation, Queue<OutboxItem>>{};
+  StreamSubscription<ChatSignal>? _signals;
+
+  /// Conversations whose last request failed for want of a connection: the
+  /// rest of what they hold waits for the next trigger.
+  final _stalled = <Conversation>{};
+
+  /// Counts the triggers, so that one that comes while a request is failing
+  /// is not lost.
+  int _triggers = 0;
+
+  /// Items the user retried: they do not expire for the rest of this run.
+  final _retried = <String>{};
 
   /// The ids of what is to be sent and has not gone out yet.
   final _waiting = <String>{};
@@ -88,8 +125,12 @@ class ChatSender {
   Future<void> sendPhrase(Conversation c, String phraseId, String localText) =>
       _add(c, MessageKind.phrase, text: localText, phraseId: phraseId);
 
+  /// Takes what is queued into the queues, in order, unless it is already on
+  /// its way. Completes once that is done, not once the requests are.
+  Future<void> flush() => _flush();
+
   /// Sends an item again, after everything that is already waiting. Does
-  /// nothing unless [canRetry].
+  /// nothing unless [canRetry]. Starts over with its attempts.
   Future<void> retry(String clientMsgId) async {
     if (_disposed || !_waiting.add(clientMsgId)) return;
     var queued = false;
@@ -97,14 +138,23 @@ class ChatSender {
       await _started;
       final item = await _store.outboxItem(clientMsgId);
       if (item == null || !canRetry(item) || !_waits(clientMsgId)) return;
-      final again = _with(item, OutboxState.queued);
+      final again = _with(item, OutboxState.queued, attempts: 0);
+      _retried.add(clientMsgId);
       await _store.updateOutbox(again);
+      // What a lost connection held back goes first.
+      if (_stalled.contains(again.conversation)) {
+        await _flushNow(conversation: again.conversation);
+      }
+      if (!_waits(clientMsgId)) return;
       _enqueue(again);
       queued = true;
     } on Object {
       // Still shown as failed.
     } finally {
-      if (!queued) _waiting.remove(clientMsgId);
+      if (!queued) {
+        _waiting.remove(clientMsgId);
+        _retried.remove(clientMsgId);
+      }
     }
   }
 
@@ -112,6 +162,7 @@ class ChatSender {
   Future<void> discard(String clientMsgId) async {
     if (_disposed) return;
     _waiting.remove(clientMsgId);
+    _retried.remove(clientMsgId);
     try {
       await _store.removeOutbox(clientMsgId);
     } on Object {
@@ -123,25 +174,73 @@ class ChatSender {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    unawaited(_signals?.cancel());
     unawaited(_notices.close());
   }
 
-  /// What an earlier run left unsent is not sent by itself: it fails, and
-  /// the user can retry it.
-  Future<void> _settleLeftovers() async {
+  /// What an earlier run left in the queue goes out now; what it was
+  /// sending has nothing in flight any more. (`ChatStore.open` does the
+  /// same, but the store may have been opened before this sender is made.)
+  Future<void> _start() async {
     try {
       for (final item in await _store.outbox()) {
         if (_disposed) return;
-        if (item.state != OutboxState.queued &&
-            item.state != OutboxState.sending) {
-          continue;
+        if (item.state == OutboxState.sending) {
+          await _store.updateOutbox(_with(item, OutboxState.queued));
         }
-        await _store.updateOutbox(
-          _with(item, OutboxState.failed, errorCode: AppFailure.network),
-        );
       }
+      await _flushNow();
     } on Object {
-      // The next start tries again.
+      // The next trigger tries again.
+    }
+  }
+
+  Future<void> _flush({String? roomId}) async {
+    if (_disposed) return;
+    await _started;
+    try {
+      await _flushNow(roomId: roomId);
+    } on Object {
+      // The next trigger tries again.
+    }
+  }
+
+  /// Takes what is queued (of [roomId] or [conversation], if given) into
+  /// the queues, in order. What waited too long fails instead.
+  Future<void> _flushNow({String? roomId, Conversation? conversation}) async {
+    if (_disposed) return;
+    bool wanted(Conversation c) =>
+        (roomId == null || c.roomId == roomId) &&
+        (conversation == null || c == conversation);
+    _triggers++;
+    _stalled.removeWhere(wanted);
+    for (final item in await _store.outbox()) {
+      if (_disposed) return;
+      if (item.state != OutboxState.queued || !wanted(item.conversation)) {
+        continue;
+      }
+      // The list is older than a failure that has stalled it since.
+      if (_stalled.contains(item.conversation)) continue;
+      final id = item.clientMsgId;
+      // Already on its way, or about to be.
+      if (!_waiting.add(id)) continue;
+      if (!_retried.contains(id) &&
+          _clock().difference(item.createdAt) > _maxWait) {
+        try {
+          await _store.updateOutbox(
+            _with(
+              item,
+              OutboxState.failed,
+              errorCode: AppFailure.network,
+              errorReason: _expired,
+            ),
+          );
+        } finally {
+          _waiting.remove(id);
+        }
+        continue;
+      }
+      _enqueue(item);
     }
   }
 
@@ -173,6 +272,13 @@ class ChatSender {
       _waiting.remove(item.clientMsgId);
       throw AppFailure.from(e);
     }
+    try {
+      // A message written is a trigger too; what waits goes first.
+      await _flushNow(conversation: c);
+    } on Object {
+      // It stays queued.
+    }
+    if (!_waits(item.clientMsgId)) return;
     _enqueue(item);
   }
 
@@ -195,8 +301,21 @@ class ChatSender {
   Future<void> _drain(Conversation c, Queue<OutboxItem> queue) async {
     while (queue.isNotEmpty) {
       final item = queue.removeFirst();
+      final triggers = _triggers;
       try {
-        await _send(item);
+        if (!await _send(item)) {
+          // Offline, so the rest would fail too: they keep their place.
+          for (final rest in queue) {
+            _waiting.remove(rest.clientMsgId);
+          }
+          queue.clear();
+          if (triggers == _triggers) {
+            _stalled.add(c);
+          } else {
+            // A trigger came while the request was failing.
+            await _flushNow(conversation: c);
+          }
+        }
       } on Object {
         // The store failed, so nobody knows how far the item got.
         if (!_disposed) {
@@ -211,32 +330,50 @@ class ChatSender {
     _queues.remove(c);
   }
 
-  Future<void> _send(OutboxItem item) async {
-    if (!await _begin(item)) return;
+  /// False if the next ones are to wait: the item failed for want of a
+  /// connection.
+  Future<bool> _send(OutboxItem queued) async {
+    final item = await _begin(queued);
+    if (item == null) return true;
     final ChatMessage message;
     try {
       message = await _repository.send(item);
     } on Object catch (e) {
-      if (!_disposed) await _onFailure(item, AppFailure.from(e));
-      return;
+      final failure = AppFailure.from(e);
+      // Before the store is written, so nothing slips in front.
+      if (isTransient(failure)) _stalled.add(item.conversation);
+      if (!_disposed) await _onFailure(item, failure);
+      return !isTransient(failure);
     }
-    if (_disposed) return;
+    _retried.remove(item.clientMsgId);
+    if (_disposed) return true;
     if (item.polish && !message.polishRequested) {
       _notices.add(SendNotice.polishUsedUp);
     }
     // If it is gone by now the echo has brought the message, or nobody wants
     // it any more.
-    if (await _isGone(item) || _disposed) return;
+    if (await _isGone(item) || _disposed) return true;
     await _store.upsert([message]);
+    return true;
   }
 
-  /// Marks [item] as being sent. False if it is not to be sent any more.
-  Future<bool> _begin(OutboxItem item) async {
+  /// Marks [item] as being sent and returns it as stored. Null if it is not
+  /// to be sent any more: gone, or not queued.
+  Future<OutboxItem?> _begin(OutboxItem item) async {
     final id = item.clientMsgId;
     try {
-      if (!_waits(id) || await _isGone(item) || !_waits(id)) return false;
-      await _store.updateOutbox(_with(item, OutboxState.sending));
-      return _waits(id);
+      if (!_waits(id)) return null;
+      final stored = await _store.outboxItem(id);
+      // The item may have moved on since the list it came from.
+      if (stored == null ||
+          stored.state != OutboxState.queued ||
+          _stalled.contains(stored.conversation) ||
+          !_waits(id)) {
+        return null;
+      }
+      final sending = _with(stored, OutboxState.sending);
+      await _store.updateOutbox(sending);
+      return _waits(id) ? sending : null;
     } finally {
       // Not later: once it has failed it may be retried.
       _waiting.remove(id);
@@ -249,16 +386,24 @@ class ChatSender {
 
   Future<void> _onFailure(OutboxItem item, AppFailure failure) async {
     final reason = failure.details['reason'];
+    final transient = isTransient(failure);
+    final attempts = transient ? item.attempts + 1 : item.attempts;
+    final waits = transient && attempts < _maxAttempts;
+    if (!waits) _retried.remove(item.clientMsgId);
     try {
       await _store.updateOutbox(
-        _with(
-          item,
-          failure.code == 'CONTENT_BLOCKED'
-              ? OutboxState.blocked
-              : OutboxState.failed,
-          errorCode: failure.code,
-          errorReason: reason is String ? reason : null,
-        ),
+        waits
+            // Shown as waiting; goes out again at the next trigger.
+            ? _with(item, OutboxState.queued, attempts: attempts)
+            : _with(
+                item,
+                failure.code == 'CONTENT_BLOCKED'
+                    ? OutboxState.blocked
+                    : OutboxState.failed,
+                attempts: attempts,
+                errorCode: failure.code,
+                errorReason: reason is String ? reason : null,
+              ),
       );
     } finally {
       if (!_disposed) {
@@ -281,6 +426,7 @@ class ChatSender {
 OutboxItem _with(
   OutboxItem item,
   OutboxState state, {
+  int? attempts,
   String? errorCode,
   String? errorReason,
 }) => OutboxItem(
@@ -292,7 +438,7 @@ OutboxItem _with(
   polish: item.polish,
   createdAt: item.createdAt,
   state: state,
-  attempts: item.attempts,
+  attempts: attempts ?? item.attempts,
   errorCode: errorCode,
   errorReason: errorReason,
 );
@@ -307,9 +453,16 @@ final chatSenderProvider = Provider<ChatSender?>((ref) {
     store: store,
     repository: repository,
     clock: ref.watch(clockProvider),
+    signals: ref.watch(realtimeCoordinatorProvider).chatSignals,
     // Chat data of a room that is not listed any more gets deleted.
     onRoomNotFound: () => ref.read(roomsProvider.notifier).refresh().ignore(),
   );
-  ref.onDispose(sender.dispose);
+  final lifecycle = AppLifecycleListener(
+    onResume: () => unawaited(sender.flush()),
+  );
+  ref.onDispose(() {
+    lifecycle.dispose();
+    sender.dispose();
+  });
   return sender;
 });

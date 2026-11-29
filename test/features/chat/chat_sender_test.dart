@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -46,6 +47,8 @@ class _FakeRepository implements ChatRepository {
 
   List<String?> get sentTexts => [for (final item in sent) item.text];
 
+  List<String> get sentIds => [for (final item in sent) item.clientMsgId];
+
   Future<ChatMessage> Function(OutboxItem item)? onSend;
 
   void failWith(String code, {Map<String, Object?> details = const {}}) =>
@@ -85,10 +88,27 @@ class _TestStore extends ChatStore {
   /// Called when an outbox item has been updated.
   void Function(OutboxItem item)? onUpdated;
 
+  /// Called just before an outbox item is updated.
+  void Function(OutboxItem item)? beforeUpdate;
+
+  /// If set, the next [outbox] reads at once, but answers only when the gate
+  /// is open: a list that is old by then.
+  Completer<void>? holdOutbox;
+
   @override
   Future<void> updateOutbox(OutboxItem item) async {
+    beforeUpdate?.call(item);
     await super.updateOutbox(item);
     onUpdated?.call(item);
+  }
+
+  @override
+  Future<List<OutboxItem>> outbox() async {
+    final items = await super.outbox();
+    final gate = holdOutbox;
+    holdOutbox = null;
+    if (gate != null) await gate.future;
+    return items;
   }
 
   @override
@@ -98,6 +118,7 @@ class _TestStore extends ChatStore {
 }
 
 const _offline = AppFailure(AppFailure.network);
+const _broken = AppFailure(AppFailure.unknown);
 const _r2Dm = DmConversation('r2', kPeer);
 
 void main() {
@@ -108,18 +129,24 @@ void main() {
   late List<SendNotice> notices;
   late int roomsRefreshed;
 
+  var now = at(60);
+  late StreamController<ChatSignal> signals;
+
   ChatSender make() {
     final made = ChatSender(
       store: store,
       repository: repo,
-      clock: () => at(60),
+      clock: () => now,
       onRoomNotFound: () => roomsRefreshed++,
+      signals: signals.stream,
     );
     made.notices.listen(notices.add);
     return made;
   }
 
   setUp(() {
+    now = at(60);
+    signals = StreamController<ChatSignal>.broadcast();
     db = memoryDatabase();
     store = ChatStore(db);
     repo = _FakeRepository();
@@ -130,6 +157,7 @@ void main() {
 
   tearDown(() async {
     sender.dispose();
+    await signals.close();
     await db.close();
   });
 
@@ -196,7 +224,7 @@ void main() {
     });
 
     test('a phrase is sent by its id and kept with its text', () async {
-      repo.onSend = (_) async => throw _offline;
+      repo.onSend = (_) async => throw _broken;
       await sender.sendPhrase(kNotice, 'p1', 'Good night');
       await _settle();
 
@@ -316,7 +344,7 @@ void main() {
 
     test('a failed item does not hold up the next', () async {
       repo.onSend = (item) async =>
-          item.text == 'a' ? throw _offline : _accepted(item, 2);
+          item.text == 'a' ? throw _broken : _accepted(item, 2);
 
       await sender.sendText(kDm, 'a');
       await sender.sendText(kDm, 'b');
@@ -372,11 +400,11 @@ void main() {
   });
 
   group('failing', () {
-    test('network failure marks failed and can be retried', () async {
-      final item = await failed(AppFailure.network);
+    test('a failure that is not transient marks failed', () async {
+      final item = await failed(AppFailure.unknown);
 
       expect(item.state, OutboxState.failed);
-      expect(item.errorCode, 'NETWORK');
+      expect(item.errorCode, 'UNKNOWN');
       expect(item.errorReason, isNull);
       expect(item.attempts, 0);
       expect(canRetry(item), isTrue);
@@ -522,7 +550,7 @@ void main() {
 
   group('retry', () {
     test('retry reuses client_msg_id', () async {
-      final item = await failed(AppFailure.network);
+      final item = await failed(AppFailure.unknown);
       repo.onSend = null;
 
       await sender.retry(item.clientMsgId);
@@ -562,11 +590,11 @@ void main() {
     });
 
     test('twice sends once', () async {
-      final item = await failed(AppFailure.network);
+      final item = await failed(AppFailure.unknown);
       final gate = Completer<void>();
       repo.onSend = (_) async {
         await gate.future;
-        throw _offline;
+        throw _broken;
       };
 
       unawaited(sender.retry(item.clientMsgId));
@@ -598,7 +626,7 @@ void main() {
         repo.onSend = null;
         unawaited(sender.retry(item.clientMsgId));
       };
-      repo.onSend = (_) async => throw _offline;
+      repo.onSend = (_) async => throw _broken;
 
       await sender.sendText(kDm, 'a');
       await _settle();
@@ -616,9 +644,469 @@ void main() {
     });
   });
 
+  group('offline', () {
+    /// Fails with [_offline] until [online] is set.
+    var online = false;
+    setUp(() async {
+      // The start of the sender is over.
+      await _settle();
+      online = false;
+      repo.onSend = (item) async =>
+          online ? _accepted(item, repo.sent.length) : throw _offline;
+    });
+
+    /// [n] items for one conversation, queued without being tried.
+    Future<void> queue(int n) async {
+      for (var i = 1; i <= n; i++) {
+        await store.addOutbox(unsent('c$i', minute: i));
+      }
+    }
+
+    /// The store with hooks, for the sender.
+    Future<_TestStore> hook() async {
+      final hooked = _TestStore(db);
+      store = hooked;
+      sender.dispose();
+      sender = make();
+      await _settle();
+      return hooked;
+    }
+
+    /// A room sync, as the coordinator signals it.
+    Future<void> synced([String roomId = kRoom]) async {
+      signals.add(RoomSynced(roomId));
+      await _settle();
+    }
+
+    test('transient failure stays queued', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+
+      final item = await only();
+      expect(item.state, OutboxState.queued);
+      expect(item.attempts, 1);
+      expect(item.errorCode, isNull);
+      expect(repo.sent, hasLength(1));
+      expect(notices, isEmpty);
+      // The bubble says waiting, not failed.
+      expect(await lines(), ['queued a']);
+    });
+
+    for (final failure in [
+      const AppFailure('NOT_READY', status: 503),
+      const AppFailure(AppFailure.unknown, status: 500),
+      const AppFailure(AppFailure.unknown, status: 502),
+    ]) {
+      test('$failure is transient too', () async {
+        repo.onSend = (_) async => throw failure;
+        await sender.sendText(kDm, 'a');
+        await _settle();
+        expect((await only()).state, OutboxState.queued);
+      });
+    }
+
+    test('what is not transient', () {
+      expect(isTransient(const AppFailure('X', status: 429)), isFalse);
+      expect(isTransient(const AppFailure('X')), isFalse);
+      expect(isTransient(const AppFailure(AppFailure.network)), isTrue);
+    });
+
+    test('third transient failure marks failed', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      await synced();
+      expect((await only()).attempts, 2);
+      expect((await only()).state, OutboxState.queued);
+      await synced();
+
+      final item = await only();
+      expect(item.state, OutboxState.failed);
+      expect(item.errorCode, 'NETWORK');
+      expect(item.attempts, 3);
+      expect(canRetry(item), isTrue);
+      // And nothing sends it by itself any more.
+      await synced();
+      expect(repo.sent, hasLength(3));
+    });
+
+    test('manual retry resets attempts', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      await synced();
+      await synced();
+      final id = (await only()).clientMsgId;
+      expect((await only()).state, OutboxState.failed);
+
+      await sender.retry(id);
+      await _settle();
+
+      // Offline again: waiting, one attempt, not failed.
+      final item = await only();
+      expect(item.state, OutboxState.queued);
+      expect(item.attempts, 1);
+      expect(repo.sent, hasLength(4));
+    });
+
+    test('flush sends in order with the same client_msg_id', () async {
+      await queue(3);
+      await sender.flush();
+      await _settle();
+      // Only the first is tried; the others keep their place.
+      expect(repo.sentIds, ['c1']);
+
+      online = true;
+      await synced();
+
+      expect(repo.sentIds, ['c1', 'c1', 'c2', 'c3']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('only the room that synced is flushed', () async {
+      await store.addOutbox(unsent('c1'));
+      await store.addOutbox(unsent('c2', conversation: _r2Dm, minute: 1));
+      await sender.flush();
+      await _settle();
+      expect(repo.sentIds, ['c1', 'c2']);
+
+      online = true;
+      await synced();
+      expect(repo.sentIds, ['c1', 'c2', 'c1']);
+      // Of r2 nothing went out.
+      expect((await only()).clientMsgId, 'c2');
+
+      await synced('r2');
+      expect(repo.sentIds, ['c1', 'c2', 'c1', 'c2']);
+    });
+
+    test('other signals do not flush', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      online = true;
+      signals.add(const RoomsStale(null));
+      await _settle();
+      expect(repo.sent, hasLength(1));
+    });
+
+    test('queued over 24 h becomes failed and is not sent', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      now = at(60 + 24 * 60 + 1);
+      online = true;
+
+      await synced();
+
+      final item = await only();
+      expect(item.state, OutboxState.failed);
+      expect(item.errorCode, 'NETWORK');
+      expect(item.errorReason, 'expired');
+      expect(repo.sent, hasLength(1));
+      expect(canRetry(item), isTrue);
+    });
+
+    test('exactly 24 h still goes out', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      now = at(60 + 24 * 60);
+      online = true;
+      await sender.flush();
+      await _settle();
+      expect(await lines(), ['sent a']);
+    });
+
+    test('manual retry still works after 24 h', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      now = at(60 + 24 * 60 + 1);
+      await sender.flush();
+      await _settle();
+      expect((await only()).errorReason, 'expired');
+
+      online = true;
+      await sender.retry((await only()).clientMsgId);
+      await _settle();
+
+      expect(await lines(), ['sent a']);
+    });
+
+    test('expired at start', () async {
+      await store.addOutbox(unsent('c1'));
+      sender.dispose();
+      now = at(24 * 60 + 1);
+      sender = make();
+      await _settle();
+
+      expect(repo.sent, isEmpty);
+      expect((await only()).errorReason, 'expired');
+    });
+
+    test('non-transient failure is never resent automatically', () async {
+      repo.failWith('RATE_LIMITED');
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      repo.onSend = null;
+      await synced();
+      await sender.flush();
+      await _settle();
+
+      expect(repo.sent, hasLength(1));
+      expect((await only()).state, OutboxState.failed);
+    });
+
+    test('blocked items are never resent automatically', () async {
+      repo.failWith('CONTENT_BLOCKED');
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      repo.onSend = null;
+      await sender.flush();
+      await _settle();
+      expect(repo.sent, hasLength(1));
+      expect((await only()).state, OutboxState.blocked);
+    });
+
+    test('concurrent flushes do not double send', () async {
+      await queue(2);
+      final gate = Completer<void>();
+      repo.onSend = (item) async {
+        await gate.future;
+        return _accepted(item, repo.sent.length);
+      };
+
+      signals.add(const RoomSynced(kRoom));
+      unawaited(sender.flush());
+      unawaited(sender.flush());
+      await _settle();
+      // c1 is on its way, c2 waits for it.
+      expect(repo.sentIds, ['c1']);
+      await sender.flush();
+      await _settle();
+      expect(repo.sentIds, ['c1']);
+
+      gate.complete();
+      await _settle();
+      expect(repo.sentIds, ['c1', 'c2']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('a list that is old by now does not send what moved on', () async {
+      final hooked = await hook();
+      await store.addOutbox(unsent('c1'));
+      final gate = Completer<void>();
+      repo.onSend = (_) async {
+        await gate.future;
+        throw _broken;
+      };
+
+      // F1 has read c1 as queued, but is slow.
+      final old = Completer<void>();
+      hooked.holdOutbox = old;
+      unawaited(sender.flush());
+      await _settle();
+      // c1 goes out, and F1's list is not the truth any more.
+      await synced();
+      expect(repo.sentIds, ['c1']);
+      old.complete();
+      await _settle();
+      gate.complete();
+      await _settle();
+
+      expect(repo.sentIds, ['c1']);
+      expect((await only()).state, OutboxState.failed);
+    });
+
+    test('a list that is old by now does not bypass a stall', () async {
+      final hooked = await hook();
+      await queue(1);
+      await sender.flush();
+      await _settle();
+      expect(repo.sentIds, ['c1']);
+
+      final old = Completer<void>();
+      hooked.holdOutbox = old;
+      unawaited(sender.flush());
+      await _settle();
+      // A fresh trigger: c1 is tried again and fails again.
+      await synced();
+      expect(repo.sentIds, ['c1', 'c1']);
+      old.complete();
+      await _settle();
+
+      // The old list would have been a third attempt, too early.
+      expect(repo.sentIds, ['c1', 'c1']);
+      final item = await only();
+      expect(item.state, OutboxState.queued);
+      expect(item.attempts, 2);
+    });
+
+    test('a trigger while a request is failing is not lost', () async {
+      final hooked = await hook();
+      await store.addOutbox(unsent('c1'));
+      var fired = false;
+      hooked.beforeUpdate = (item) {
+        if (item.state != OutboxState.queued || fired) return;
+        fired = true;
+        // The connection is back before the failure has been stored.
+        online = true;
+        signals.add(const RoomSynced(kRoom));
+      };
+
+      await sender.flush();
+      await _settle();
+
+      expect(repo.sentIds, ['c1', 'c1']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('a written message is a trigger and goes behind older ones', () async {
+      await queue(1);
+      await sender.flush();
+      await _settle();
+      expect(repo.sentIds, ['c1']);
+
+      online = true;
+      await sender.sendText(kDm, 'b');
+      await _settle();
+
+      expect(repo.sentTexts, ['hello', 'hello', 'b']);
+      expect(repo.sentIds.take(2), ['c1', 'c1']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('a message written while offline keeps its place', () async {
+      await queue(1);
+      await sender.flush();
+      await _settle();
+
+      await sender.sendText(kDm, 'b');
+      await _settle();
+      // c1 is tried again, and b is not tried before it.
+      expect(repo.sentIds, ['c1', 'c1']);
+      expect(await lines(), ['queued hello', 'queued b']);
+      expect([for (final i in await store.outbox()) i.attempts], [2, 0]);
+
+      online = true;
+      await synced();
+      expect(repo.sentTexts, ['hello', 'hello', 'hello', 'b']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('a stall does not outlive what it held back', () async {
+      await queue(1);
+      await sender.flush();
+      await _settle();
+      await sender.discard('c1');
+
+      online = true;
+      await sender.sendText(kDm, 'b');
+      await _settle();
+
+      expect(repo.sentTexts, ['hello', 'b']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('retry of a stalled conversation goes after the older ones', () async {
+      await store.addOutbox(unsent('c1', minute: 1));
+      await store.addOutbox(
+        unsent(
+          'c2',
+          minute: 2,
+          state: OutboxState.failed,
+          errorCode: AppFailure.unknown,
+        ),
+      );
+      await sender.flush();
+      await _settle();
+      expect(repo.sentIds, ['c1']);
+
+      online = true;
+      await sender.retry('c2');
+      await _settle();
+
+      expect(repo.sentIds, ['c1', 'c1', 'c2']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('a retried item does not expire during this run', () async {
+      await store.addOutbox(
+        unsent(
+          'c1',
+          state: OutboxState.failed,
+          errorCode: AppFailure.network,
+          errorReason: 'expired',
+        ),
+      );
+      now = at(60 + 24 * 60 + 1);
+
+      // Offline again: queued, well over 24 h old.
+      await sender.retry('c1');
+      await _settle();
+      expect((await only()).state, OutboxState.queued);
+
+      online = true;
+      await synced();
+      expect(repo.sentIds, ['c1', 'c1']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('a retried item that is discarded expires like any other', () async {
+      await store.addOutbox(
+        unsent('c1', state: OutboxState.failed, errorCode: AppFailure.unknown),
+      );
+      now = at(60 + 24 * 60 + 1);
+      await sender.retry('c1');
+      await _settle();
+      await sender.discard('c1');
+      // The same id again, as a new item.
+      await store.addOutbox(unsent('c1'));
+
+      await synced();
+      expect((await only()).errorReason, 'expired');
+    });
+
+    test('flush with nothing queued does nothing', () async {
+      await sender.flush();
+      await _settle();
+      expect(repo.sent, isEmpty);
+    });
+
+    test('flush after dispose does nothing', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      sender.dispose();
+      online = true;
+      await sender.flush();
+      await synced();
+      expect(repo.sent, hasLength(1));
+      expect((await only()).state, OutboxState.queued);
+    });
+
+    test('discarded while waiting is not sent', () async {
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      await sender.discard((await only()).clientMsgId);
+      online = true;
+      await sender.flush();
+      await _settle();
+      expect(repo.sent, hasLength(1));
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('the conversations of a room send independently', () async {
+      await store.addOutbox(unsent('c1'));
+      await store.addOutbox(unsent('c2', conversation: kNotice, minute: 1));
+      await sender.flush();
+      await _settle();
+      expect(repo.sentIds, ['c1', 'c2']);
+      online = true;
+      await sender.flush();
+      await _settle();
+      expect(repo.sentIds.toSet(), {'c1', 'c2'});
+      expect(await store.outbox(), isEmpty);
+    });
+  });
+
   group('the echo', () {
     test('echo of a timed-out send removes the pending bubble', () async {
-      final item = await failed(AppFailure.network);
+      final item = await failed(AppFailure.unknown);
       expect(await lines(), ['failed hello']);
 
       await store.upsert([_accepted(item, 1)]);
@@ -633,7 +1121,7 @@ void main() {
       final gate = Completer<void>();
       repo.onSend = (_) async {
         await gate.future;
-        throw _offline;
+        throw _broken;
       };
       await sender.sendText(kDm, 'hello');
       await _settle();
@@ -665,7 +1153,7 @@ void main() {
 
   group('discard', () {
     test('discard removes the row', () async {
-      final item = await failed(AppFailure.network);
+      final item = await failed(AppFailure.unknown);
 
       await sender.discard(item.clientMsgId);
 
@@ -676,7 +1164,7 @@ void main() {
     });
 
     test('right after a retry still keeps it from going out', () async {
-      final item = await failed(AppFailure.network);
+      final item = await failed(AppFailure.unknown);
       repo.onSend = null;
 
       unawaited(sender.retry(item.clientMsgId));
@@ -709,7 +1197,7 @@ void main() {
       final gate = Completer<void>();
       repo.onSend = (_) async {
         await gate.future;
-        throw _offline;
+        throw _broken;
       };
       await sender.sendText(kDm, 'hello');
       await _settle();
@@ -762,21 +1250,24 @@ void main() {
       expect(await lines(), ['queued a', 'queued b']);
     });
 
-    test('a new sender on the same store settles them too', () async {
+    test('queued items survive restart and go out', () async {
       repo.onSend = (_) => Completer<ChatMessage>().future;
       await sender.sendText(kDm, 'a');
       await sender.sendText(kDm, 'b');
       await _settle();
       sender.dispose();
+      expect(await lines(), ['sending a', 'queued b']);
 
+      repo.onSend = null;
       sender = make();
       await _settle();
 
-      expect(await lines(), ['failed a', 'failed b']);
-      expect(repo.sentTexts, ['a']);
+      expect(await lines(), ['sent a', 'sent b']);
+      expect(repo.sentTexts, ['a', 'a', 'b']);
+      expect(repo.sent[1].clientMsgId, repo.sent[0].clientMsgId);
     });
 
-    test('items queued at start are failed in F3a', () async {
+    test('at start only what is queued goes out', () async {
       await store.addOutbox(unsent('c1'));
       await store.addOutbox(unsent('c2', conversation: kNotice, minute: 1));
       await store.addOutbox(
@@ -804,21 +1295,14 @@ void main() {
       sender = make();
       await _settle();
 
+      expect([for (final i in repo.sent) i.clientMsgId], ['c1', 'c2', 'c5']);
       expect(
         [for (final i in await store.outbox()) (i.state, i.errorCode)],
         [
-          (OutboxState.failed, 'NETWORK'),
-          (OutboxState.failed, 'NETWORK'),
           (OutboxState.blocked, 'CONTENT_BLOCKED'),
           (OutboxState.failed, 'AGE_RESTRICTED'),
-          (OutboxState.failed, 'NETWORK'),
         ],
       );
-      expect(repo.sent, isEmpty);
-
-      await sender.retry('c1');
-      await _settle();
-      expect(repo.sent.single.clientMsgId, 'c1');
     });
 
     test('what is sent right away is not taken for a leftover', () async {
@@ -828,11 +1312,12 @@ void main() {
       unawaited(sender.sendText(kDm, 'new'));
       await _settle();
 
-      expect(await lines(), ['sent new', 'failed hello']);
+      expect(await lines(), ['sent hello', 'sent new']);
+      expect(repo.sent, hasLength(2));
     });
 
     test('nothing happens after dispose', () async {
-      final item = await failed(AppFailure.network);
+      final item = await failed(AppFailure.unknown);
       final done = expectLater(sender.notices, emitsDone);
       sender
         ..dispose()
@@ -856,7 +1341,7 @@ void main() {
     });
 
     test('nor of what was asked just before', () async {
-      final item = await failed(AppFailure.network);
+      final item = await failed(AppFailure.unknown);
       unawaited(sender.retry(item.clientMsgId));
       // Disposed before it was stored: the caller keeps the text.
       final send = expectLater(
@@ -897,6 +1382,17 @@ void main() {
       expect(roomsRefreshed, 0);
       expect(await lines(), ['sending a']);
       expect(await lines(kNotice), ['sending b']);
+    });
+
+    test('a closed database at start is no error', () async {
+      sender.dispose();
+      await db.close();
+      sender = make();
+      await _settle();
+
+      expect(repo.sent, isEmpty);
+      await sender.flush();
+      expect(repo.sent, isEmpty);
     });
 
     test('a closed database is no error', () async {
@@ -995,6 +1491,45 @@ void main() {
       verify(() => rooms.listMine()).called(1);
       expect(c.read(roomsProvider).value, isEmpty);
       expect(await store.outbox(), isEmpty);
+    });
+
+    test('resuming the app sends what waits', () async {
+      final c = container();
+      var online = false;
+      repo.onSend = (item) async =>
+          online ? _accepted(item, repo.sent.length) : throw _offline;
+      await c.read(chatSenderProvider)!.sendText(kDm, 'a');
+      await _settle();
+      expect((await only()).state, OutboxState.queued);
+
+      online = true;
+      TestWidgetsFlutterBinding.instance
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.paused)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle();
+
+      expect(await lines(), ['sent a']);
+    });
+
+    test('resuming after the session has ended sends nothing', () async {
+      final c = container();
+      repo.onSend = (_) async => throw _offline;
+      await c.read(chatSenderProvider)!.sendText(kDm, 'a');
+      await _settle();
+      expect(repo.sent, hasLength(1));
+
+      c.dispose();
+      repo.onSend = null;
+      TestWidgetsFlutterBinding.instance
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle();
+
+      expect(repo.sent, hasLength(1));
     });
 
     test('a room list that fails to load is no error', () async {
