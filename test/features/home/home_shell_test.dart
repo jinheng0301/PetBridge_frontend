@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/auth/presentation/login_page.dart';
+import 'package:petbridge/features/chat/application/unread.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
 import 'package:petbridge/features/chat/presentation/chat_tab.dart';
 import 'package:petbridge/features/chat/presentation/notice_page.dart';
@@ -48,6 +50,7 @@ void main() {
     WidgetTester tester, {
     bool fakeKicks = false,
     List<Room> listed = const [],
+    List<Override> overrides = const [],
   }) async {
     final coordinator = MockCoordinator();
     when(() => coordinator.kicks).thenAnswer((_) => kicks.stream);
@@ -70,6 +73,7 @@ void main() {
           wsClientProvider.overrideWithValue(null),
           // Nor a database.
           chatStoreProvider.overrideWithValue(null),
+          ...overrides,
           if (fakeKicks)
             realtimeCoordinatorProvider.overrideWithValue(coordinator),
         ],
@@ -235,6 +239,24 @@ void main() {
     await tester.pump();
 
     expect(find.text(en.room_left_notice), findsNothing);
+  });
+
+  testWidgets('the chat tab shows the total unread, hidden at zero', (
+    tester,
+  ) async {
+    Badge badge() =>
+        tester.widget<Badge>(find.byKey(const Key('chat-tab-unread')));
+    for (final (count, shown) in [(0, null), (7, '7'), (250, '99+')]) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpHome(
+        tester,
+        overrides: [unreadTotalProvider.overrideWithValue(count)],
+      );
+      expect(badge().isLabelVisible, shown != null);
+      if (shown != null) {
+        expect((badge().label! as Text).data, shown);
+      }
+    }
   });
 }
 

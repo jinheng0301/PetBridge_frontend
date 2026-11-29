@@ -13,6 +13,7 @@ class RoomTopBar extends StatelessWidget {
     required this.onSwitch,
     super.key,
     this.menu,
+    this.dot = false,
   });
 
   final String title;
@@ -21,6 +22,9 @@ class RoomTopBar extends StatelessWidget {
   final bool canSwitch;
   final VoidCallback onSwitch;
   final Widget? menu;
+
+  /// Another room has something unread.
+  final bool dot;
 
   static const _ink = Color(0xFF3A2E2E);
   static const _pill = Color(0xE6FFFFFF);
@@ -58,11 +62,17 @@ class RoomTopBar extends StatelessWidget {
                         ),
                       ),
                       if (canSwitch)
-                        const Icon(
-                          Icons.arrow_drop_down,
-                          key: Key('room-switch-arrow'),
-                          size: 20,
-                          color: _ink,
+                        Badge(
+                          key: const Key('room-switch-dot'),
+                          isLabelVisible: dot,
+                          smallSize: 8,
+                          alignment: AlignmentDirectional.topEnd,
+                          child: const Icon(
+                            Icons.arrow_drop_down,
+                            key: Key('room-switch-arrow'),
+                            size: 20,
+                            color: _ink,
+                          ),
                         ),
                       const SizedBox(width: 4),
                       Text(

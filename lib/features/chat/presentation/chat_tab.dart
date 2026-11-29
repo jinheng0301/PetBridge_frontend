@@ -11,6 +11,7 @@ import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/conversation_list.dart';
+import 'package:petbridge/features/chat/application/unread.dart';
 import 'package:petbridge/features/pet/presentation/pet_catalog.dart';
 import 'package:petbridge/features/pet/presentation/pet_view.dart';
 import 'package:petbridge/features/room/application/room.dart';
@@ -72,6 +73,7 @@ class _Conversations extends ConsumerWidget {
             capacity: view?.capacity ?? room.capacity,
             canSwitch: rooms.length > 1,
             onSwitch: () => switchToNextRoom(ref, rooms, room),
+            dot: ref.watch(otherRoomUnreadProvider(room.id)),
           ),
         ),
         Expanded(
@@ -93,7 +95,7 @@ class _Conversations extends ConsumerWidget {
   }
 }
 
-class _ConversationTile extends StatelessWidget {
+class _ConversationTile extends ConsumerWidget {
   const new({
     required this.row,
     required this.members,
@@ -128,9 +130,10 @@ class _ConversationTile extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final unread = ref.watch(unreadProvider(row.conversation));
     final name = _name(l);
     final preview = _preview(l);
     final last = row.last;
@@ -173,13 +176,25 @@ class _ConversationTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (time != null) ...[
+                if (time != null || unread > 0) ...[
                   const SizedBox(width: 8),
-                  Text(
-                    time,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (time != null)
+                        Text(
+                          time,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      if (unread > 0)
+                        Badge(
+                          key: Key('chat-unread-${row.conversation.key}'),
+                          label: Text(unreadLabel(unread)),
+                        ),
+                    ],
                   ),
                 ],
               ],

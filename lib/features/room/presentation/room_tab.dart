@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
+import 'package:petbridge/features/chat/application/unread.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_admin.dart';
@@ -107,6 +108,7 @@ class _Room extends ConsumerWidget {
                     capacity: view.capacity,
                     canSwitch: rooms.length > 1,
                     onSwitch: () => switchToNextRoom(ref, rooms, room),
+                    dot: ref.watch(otherRoomUnreadProvider(room.id)),
                     menu: _RoomMenu(roomId: room.id, isOwner: view.isOwner),
                   ),
                 ),

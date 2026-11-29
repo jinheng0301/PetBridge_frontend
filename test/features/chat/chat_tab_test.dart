@@ -407,6 +407,71 @@ void main() {
       expect(find.byType(ChatTab), findsOneWidget);
     }
   });
+
+  testWidgets('rows show their unread count, 99+ at most', (tester) async {
+    listRooms([room(kRoom, duo)]);
+    await seed(tester, [
+      msg('a', 1),
+      for (var i = 2; i < 103; i++)
+        msg(
+          'b',
+          i,
+          conversation: const NoticeConversation(kRoom),
+          nickname: 'Minjun',
+        ),
+    ]);
+    await pump(tester);
+
+    Text label(String key) => tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(Key('chat-unread-$key')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(label('a').data, '1');
+    expect(label('room').data, '99+');
+    expect(find.byKey(const Key('chat-unread-b')), findsNothing);
+  });
+
+  testWidgets('the other room with unread shows a dot on the switch', (
+    tester,
+  ) async {
+    listRooms([
+      room(kRoom, duo),
+      room('r2', [seat(kMe, 1), seat('a', 2)]),
+    ]);
+    await pump(tester);
+    bool dot() => tester
+        .widget<Badge>(find.byKey(const Key('room-switch-dot')))
+        .isLabelVisible;
+    expect(dot(), isFalse);
+
+    await seed(tester, [
+      msg('a', 1, conversation: const DmConversation('r2', 'a')),
+    ]);
+    await settle(tester);
+    expect(dot(), isTrue);
+
+    // Reading it away takes the dot away; unread in the room that is
+    // shown does not bring it back.
+    await tester.runAsync(
+      () => store.markRead(const DmConversation('r2', 'a'), idAt(1)),
+    );
+    await seed(tester, [msg('a', 2)]);
+    await settle(tester);
+    expect(dot(), isFalse);
+  });
+
+  testWidgets('leaving the room takes its unread away', (tester) async {
+    listRooms([room(kRoom, duo)]);
+    await seed(tester, [msg('a', 1)]);
+    await pump(tester);
+    expect(find.byKey(const Key('chat-unread-a')), findsOneWidget);
+
+    await tester.runAsync(() => store.deleteRoom(kRoom));
+    await settle(tester);
+    expect(find.byKey(const Key('chat-unread-a')), findsNothing);
+  });
 }
 
 /// The English name of `thinker_owl`, the pet the fixtures use.

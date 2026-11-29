@@ -12,6 +12,7 @@ import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/application/conversation_entries.dart';
+import 'package:petbridge/features/chat/data/chat_store.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_list.dart';
 
 import '../../helpers/pump_app.dart';
@@ -42,9 +43,12 @@ List<SentEntry> range(int from, int to) => [
   for (var n = from; n < to; n++) m(n),
 ];
 
+class MockChatStore extends Mock implements ChatStore;
+
 void main() {
   late MockChatSync sync;
   late FakeEntries entries;
+  late MockChatStore store;
 
   /// The lines built with the delivery animation.
   late Set<String> animated;
@@ -52,6 +56,9 @@ void main() {
   setUp(() {
     sync = MockChatSync();
     entries = FakeEntries();
+    registerFallbackValue(kDm);
+    store = MockChatStore();
+    when(() => store.markRead(any(), any())).thenAnswer((_) async {});
     animated = {};
     when(() => sync.openConversation(kDm)).thenAnswer((_) async {});
     when(() => sync.loadOlder(kDm)).thenAnswer((_) async => false);
@@ -80,6 +87,7 @@ void main() {
     ),
     overrides: [
       conversationEntriesProvider.overrideWith((ref, c) => entries.stream()),
+      chatStoreProvider.overrideWithValue(store),
       ...syncOverrides ?? [chatSyncProvider.overrideWithValue(sync)],
     ],
   );
@@ -218,6 +226,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(visible('m130'), findsOneWidget);
     expect(find.text(en.chat_new_messages), findsNothing);
+  });
+
+  testWidgets('read marks: opening, held while scrolled up, then the pill', (
+    tester,
+  ) async {
+    entries.current = range(100, 130);
+    await pump(tester);
+    // Opening marks the newest.
+    verify(() => store.markRead(kDm, m(129).message.id)).called(1);
+    await scrollUp(tester, 1500);
+
+    entries.set(range(100, 131));
+    await tester.pumpAndSettle();
+    expect(find.text(en.chat_new_messages), findsOneWidget);
+    verifyNever(() => store.markRead(kDm, m(130).message.id));
+
+    await tester.tap(find.text(en.chat_new_messages));
+    await tester.pumpAndSettle();
+    verify(() => store.markRead(kDm, m(130).message.id)).called(1);
+  });
+
+  testWidgets('read marks: scrolling back to the bottom marks', (tester) async {
+    entries.current = range(100, 130);
+    await pump(tester);
+    await scrollUp(tester, 1500);
+    entries.set(range(100, 132));
+    await tester.pumpAndSettle();
+    verifyNever(() => store.markRead(kDm, m(131).message.id));
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    verify(() => store.markRead(kDm, m(131).message.id)).called(1);
   });
 
   testWidgets('only live arrivals animate', (tester) async {

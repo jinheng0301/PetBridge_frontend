@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
+import 'package:petbridge/features/chat/application/unread.dart';
 import 'package:petbridge/features/invite/application/codes_provider.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 
@@ -78,6 +79,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget build(BuildContext context) {
     final shell = widget.shell;
     final l = AppLocalizations.of(context);
+    final unread = ref.watch(unreadTotalProvider);
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
@@ -90,7 +92,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             label: l.home_tab_room,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.chat_bubble),
+            icon: Badge(
+              key: const Key('chat-tab-unread'),
+              isLabelVisible: unread > 0,
+              label: Text(unreadLabel(unread)),
+              child: const Icon(Icons.chat_bubble),
+            ),
             label: l.home_tab_chat,
           ),
           NavigationDestination(

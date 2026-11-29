@@ -361,6 +361,57 @@ class ChatStore {
         return {for (final row in rows) row.conversationKey: _message(row)};
       });
 
+  // Unread
+
+  /// How many messages from others each conversation of [roomId] has that
+  /// are newer than what was read, by [Conversation.key]; conversations
+  /// without any are left out. What was read is the later of the
+  /// conversation's `last_read_id` and the room's baseline (the cursor of
+  /// its first catch-up). Own messages never count.
+  Stream<Map<String, int>> watchUnread(String roomId) =>
+      _watch([_db.messages, _db.conversations, _db.roomSyncs], () async {
+        final rows = await _db
+            .customSelect(
+              'SELECT m.conversation_key AS k, COUNT(*) AS n FROM messages m '
+              'LEFT JOIN conversations c ON c.room_id = m.room_id '
+              'AND c.conversation_key = m.conversation_key '
+              'LEFT JOIN room_sync s ON s.room_id = m.room_id '
+              'WHERE m.room_id = ?1 AND m.mine = 0 '
+              "AND m.id > MAX(COALESCE(c.last_read_id, ''), "
+              "COALESCE(s.baseline, '')) "
+              'GROUP BY m.conversation_key',
+              variables: [Variable<String>(roomId)],
+              readsFrom: {_db.messages, _db.conversations, _db.roomSyncs},
+            )
+            .get();
+        return {for (final r in rows) r.read<String>('k'): r.read<int>('n')};
+      });
+
+  /// Marks everything of [c] up to message [id] as read. Only moves
+  /// forward: an older [id] than the one stored changes nothing.
+  Future<void> markRead(Conversation c, String id) => _run(
+    null,
+    () => _db.transaction(() async {
+      final state =
+          await (_db.select(_db.conversations)..where(
+                (t) =>
+                    t.roomId.equals(c.roomId) & t.conversationKey.equals(c.key),
+              ))
+              .getSingleOrNull();
+      final read = state?.lastReadId;
+      if (read != null && read.compareTo(id) >= 0) return;
+      await _db
+          .into(_db.conversations)
+          .insertOnConflictUpdate(
+            ConversationsCompanion.insert(
+              roomId: c.roomId,
+              conversationKey: c.key,
+              lastReadId: Value(id),
+            ),
+          );
+    }),
+  );
+
   // Sync state
 
   Future<RoomSync> sync(String roomId) =>

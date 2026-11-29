@@ -10,6 +10,7 @@ import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/conversation_entries.dart';
+import 'package:petbridge/features/chat/data/chat_store.dart';
 
 /// Builds one line. [deliver] is set for live arrivals, on their first
 /// build only.
@@ -37,7 +38,8 @@ class MessageList extends ConsumerStatefulWidget {
   ConsumerState<MessageList> createState() => _MessageListState();
 }
 
-class _MessageListState extends ConsumerState<MessageList> {
+class _MessageListState extends ConsumerState<MessageList>
+    with WidgetsBindingObserver {
   static const Key _center = ValueKey('chat-list-center');
 
   /// How close to the top older messages start to load.
@@ -86,9 +88,27 @@ class _MessageListState extends ConsumerState<MessageList> {
   /// Something arrived below while the user was reading further up.
   bool _newBelow = false;
 
+  /// Whether the app is in the foreground (unknown counts as yes).
+  bool _foreground = true;
+
+  /// The page this list is on, once known.
+  ModalRoute<Object?>? _route;
+
+  bool _wasCurrent = true;
+
+  /// New messages are below what the user is reading: they are not read
+  /// until the user gets to them.
+  bool _holdRead = false;
+
+  /// The newest sent message shown.
+  String? _newestSent;
+
   @override
   void initState() {
     super.initState();
+    final state = WidgetsBinding.instance.lifecycleState;
+    _foreground = state == null || state == AppLifecycleState.resumed;
+    WidgetsBinding.instance.addObserver(this);
     _scroll.addListener(_onScroll);
     ref
       ..listenManual(
@@ -103,7 +123,33 @@ class _MessageListState extends ConsumerState<MessageList> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    final current = _route?.isCurrent ?? true;
+    // The page is on top again.
+    if (current && !_wasCurrent) _markRead();
+    _wasCurrent = current;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    _markRead();
+  }
+
+  /// What is on screen is read (spec 6.9): only while the app is in the
+  /// foreground and this page is the one on top.
+  void _markRead() {
+    final id = _newestSent;
+    final onTop = _route?.isCurrent ?? true;
+    if (id == null || _holdRead || !_foreground || !onTop) return;
+    ref.read(chatStoreProvider)?.markRead(widget.conversation, id).ignore();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scroll.dispose();
     super.dispose();
   }
@@ -198,6 +244,9 @@ class _MessageListState extends ConsumerState<MessageList> {
       if (!_opening) _live.add(key);
     }
     if (entries.isNotEmpty) _shownSome = true;
+    final newest = entries.whereType<SentEntry>().lastOrNull?.message.id;
+    final newestChanged = newest != _newestSent;
+    _newestSent = newest;
     setState(() {
       _loaded = true;
       _entries = entries;
@@ -214,11 +263,13 @@ class _MessageListState extends ConsumerState<MessageList> {
     } else if (arrived && (wasAtBottom || sentByMe)) {
       _afterFrame(() => _toBottom(animate: true));
     } else if (arrived) {
+      _holdRead = true;
       _afterFrame(() => setState(() => _newBelow = true));
     } else if (wasAtBottom) {
       // Lines below may have grown; stay at the end.
       _afterFrame(() => _toBottom(animate: false));
     }
+    if (newestChanged) _markRead();
   }
 
   /// Newer than the anchor: grows downwards.
@@ -244,6 +295,10 @@ class _MessageListState extends ConsumerState<MessageList> {
   void _onScroll() {
     if (_newBelow && _isAtBottom) {
       setState(() => _newBelow = false);
+    }
+    if (_holdRead && _isAtBottom) {
+      _holdRead = false;
+      _markRead();
     }
     unawaited(_maybeLoadOlder());
   }
