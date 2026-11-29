@@ -10,6 +10,7 @@ import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/auth/presentation/login_page.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
+import 'package:petbridge/features/chat/presentation/chat_tab.dart';
 import 'package:petbridge/features/home/presentation/me_tab.dart';
 import 'package:petbridge/features/invite/data/invite_repository.dart';
 import 'package:petbridge/features/pet/presentation/pet_view.dart';
@@ -80,19 +81,17 @@ void main() {
     ]);
   });
 
-  testWidgets('chat tab shows coming soon', (tester) async {
+  testWidgets('chat tab shows the conversation list', (tester) async {
     await pumpHome(tester);
 
-    for (final tab in [en.home_tab_chat]) {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text(tab),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(en.home_coming_soon), findsOneWidget, reason: tab);
-    }
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(en.home_tab_chat),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ChatTab), findsOneWidget);
   });
 
   testWidgets('me tab shows nickname, MBTI and pet', (tester) async {

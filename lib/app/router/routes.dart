@@ -21,8 +21,14 @@ abstract final class Routes {
   static const share = '/share';
 
   static const roomManage = '/room/:id/manage';
+  static const roomNotice = '/room/:id/notice';
+  static const roomDm = '/room/:id/dm/:userId';
 
   static String roomManagePath(String id) => '/room/$id/manage';
+
+  static String noticePath(String id) => '/room/$id/notice';
+
+  static String dmPath(String id, String userId) => '/room/$id/dm/$userId';
 
   static String sharePath(String code) => '$share/$code';
 }

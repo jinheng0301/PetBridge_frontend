@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
-import 'package:petbridge/config/error_codes.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
@@ -18,6 +17,9 @@ import 'package:petbridge/features/room/presentation/room_member_name.dart';
 import 'package:petbridge/features/room/presentation/room_scene.dart';
 import 'package:petbridge/features/room/presentation/room_title.dart';
 import 'package:petbridge/features/room/presentation/room_top_bar.dart';
+import 'package:petbridge/features/room/presentation/rooms_load_failed.dart';
+import 'package:petbridge/features/room/presentation/solo_actions.dart';
+import 'package:petbridge/features/room/presentation/switch_room.dart';
 
 /// The room tab: the selected room drawn live with its pets, a top bar to
 /// switch rooms, and while the user is alone a card pointing to the join
@@ -33,7 +35,7 @@ class RoomTab extends ConsumerWidget {
 
     final Widget body;
     if (!rooms.hasValue && rooms.hasError) {
-      body = _LoadFailed(failure: AppFailure.from(rooms.error!));
+      body = RoomsLoadFailed(failure: AppFailure.from(rooms.error!));
     } else if (!rooms.hasValue) {
       body = const Center(child: CircularProgressIndicator());
     } else if (selected == null) {
@@ -104,7 +106,7 @@ class _Room extends ConsumerWidget {
                     memberCount: view.memberCount,
                     capacity: view.capacity,
                     canSwitch: rooms.length > 1,
-                    onSwitch: () => _switchRoom(ref),
+                    onSwitch: () => switchToNextRoom(ref, rooms, room),
                     menu: _RoomMenu(roomId: room.id, isOwner: view.isOwner),
                   ),
                 ),
@@ -153,13 +155,6 @@ class _Room extends ConsumerWidget {
     } on AppFailure catch (e) {
       if (context.mounted) showRoomFailure(context, e);
     }
-  }
-
-  /// Moves to the next listed room (the user is in at most two).
-  void _switchRoom(WidgetRef ref) {
-    final i = rooms.indexWhere((r) => r.id == room.id);
-    final next = rooms[(i + 1) % rooms.length];
-    ref.read(selectedRoomIdProvider.notifier).select(next.id);
   }
 }
 
@@ -294,68 +289,11 @@ class _SoloCard extends StatelessWidget {
                 children: [
                   Text(l.room_solo_card),
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.tonal(
-                          onPressed: () => context.push(Routes.join),
-                          child: Text(
-                            l.room_join_button,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () => context.go(Routes.homeBag),
-                          child: Text(
-                            l.room_invite,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  const SoloActions(),
                 ],
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LoadFailed extends ConsumerWidget {
-  const new({required this.failure});
-
-  final AppFailure failure;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(localizedError(l, failure), textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () async {
-                try {
-                  await ref.read(roomsProvider.notifier).refresh();
-                } on AppFailure {
-                  // Still failing; the error stays on screen.
-                }
-              },
-              child: Text(l.common_retry),
-            ),
-          ],
         ),
       ),
     );

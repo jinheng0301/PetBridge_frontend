@@ -98,18 +98,3 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     );
   }
 }
-
-/// Placeholder for tabs that arrive in later phases.
-class ComingSoonTab extends StatelessWidget {
-  const new({required this.title, super.key});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text(AppLocalizations.of(context).home_coming_soon)),
-    );
-  }
-}

@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
-import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/auth/presentation/login_page.dart';
 import 'package:petbridge/features/auth/presentation/splash_page.dart';
+import 'package:petbridge/features/chat/presentation/chat_tab.dart';
+import 'package:petbridge/features/chat/presentation/dm_page.dart';
+import 'package:petbridge/features/chat/presentation/notice_page.dart';
 import 'package:petbridge/features/home/presentation/home_shell.dart';
 import 'package:petbridge/features/home/presentation/me_tab.dart';
 import 'package:petbridge/features/invite/presentation/bag_tab.dart';
@@ -33,11 +35,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   StatefulShellBranch tab(String path, Widget child) =>
       StatefulShellBranch(routes: [page(path, child)]);
-
-  Widget comingSoon(String Function(AppLocalizations) title) => Builder(
-    builder: (context) =>
-        ComingSoonTab(title: title(AppLocalizations.of(context))),
-  );
 
   final router = GoRouter(
     initialLocation: Routes.splash,
@@ -67,11 +64,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             RoomManagePage(roomId: state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: Routes.roomNotice,
+        builder: (_, state) => NoticePage(roomId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.roomDm,
+        builder: (_, state) => DmPage(
+          roomId: state.pathParameters['id']!,
+          peerId: state.pathParameters['userId']!,
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),
         branches: [
           tab(Routes.home, const RoomTab()),
-          tab(Routes.homeChat, comingSoon((l) => l.home_tab_chat)),
+          tab(Routes.homeChat, const ChatTab()),
           tab(Routes.homeBag, const BagTab()),
           tab(Routes.homeMe, const MeTab()),
         ],
