@@ -86,8 +86,14 @@ class SessionController extends Notifier<Session> {
   Future<void> refreshMe() => _loadMe();
 
   /// Ends the session: server logout (best effort), local tokens and
-  /// preferences cleared, Google signed out.
+  /// preferences cleared, Google signed out. Then [onLogoutProvider] runs
+  /// for the user who was signed in.
   Future<void> logout() async {
+    // Read first: the session may expire while the server is being told.
+    final userId = switch (state) {
+      SessionReady(:final me) || SessionNeedsOnboarding(:final me) => me.id,
+      SessionUnknown() || SessionUnauthenticated() => null,
+    };
     await _repo.logout();
     try {
       await ref.read(googleAuthProvider).signOut();
@@ -96,14 +102,27 @@ class SessionController extends Notifier<Session> {
     }
     await ref.read(prefsStoreProvider).clear();
     state = const SessionUnauthenticated();
+    if (userId == null) return;
+    try {
+      await ref.read(onLogoutProvider)(userId);
+    } on Object {
+      // The session has ended either way.
+    }
   }
 
-  /// Called when a token refresh fails; tokens are already cleared.
+  /// Called when a token refresh fails; tokens are already cleared. Local
+  /// data stays: the same user may sign in again.
   void expire() => state = const SessionUnauthenticated();
 }
 
 final sessionControllerProvider = NotifierProvider<SessionController, Session>(
   SessionController.new,
+);
+
+/// Deletes the local data of a user who logged out. The app root overrides
+/// it, because auth does not know the features that hold such data.
+final onLogoutProvider = Provider<Future<void> Function(String userId)>(
+  (_) => (_) async {},
 );
 
 /// Connects the network layer to the auth feature. Pass to the root

@@ -18,8 +18,12 @@ void main() {
   late MockGoogleAuth google;
   late MemorySecureStore store;
   late MockPrefsStore prefs;
+  late List<String> loggedOut;
+  Future<void> Function()? onLogout;
 
   setUp(() {
+    loggedOut = [];
+    onLogout = null;
     repo = MockAuthRepository();
     google = MockGoogleAuth();
     store = MemorySecureStore();
@@ -32,6 +36,10 @@ void main() {
       googleAuthProvider.overrideWithValue(google),
       secureStoreProvider.overrideWithValue(store),
       prefsStoreProvider.overrideWithValue(prefs),
+      onLogoutProvider.overrideWithValue((userId) async {
+        loggedOut.add(userId);
+        await onLogout?.call();
+      }),
     ],
   );
 
@@ -162,5 +170,67 @@ void main() {
     c.read(sessionControllerProvider.notifier).expire();
 
     expect(c.read(sessionControllerProvider), isA<SessionUnauthenticated>());
+  });
+
+  group('logout hook', () {
+    Future<ProviderContainer> signedIn({bool onboarded = true}) {
+      store.tokens = _tokens;
+      when(repo.me).thenAnswer((_) async => Me(id: 'u1', onboarded: onboarded));
+      when(repo.logout).thenAnswer((_) async => store.tokens = null);
+      when(google.signOut).thenAnswer((_) async {});
+      return started();
+    }
+
+    test('logout runs the hook after the session ends', () async {
+      final c = await signedIn();
+      Session? during;
+      onLogout = () async => during = c.read(sessionControllerProvider);
+
+      await c.read(sessionControllerProvider.notifier).logout();
+
+      expect(loggedOut, ['u1']);
+      expect(during, isA<SessionUnauthenticated>());
+    });
+
+    test('logout during onboarding runs the hook', () async {
+      final c = await signedIn(onboarded: false);
+      await c.read(sessionControllerProvider.notifier).logout();
+      expect(loggedOut, ['u1']);
+    });
+
+    test('logout without a user does not run the hook', () async {
+      when(repo.logout).thenAnswer((_) async {});
+      when(google.signOut).thenAnswer((_) async {});
+      final c = await started();
+      await c.read(sessionControllerProvider.notifier).logout();
+      expect(loggedOut, isEmpty);
+    });
+
+    test('a failing hook does not break logout', () async {
+      final c = await signedIn();
+      onLogout = () => throw Exception('disk');
+
+      await c.read(sessionControllerProvider.notifier).logout();
+
+      expect(loggedOut, ['u1']);
+      expect(c.read(sessionControllerProvider), isA<SessionUnauthenticated>());
+    });
+
+    test('a session expiring during logout still runs the hook', () async {
+      final c = await signedIn();
+      final controller = c.read(sessionControllerProvider.notifier);
+      when(repo.logout).thenAnswer((_) async => controller.expire());
+
+      await controller.logout();
+
+      expect(loggedOut, ['u1']);
+    });
+
+    test('expire does not run the hook', () async {
+      final c = await signedIn();
+      c.read(sessionControllerProvider.notifier).expire();
+      await pumpEventQueue();
+      expect(loggedOut, isEmpty);
+    });
   });
 }
