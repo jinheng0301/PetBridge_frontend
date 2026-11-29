@@ -15,6 +15,7 @@ import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
+import 'package:petbridge/features/chat/application/phrases_provider.dart';
 import 'package:petbridge/features/chat/data/chat_database.dart';
 import 'package:petbridge/features/chat/data/chat_repository.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
@@ -87,6 +88,9 @@ class _FakeRepository implements ChatRepository {
   }
 
   static int _atLeast0(int n) => n < 0 ? 0 : n;
+
+  @override
+  Future<PhraseBook?> phrases(String version) => throw UnimplementedError();
 
   @override
   ChatMessage? decode(Map<String, Object?> json) => _decoder.decode(json);

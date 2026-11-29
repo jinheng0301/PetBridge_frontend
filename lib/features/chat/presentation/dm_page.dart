@@ -12,6 +12,7 @@ import 'package:petbridge/features/chat/presentation/widgets/courier_card.dart';
 import 'package:petbridge/features/chat/presentation/widgets/input_bar.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_list.dart';
 import 'package:petbridge/features/chat/presentation/widgets/own_bubble.dart';
+import 'package:petbridge/features/chat/presentation/widgets/phrase_bar.dart';
 import 'package:petbridge/features/chat/presentation/widgets/send_notices.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
@@ -114,6 +115,7 @@ class _DmViewState extends ConsumerState<_DmView> {
         child: Column(
           children: [
             Expanded(child: _messages(l, names, sender)),
+            PhraseBar(conversation: c, enabled: widget.peer != null),
             InputBar(
               hint: l.chat_dm_hint(name),
               enabled: widget.peer != null,

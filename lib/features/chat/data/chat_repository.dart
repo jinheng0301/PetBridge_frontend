@@ -4,8 +4,9 @@ import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/network/dio_client.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
+import 'package:petbridge/features/chat/application/phrases_provider.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
-import 'package:petbridge/gen/pet_bridge_api.dart';
+import 'package:petbridge/gen/pet_bridge_api.dart' hide PhraseBook;
 
 /// A stretch of a room's or a conversation's history.
 class ChatPage {
@@ -43,6 +44,10 @@ abstract interface class ChatRepository {
 
   /// `POST /deliveries/{id}/polish`.
   Future<ChatMessage> polish(String deliveryId);
+
+  /// `GET /config/phrases?v=`: the server's phrase book, or `null` when it
+  /// is still the one of [version] (304).
+  Future<PhraseBook?> phrases(String version);
 
   /// The message in a realtime event's `message`; `null` when the app does
   /// not understand it.
@@ -135,6 +140,19 @@ class ApiChatRepository implements ChatRepository {
     () async =>
         _understood((await _api.messages.polishDelivery(id: deliveryId)).data),
   );
+
+  @override
+  Future<PhraseBook?> phrases(String version) async {
+    try {
+      final res = await _api.config.getPhrases(v: version);
+      return PhraseBook.tryParse(res.data.toJson()) ??
+          (throw const AppFailure(AppFailure.unknown));
+    } on Object catch (e) {
+      final failure = AppFailure.from(e);
+      if (failure.status == 304) return null;
+      throw failure;
+    }
+  }
 
   @override
   ChatMessage? decode(Map<String, Object?> json) {

@@ -14,6 +14,7 @@ import 'package:petbridge/features/chat/presentation/widgets/deliver_in.dart';
 import 'package:petbridge/features/chat/presentation/widgets/input_bar.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_list.dart';
 import 'package:petbridge/features/chat/presentation/widgets/notice_card.dart';
+import 'package:petbridge/features/chat/presentation/widgets/phrase_bar.dart';
 import 'package:petbridge/features/chat/presentation/widgets/send_notices.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
@@ -116,6 +117,7 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
         child: Column(
           children: [
             Expanded(child: _messages(l, names, sender, myName, myPet)),
+            PhraseBar(conversation: c, enabled: memberCount > 1),
             InputBar(
               hint: l.chat_notice_hint,
               enabled: memberCount > 1,

@@ -1,0 +1,13 @@
+{
+  "version": "2",
+  "phrases": [
+    {"id": "good_morning", "texts": {"ja": "おはようございます", "ko": "좋은 아침이에요", "zh-Hant": "早安", "zh-Hans": "早上好", "en": "Good morning"}},
+    {"id": "good_night", "texts": {"ja": "おやすみなさい", "ko": "잘 자요", "zh-Hant": "晚安", "zh-Hans": "晚安", "en": "Good night"}},
+    {"id": "thank_you", "texts": {"ja": "ありがとうございます", "ko": "고마워요", "zh-Hant": "謝謝你", "zh-Hans": "谢谢你", "en": "Thank you"}},
+    {"id": "sorry", "texts": {"ja": "ごめんなさい", "ko": "미안해요", "zh-Hant": "對不起", "zh-Hans": "对不起", "en": "Sorry"}},
+    {"id": "ok", "texts": {"ja": "大丈夫です", "ko": "괜찮아요", "zh-Hant": "沒問題", "zh-Hans": "没问题", "en": "OK"}},
+    {"id": "see_you", "texts": {"ja": "また会いましょう", "ko": "또 만나요", "zh-Hant": "下次見", "zh-Hans": "下次见", "en": "See you later"}},
+    {"id": "congrats", "texts": {"ja": "おめでとうございます", "ko": "축하해요", "zh-Hant": "恭喜你", "zh-Hans": "恭喜你", "en": "Congratulations"}},
+    {"id": "take_care", "texts": {"ja": "お体に気をつけてくださいね", "ko": "몸조심하세요", "zh-Hant": "多保重喔", "zh-Hans": "多保重哦", "en": "Take care"}}
+  ]
+}

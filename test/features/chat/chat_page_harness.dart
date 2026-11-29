@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +19,7 @@ import 'package:petbridge/features/chat/application/chat_sender.dart';
 import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/conversation_entries.dart';
+import 'package:petbridge/features/chat/application/phrases_provider.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
 import 'package:petbridge/features/chat/presentation/dm_page.dart';
 import 'package:petbridge/features/chat/presentation/notice_page.dart';
@@ -35,6 +39,11 @@ const kLocales = [
   Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
 ];
+
+/// The book the app ships with.
+Future<PhraseBook> bundledPhrases() async => PhraseBook.tryParse(
+  jsonDecode(await rootBundle.loadString('assets/phrases/phrases.json')),
+)!;
 
 class MockChatSender extends Mock implements ChatSender;
 
@@ -108,6 +117,9 @@ class ChatPageHarness {
   final entries = <Conversation, FakeEntries>{};
   final notices = StreamController<SendNotice>.broadcast();
   final sent = <(Conversation, String)>[];
+
+  /// `(conversation, phraseId, localText)` of every phrase sent.
+  final sentPhrases = <(Conversation, String, String)>[];
   DateTime now = kT0;
   late GoRouter router;
 
@@ -122,6 +134,13 @@ class ChatPageHarness {
       sent.add((
         inv.positionalArguments[0] as Conversation,
         inv.positionalArguments[1] as String,
+      ));
+    });
+    when(() => sender.sendPhrase(any(), any(), any())).thenAnswer((inv) async {
+      sentPhrases.add((
+        inv.positionalArguments[0] as Conversation,
+        inv.positionalArguments[1] as String,
+        inv.positionalArguments[2] as String,
       ));
     });
     when(() => sender.retry(any())).thenAnswer((_) async {});
@@ -144,6 +163,7 @@ class ChatPageHarness {
     String ageBand = '18_plus',
     String? petType = 'happy_shiba',
     bool withSender = true,
+    String? nativeLang,
   }) async {
     router = GoRouter(
       initialLocation: location,
@@ -162,6 +182,8 @@ class ChatPageHarness {
         ),
       ],
     );
+    // Real I/O: not inside the test's fake time.
+    final phrases = (await tester.runAsync(bundledPhrases))!;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -173,6 +195,7 @@ class ChatPageHarness {
                   onboarded: true,
                   ageBand: ageBand,
                   petType: petType,
+                  nativeLang: nativeLang,
                 ),
               ),
             ),
@@ -184,6 +207,7 @@ class ChatPageHarness {
           chatSenderProvider.overrideWithValue(withSender ? sender : null),
           conversationEntriesProvider.overrideWith((ref, c) => of(c).stream()),
           clockProvider.overrideWithValue(() => now),
+          phrasesProvider.overrideWith((ref) => phrases),
         ],
         child: MaterialApp.router(
           routerConfig: router,

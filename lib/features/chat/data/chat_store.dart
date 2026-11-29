@@ -482,6 +482,30 @@ class ChatStore {
         (t) => OrderingTerm.asc(t.rowId),
       ]);
 
+  // Phrases
+
+  /// The cached phrase book as JSON, if there is one.
+  Future<String?> cachedPhrases() => _run(null, () async {
+    final row = await (_db.select(
+      _db.phrases,
+    )..where((t) => t.id.equals(0))).getSingleOrNull();
+    return row?.json;
+  });
+
+  /// Keeps the phrase book [json] of [version], replacing the cached one.
+  Future<void> savePhrases(String version, String json) => _run(
+    null,
+    () => _db
+        .into(_db.phrases)
+        .insertOnConflictUpdate(
+          PhrasesCompanion.insert(
+            id: const Value(0),
+            version: version,
+            json: json,
+          ),
+        ),
+  );
+
   // Cleaning up
 
   /// Deletes everything about a room the user left.
