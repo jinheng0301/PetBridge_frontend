@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/app_router.dart';
 import 'package:petbridge/app/theme/app_theme.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
+import 'package:petbridge/features/chat/application/chat_sender.dart';
 import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/onboarding/application/ui_locale.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
@@ -17,8 +18,8 @@ const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
 ];
 
 /// Root widget: router, theme and the UI language. Also keeps the realtime
-/// coordinator (socket, room subscriptions, lifecycle) and the chat sync
-/// alive.
+/// coordinator (socket, room subscriptions, lifecycle), the chat sync and the
+/// chat sender alive.
 class PetBridgeApp extends ConsumerWidget {
   const new({super.key});
 
@@ -26,7 +27,8 @@ class PetBridgeApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref
       ..watch(realtimeCoordinatorProvider)
-      ..watch(chatSyncProvider);
+      ..watch(chatSyncProvider)
+      ..watch(chatSenderProvider);
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       locale: ref.watch(uiLocaleProvider),

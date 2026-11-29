@@ -11,6 +11,7 @@ import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/auth/data/auth_repository.dart';
 import 'package:petbridge/features/auth/data/google_auth.dart';
+import 'package:petbridge/features/chat/application/chat_sender.dart';
 import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/data/chat_database.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
@@ -125,12 +126,15 @@ void main() {
       await support.delete(recursive: true);
     });
     // All that PetBridgeApp does for chat.
-    c.listen(chatSyncProvider, (_, _) {});
+    c
+      ..listen(chatSyncProvider, (_, _) {})
+      ..listen(chatSenderProvider, (_, _) {});
     final session = c.read(sessionControllerProvider.notifier);
     await session.restored;
     await c.read(roomsProvider.future);
     final before = c.read(chatStoreProvider)!;
     final syncBefore = c.read(chatSyncProvider)!;
+    final senderBefore = c.read(chatSenderProvider)!;
     await before.upsert([theirs(1)]);
 
     // Nobody reads the providers between the two.
@@ -140,6 +144,7 @@ void main() {
     final store = c.read(chatStoreProvider)!;
     expect(store, isNot(same(before)));
     expect(c.read(chatSyncProvider), isNot(same(syncBefore)));
+    expect(c.read(chatSenderProvider), isNot(same(senderBefore)));
     expect(await store.newestId(kRoom), isNull);
     await store.upsert([theirs(2)]);
     expect(await store.newestId(kRoom), idAt(2));
