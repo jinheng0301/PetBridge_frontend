@@ -312,3 +312,20 @@ TRD 规则 11 只写“用本地最新消息 id 补”，有三个漏洞：补�
 - 卡片、气泡、公告卡片的间距、字号与配色（沿用现有主题，小屋通知与私聊要能一眼区分）。
 - 递送动画的具体画法（约 400ms，复用 `PetView`）。
 - 各语言的具体措辞（守住第 6、7 节的意思）。
+
+## 14. 实现中的调整
+
+F3 做完后，以下几处与上文不同，以代码和三份文档为准：
+
+1. **`delivery` 契约**（第 5 节第 1 条）：“移出 `required`、不行再升级 swagger_parser”没有用。实际写法是 `delivery: oneOf: [{$ref: DeliveryView}, {enum: [null]}]`，仍在 `required` 里；`openapi.yaml` 版本 0.7.0，swagger_parser 保持 2.2.0，生成 `@JsonKey(required: true) DeliveryView? delivery`。
+2. **依赖**（6.1）：不用 `drift_flutter`；用 `drift`、`drift_dev`、`path_provider`，`NativeDatabase.createInBackground`；文件 `<应用支持目录>/chat/<用户 id>.sqlite`；备份排除是 `backup_rules.xml` 加 `data_extraction_rules.xml`，云备份与设备迁移都排除。
+3. **信号**（6.7）：coordinator 只有一条 `ChatSignal` 流（`ChatFrame`、`RoomSynced`、`RoomsStale`）；`RoomSynced` 只在 socket 为 ready 时发；ready 变为非 ready 与全局 `resync` 发 `RoomsStale(null)`；`room.sub` 的 `INTERNAL` 错误发 stale 并 1 秒后重订（与 `RATE_LIMITED` 一样）。
+4. **`client_msg_id`**（6.8）：`Random.secure` 的 128 位、32 位小写十六进制，不是 UUID。
+5. **补消息**（6.7）：所有分页取回后在一个事务里一次提交（含对账与游标）；消息未知时旧的 `message.translated` / `message.polished` 先放内存，等某页带来这个 id 再合并；`room_sync` 带未读基线；首次同步时本地已有消息就往前翻到最旧一条；对账上界取最后一页最新 id 与发请求时本地最新 id 中较大者。
+6. **卡片**（6.5）：成员当前显示名优先于存下的昵称；同语言或译文与原文相同、有润色时显示润色 + 原文，没有润色时只显示原文。
+7. **outbox**（6.8）：启动、回到前台、`RoomSynced`、该会话新发送都补发；只有暂时性失败（`NETWORK`、`NOT_READY`、≥ 500）且不是新发送触发的补发才计次，满 3 次标 failed；`UNAUTHORIZED` 保持待发送、不计次；手动重试清零并免于本次运行的 24 小时过期；过期标 failed（`NETWORK`，原因 `expired`）可重试；`ROOM_NOT_FOUND` 刷新房间列表、不可重试；`canRetry` 排除 `AGE_RESTRICTED`、`VALIDATION_FAILED`、`ROOM_NOT_FOUND`。
+8. **未读**（6.9）：私聊只计当前在席成员；基线是首次同步的游标；只在 App 在前台、页面在栈顶、用户在底部时才标已读（往上翻、出现“有新消息”按钮时不标）。
+9. **错误映射**（第 7 节）：`CONTENT_BLOCKED` 带 `fields` 且含 `nickname` → `onb_nickname_err_server`，不带 `fields` → `chat_undelivered`（带 `fields` 但不含 `nickname` 时代码落到通用文案）；`QUOTA_EXCEEDED` 按 `details.reason`，`global_budget`、`disabled`、其他都归“不可用”。
+10. **登出**：`onLogoutProvider` 钩子接到 `ChatDatabases.delete`（等进行中的写入结束）；会话过期不删库，之后换用户登录会让上一个用户的文件留在设备上直到其登出，隐私说明里写明。
+11. **被移出**（6.2）：`HomeShell` 关掉该房间的页面（`go` 到 `/home/chat`）并弹一条 SnackBar；`ChatRouteGuard` 在房间不在列表时退回；私聊页只在房间视图已加载且没有对方时停用输入。
+12. **短语与界面细节**（6.5、6.10）：`GET /config/phrases` 的 304 按 `status == 304` 处理、保留现有的一本，每个用户每次运行只取一次；随包 `assets/phrases/phrases.json` 是后端 `phrases.go`（version 2）的手工拷贝，要保持同步；只有创建时间在最近 15 秒内的新到卡片播放动画；短语条 500 毫秒内忽略第二次点击；草稿按会话存在内存里，离开小屋时清掉。
