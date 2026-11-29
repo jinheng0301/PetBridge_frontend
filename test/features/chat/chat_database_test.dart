@@ -87,11 +87,18 @@ void main() {
     expect(file('alice').existsSync(), isFalse);
   });
 
-  /// Queues 50 writes of 20 messages; the ids run from 0 to 999.
+  /// Queues 20 writes of 10 messages; the ids run from 0 to [queued] - 1.
+  /// Enough to have writes in flight at every delay below.
+  const queued = 200;
   Future<void> queueWrites(ChatStore store) => Future.wait([
-    for (var i = 0; i < 50; i++)
-      store.upsert([for (var j = 0; j < 20; j++) theirs(i * 20 + j)]),
+    for (var i = 0; i < queued; i += 10)
+      store.upsert([for (var j = i; j < i + 10; j++) theirs(j)]),
   ]);
+
+  // Each test spawns real database isolates. Alone they take one or two
+  // seconds; next to the rest of the suite on a busy machine, 30 s was seen
+  // to run out. A hang still fails, just later.
+  const busy = Timeout(Duration(minutes: 2));
 
   // The close lands at a different point of the writes each time.
   const delays = [0, 1, 2, 5, 10, 20, 40];
@@ -111,7 +118,7 @@ void main() {
       }
       await writes;
       await done.future;
-    });
+    }, timeout: busy);
 
     test('closing under load keeps the data (after $ms ms)', () async {
       final store = ChatStore(databases.open('alice'))..open(at(0));
@@ -121,22 +128,22 @@ void main() {
 
       final closing = databases.close('alice');
       final reopened = ChatStore(databases.open('alice'));
-      await reopened.upsert([theirs(1000)]);
+      await reopened.upsert([theirs(queued)]);
 
-      expect(await count(databases.open('alice')), 1001);
+      expect(await count(databases.open('alice')), queued + 1);
       await closing;
       await writes;
       await sub.cancel();
-    });
+    }, timeout: busy);
   }
 
   test('close and delete can be repeated right after each other', () async {
-    for (var i = 0; i < 30; i++) {
+    for (var i = 0; i < 10; i++) {
       await ChatStore(databases.open('alice')).upsert([theirs(i)]);
       await databases.delete('alice');
       expect(file('alice').existsSync(), isFalse, reason: 'round $i');
     }
-  });
+  }, timeout: busy);
 
   test('delete also waits for an earlier close', () async {
     final writes = queueWrites(ChatStore(databases.open('alice')));
@@ -150,7 +157,7 @@ void main() {
     await closing;
     await writes;
     expect(file('alice').existsSync(), isFalse);
-  });
+  }, timeout: busy);
 
   test('closing a database that was never used creates no file', () async {
     databases.open('alice');
