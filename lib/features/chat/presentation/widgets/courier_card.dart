@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/presentation/widgets/deliver_in.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_body.dart';
+import 'package:petbridge/features/chat/presentation/widgets/polish_button.dart';
 import 'package:petbridge/features/pet/presentation/pet_view.dart';
 
 export 'package:petbridge/features/chat/presentation/widgets/message_body.dart'
@@ -27,7 +28,8 @@ class CourierCard extends StatelessWidget {
   /// Play the delivery animation (live arrivals only).
   final bool deliver;
 
-  /// The "polish with AI" action; no button when null. Wired in F3b.
+  /// The "polish with AI" action; no button when null or when the message
+  /// cannot be polished.
   final Future<void> Function()? onPolish;
 
   @override
@@ -59,6 +61,8 @@ class CourierCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   MessageBody(message: message, name: name),
+                  if (onPolish != null && canPolish(message))
+                    PolishButton(onPolish: onPolish!),
                 ],
               ),
             ),

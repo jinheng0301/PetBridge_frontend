@@ -35,6 +35,17 @@ class ChatDelivery {
   final PolishStatus polish;
 }
 
+/// Whether the user may ask for [m] to be polished: someone else's text,
+/// translated, and not polished (or being polished) yet.
+bool canPolish(ChatMessage m) {
+  final d = m.delivery;
+  return !m.mine &&
+      m.kind == MessageKind.text &&
+      d != null &&
+      d.translation == TranslationStatus.done &&
+      d.polish == PolishStatus.none;
+}
+
 /// A message the server has accepted.
 class ChatMessage {
   const new({

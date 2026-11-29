@@ -181,6 +181,33 @@ class ChatSync {
     }
   });
 
+  /// Asks the server to polish [m] and stores the view it answers with (the
+  /// merge only moves forward, so a `message.polished` that came first
+  /// stays). If the delivery is not ready or not there, the newest page is
+  /// fetched again. Throws [AppFailure].
+  Future<void> polish(ChatMessage m) async {
+    final id = m.delivery?.id;
+    if (id == null) throw const AppFailure(AppFailure.unknown);
+    try {
+      final view = await _repository.polish(id);
+      final room = _rooms[m.conversation.roomId];
+      // A room the user has left keeps no data.
+      if (room == null || _isGone(room)) return;
+      await _store.upsert([view]);
+    } on Object catch (e) {
+      final failure = AppFailure.from(e);
+      if (failure.code == 'POLISH_NOT_READY' ||
+          failure.code == 'DELIVERY_NOT_FOUND') {
+        try {
+          await openConversation(m.conversation);
+        } on AppFailure {
+          // The original failure is the one to show.
+        }
+      }
+      throw failure;
+    }
+  }
+
   void dispose() {
     if (_disposed) return;
     _disposed = true;

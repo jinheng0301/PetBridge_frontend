@@ -3,6 +3,7 @@ import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/presentation/widgets/courier_card.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_body.dart';
+import 'package:petbridge/features/chat/presentation/widgets/polish_button.dart';
 import 'package:petbridge/features/chat/presentation/widgets/unsent_status.dart';
 
 /// One notice on the room's notice board: full width, everybody's (spec 6.4).
@@ -29,7 +30,8 @@ class NoticeCard extends StatelessWidget {
   final VoidCallback? onRetry;
   final VoidCallback? onDiscard;
 
-  /// The "polish with AI" action; no button when null. Wired in F3b.
+  /// The "polish with AI" action; no button when null or when the message
+  /// cannot be polished.
   final Future<void> Function()? onPolish;
 
   @override
@@ -65,9 +67,14 @@ class NoticeCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           switch (entry) {
-            SentEntry(:final message) => MessageBody(
-              message: message,
-              name: shown,
+            SentEntry(:final message) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MessageBody(message: message, name: shown),
+                if (onPolish != null && canPolish(message))
+                  PolishButton(onPolish: onPolish!),
+              ],
             ),
             UnsentEntry(:final item) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,

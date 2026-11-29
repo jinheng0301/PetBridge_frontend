@@ -118,6 +118,9 @@ class ChatPageHarness {
   final notices = StreamController<SendNotice>.broadcast();
   final sent = <(Conversation, String)>[];
 
+  /// The `polish` flag of every text sent, in step with [sent].
+  final sentPolish = <bool>[];
+
   /// `(conversation, phraseId, localText)` of every phrase sent.
   final sentPhrases = <(Conversation, String, String)>[];
   DateTime now = kT0;
@@ -127,15 +130,19 @@ class ChatPageHarness {
 
   void setUp() {
     registerFallbackValue(kDm);
+    registerFallbackValue(theirs(0));
     when(() => sync.openConversation(any())).thenAnswer((_) async {});
     when(() => sync.loadOlder(any())).thenAnswer((_) async => false);
     when(() => sender.notices).thenAnswer((_) => notices.stream);
-    when(() => sender.sendText(any(), any())).thenAnswer((inv) async {
-      sent.add((
-        inv.positionalArguments[0] as Conversation,
-        inv.positionalArguments[1] as String,
-      ));
-    });
+    when(() => sender.sendText(any(), any(), polish: any(named: 'polish')))
+        .thenAnswer((inv) async {
+          sent.add((
+            inv.positionalArguments[0] as Conversation,
+            inv.positionalArguments[1] as String,
+          ));
+          sentPolish.add(inv.namedArguments[#polish]! as bool);
+        });
+    when(() => sync.polish(any())).thenAnswer((_) async {});
     when(() => sender.sendPhrase(any(), any(), any())).thenAnswer((inv) async {
       sentPhrases.add((
         inv.positionalArguments[0] as Conversation,

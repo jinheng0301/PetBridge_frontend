@@ -6,6 +6,7 @@ import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/chat_sender.dart';
+import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/conversation_entries.dart';
 import 'package:petbridge/features/chat/presentation/chat_route_guard.dart';
@@ -15,6 +16,7 @@ import 'package:petbridge/features/chat/presentation/widgets/input_bar.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_list.dart';
 import 'package:petbridge/features/chat/presentation/widgets/notice_card.dart';
 import 'package:petbridge/features/chat/presentation/widgets/phrase_bar.dart';
+import 'package:petbridge/features/chat/presentation/widgets/polish_toggle.dart';
 import 'package:petbridge/features/chat/presentation/widgets/send_notices.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
@@ -49,16 +51,21 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
   /// The list as last built: kept while names stay the same, so presence
   /// updates do not rebuild it.
   Widget? _list;
-  (RoomNames, ChatSender?, AppLocalizations, String, String?)? _listFor;
+  (RoomNames, ChatSender?, ChatSync?, AppLocalizations, String, String?)?
+  _listFor;
+
+  /// Whether the next text is polished. Off with each visit.
+  bool _polish = false;
 
   Widget _messages(
     AppLocalizations l,
     RoomNames names,
     ChatSender? sender,
+    ChatSync? sync,
     String myName,
     String? myPet,
   ) {
-    final key = (names, sender, l, myName, myPet);
+    final key = (names, sender, sync, l, myName, myPet);
     final list = _list;
     if (list != null && _listFor == key) return list;
     _listFor = key;
@@ -71,6 +78,7 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
             name: message.mine ? myName : senderName(l, message, names),
             mine: message.mine,
             petType: message.mine ? myPet : null,
+            onPolish: sync == null ? null : () => sync.polish(message),
           ),
           UnsentEntry(:final item) => NoticeCard(
             entry: entry,
@@ -108,6 +116,7 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
         : me?.nickname ?? '';
     final myPet = me?.petType ?? myMember?.petType;
     final sender = ref.watch(chatSenderProvider);
+    final sync = ref.watch(chatSyncProvider);
     // Not through ref later: the bar may call it after the page is gone.
     final draft = ref.read(draftProvider(c).notifier);
 
@@ -116,18 +125,23 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
       body: SendNotices(
         child: Column(
           children: [
-            Expanded(child: _messages(l, names, sender, myName, myPet)),
+            Expanded(child: _messages(l, names, sender, sync, myName, myPet)),
             PhraseBar(conversation: c, enabled: memberCount > 1),
             InputBar(
               hint: l.chat_notice_hint,
               enabled: memberCount > 1,
               disabledReason: l.chat_notice_alone,
+              leading: PolishToggle(
+                value: _polish,
+                enabled: memberCount > 1,
+                onChanged: (v) => setState(() => _polish = v),
+              ),
               initialText: ref.read(draftProvider(c)),
               onChanged: draft.set,
               onSend: (text) async {
                 // Without a sender the text must come back.
                 if (sender == null) throw const AppFailure(AppFailure.unknown);
-                await sender.sendText(c, text);
+                await sender.sendText(c, text, polish: _polish);
               },
             ),
           ],

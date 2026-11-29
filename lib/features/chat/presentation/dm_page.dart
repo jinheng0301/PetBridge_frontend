@@ -4,6 +4,7 @@ import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/chat_sender.dart';
+import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/conversation_entries.dart';
 import 'package:petbridge/features/chat/presentation/chat_route_guard.dart';
@@ -13,6 +14,7 @@ import 'package:petbridge/features/chat/presentation/widgets/input_bar.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_list.dart';
 import 'package:petbridge/features/chat/presentation/widgets/own_bubble.dart';
 import 'package:petbridge/features/chat/presentation/widgets/phrase_bar.dart';
+import 'package:petbridge/features/chat/presentation/widgets/polish_toggle.dart';
 import 'package:petbridge/features/chat/presentation/widgets/send_notices.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
@@ -55,7 +57,10 @@ class _DmViewState extends ConsumerState<_DmView> {
   /// The list as last built: kept while names stay the same, so presence
   /// updates do not rebuild it.
   Widget? _list;
-  (RoomNames, ChatSender?, AppLocalizations)? _listFor;
+  (RoomNames, ChatSender?, ChatSync?, AppLocalizations)? _listFor;
+
+  /// Whether the next text is polished. Off with each visit.
+  bool _polish = false;
 
   String _peerName(AppLocalizations l, RoomNames names) {
     final peer = widget.peer ?? _lastPeer;
@@ -72,8 +77,13 @@ class _DmViewState extends ConsumerState<_DmView> {
     return l.room_member_unknown;
   }
 
-  Widget _messages(AppLocalizations l, RoomNames names, ChatSender? sender) {
-    final key = (names, sender, l);
+  Widget _messages(
+    AppLocalizations l,
+    RoomNames names,
+    ChatSender? sender,
+    ChatSync? sync,
+  ) {
+    final key = (names, sender, sync, l);
     final list = _list;
     if (list != null && _listFor == key) return list;
     _listFor = key;
@@ -84,6 +94,7 @@ class _DmViewState extends ConsumerState<_DmView> {
           message: message,
           name: senderName(l, message, names),
           deliver: deliver,
+          onPolish: sync == null ? null : () => sync.polish(message),
         ),
         UnsentEntry(:final item) => OwnBubble(
           entry: entry,
@@ -106,6 +117,7 @@ class _DmViewState extends ConsumerState<_DmView> {
     );
     final name = _peerName(l, names);
     final sender = ref.watch(chatSenderProvider);
+    final sync = ref.watch(chatSyncProvider);
     // Not through ref later: the bar may call it after the page is gone.
     final draft = ref.read(draftProvider(c).notifier);
 
@@ -114,18 +126,23 @@ class _DmViewState extends ConsumerState<_DmView> {
       body: SendNotices(
         child: Column(
           children: [
-            Expanded(child: _messages(l, names, sender)),
+            Expanded(child: _messages(l, names, sender, sync)),
             PhraseBar(conversation: c, enabled: widget.peer != null),
             InputBar(
               hint: l.chat_dm_hint(name),
               enabled: widget.peer != null,
               disabledReason: l.chat_peer_left,
+              leading: PolishToggle(
+                value: _polish,
+                enabled: widget.peer != null,
+                onChanged: (v) => setState(() => _polish = v),
+              ),
               initialText: ref.read(draftProvider(c)),
               onChanged: draft.set,
               onSend: (text) async {
                 // Without a sender the text must come back.
                 if (sender == null) throw const AppFailure(AppFailure.unknown);
-                await sender.sendText(c, text);
+                await sender.sendText(c, text, polish: _polish);
               },
             ),
           ],
