@@ -838,8 +838,14 @@ void main() {
         ..dispose()
         ..dispose();
 
-      await sender.sendText(kDm, 'a');
-      await sender.sendPhrase(kDm, 'p1', 'b');
+      await expectLater(
+        sender.sendText(kDm, 'a'),
+        throwsA(isA<AppFailure>().having((f) => f.code, 'code', 'UNKNOWN')),
+      );
+      await expectLater(
+        sender.sendPhrase(kDm, 'p1', 'b'),
+        throwsA(isA<AppFailure>()),
+      );
       await sender.retry(item.clientMsgId);
       await sender.discard(item.clientMsgId);
       await _settle();
@@ -852,8 +858,13 @@ void main() {
     test('nor of what was asked just before', () async {
       final item = await failed(AppFailure.network);
       unawaited(sender.retry(item.clientMsgId));
-      unawaited(sender.sendText(kDm, 'a'));
+      // Disposed before it was stored: the caller keeps the text.
+      final send = expectLater(
+        sender.sendText(kDm, 'a'),
+        throwsA(isA<AppFailure>()),
+      );
       sender.dispose();
+      await send;
       await _settle();
       expect(repo.sent, hasLength(1));
       expect(await lines(), ['failed hello']);
@@ -964,7 +975,7 @@ void main() {
       session.current = const SessionUnauthenticated();
       expect(c.read(chatSenderProvider), isNull);
       gate.complete();
-      await mine.sendText(kDm, 'b');
+      await expectLater(mine.sendText(kDm, 'b'), throwsA(isA<AppFailure>()));
       await _settle();
 
       expect(repo.sentTexts, ['a']);

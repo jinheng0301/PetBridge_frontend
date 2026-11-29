@@ -71,8 +71,8 @@ class ChatSender {
   Stream<SendNotice> get notices => _notices.stream;
 
   /// Stores [text], trimmed, to be sent. Does nothing if it is empty or too
-  /// long. Throws [AppFailure] if it could not be stored; what happens to it
-  /// from then on shows in the store.
+  /// long. Throws [AppFailure] if it could not be stored, also once the
+  /// sender is disposed; what happens to it from then on shows in the store.
   Future<void> sendText(
     Conversation c,
     String text, {
@@ -153,7 +153,8 @@ class ChatSender {
     bool polish = false,
   }) async {
     await _started;
-    if (_disposed) return;
+    // The caller keeps the text.
+    if (_disposed) throw const AppFailure(AppFailure.unknown);
     final item = OutboxItem(
       clientMsgId: newClientMsgId(),
       conversation: c,

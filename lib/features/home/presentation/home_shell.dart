@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/invite/application/codes_provider.dart';
@@ -11,7 +12,8 @@ import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 /// Bottom navigation for the four home tabs: room, chat, backpack, me.
 /// Also reloads the codes whenever the app comes back to the foreground;
 /// the rooms are reloaded by the realtime coordinator. Tells the user when
-/// they were moved out of a room.
+/// they were moved out of a room, and closes that room's page if they are on
+/// one; the only place that does.
 class HomeShell extends ConsumerStatefulWidget {
   const new({required this.shell, super.key});
 
@@ -44,6 +46,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   void _onKick(KickNotice notice) {
     if (!mounted || notice.reason == KickReason.left) return;
+    // A page of that room is closed. The snack bar is the root messenger's,
+    // so it stays on screen across the navigation.
+    final router = GoRouter.of(context);
+    if (router.state.uri.path.startsWith('/room/${notice.roomId}/')) {
+      router.go(Routes.homeChat);
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(

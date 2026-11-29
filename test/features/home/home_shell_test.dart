@@ -2,19 +2,25 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:petbridge/app/app.dart';
+import 'package:petbridge/app/router/app_router.dart';
+import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/auth/presentation/login_page.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
 import 'package:petbridge/features/chat/presentation/chat_tab.dart';
+import 'package:petbridge/features/chat/presentation/notice_page.dart';
+import 'package:petbridge/features/home/presentation/home_shell.dart';
 import 'package:petbridge/features/home/presentation/me_tab.dart';
 import 'package:petbridge/features/invite/data/invite_repository.dart';
 import 'package:petbridge/features/pet/presentation/pet_view.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
+import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
 
 import '../../helpers/fakes.dart';
@@ -38,12 +44,19 @@ void main() {
   setUp(() => kicks = StreamController<KickNotice>.broadcast());
   tearDown(() => kicks.close());
 
-  Future<void> pumpHome(WidgetTester tester, {bool fakeKicks = false}) async {
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    bool fakeKicks = false,
+    List<Room> listed = const [],
+  }) async {
     final coordinator = MockCoordinator();
     when(() => coordinator.kicks).thenAnswer((_) => kicks.stream);
+    when(() => coordinator.petActions(any()))
+        .thenAnswer((_) => const Stream.empty());
+    when(() => coordinator.chatSignals).thenAnswer((_) => const Stream.empty());
     session = FakeSessionController(const SessionReady(me));
     rooms = MockRoomRepository();
-    when(() => rooms.listMine()).thenAnswer((_) async => []);
+    when(() => rooms.listMine()).thenAnswer((_) async => listed);
     invites = MockInviteRepository();
     when(() => invites.listCodes()).thenAnswer((_) async => []);
     await tester.pumpWidget(
@@ -164,6 +177,55 @@ void main() {
       expect(find.text(en.room_left_notice), findsOneWidget);
     });
   }
+
+  group('kicked while on a page of the room', () {
+    const r1 = Room(
+      id: 'r1',
+      isOwner: false,
+      status: RoomStatus.open,
+      memberCount: 2,
+      capacity: 5,
+      members: [
+        RoomMember(userId: 'u0', seatNo: 1, role: RoomRole.owner),
+        RoomMember(userId: 'u1', seatNo: 2, role: RoomRole.member),
+      ],
+    );
+
+    Future<GoRouter> openNotices(WidgetTester tester) async {
+      await pumpHome(tester, fakeKicks: true, listed: [r1]);
+      final router = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      ).read(routerProvider);
+      unawaited(router.push(Routes.noticePath('r1')));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoticePage), findsOneWidget);
+      return router;
+    }
+
+    testWidgets('goes back to the chat list and tells once', (tester) async {
+      final router = await openNotices(tester);
+
+      kicks.add(const KickNotice('r1', KickReason.kicked));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, Routes.homeChat);
+      expect(find.byType(NoticePage), findsNothing);
+      expect(find.byType(ChatTab), findsOneWidget);
+      expect(find.text(en.room_left_notice), findsOneWidget);
+    });
+
+    testWidgets('another room leaves the page open', (tester) async {
+      final router = await openNotices(tester);
+
+      kicks.add(const KickNotice('r2', KickReason.dissolved));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, Routes.noticePath('r1'));
+      expect(find.text(en.room_left_notice), findsOneWidget);
+    });
+  });
 
   testWidgets('left shows nothing', (tester) async {
     await pumpHome(tester, fakeKicks: true);
