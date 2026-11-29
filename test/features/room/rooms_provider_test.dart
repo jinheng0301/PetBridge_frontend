@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -118,6 +120,71 @@ void main() {
 
       expect(c.read(roomsProvider).value?.single.id, 'a');
       expect(c.read(roomsProvider).hasError, isFalse);
+    });
+
+    test("a previous user's late refresh is dropped", () async {
+      when(() => repo.listMine())
+          .thenAnswer((_) async => [room('a', count: 2, own: true)]);
+      final c = make(const SessionReady(me))..listen(roomsProvider, (_, _) {});
+      await c.read(roomsProvider.future);
+      final late = Completer<List<Room>>();
+      when(() => repo.listMine()).thenAnswer((_) => late.future);
+      final refreshed = c.read(roomsProvider.notifier).refresh();
+
+      when(() => repo.listMine())
+          .thenAnswer((_) async => [room('b', count: 2, own: true)]);
+      session.current = const SessionReady(Me(id: 'u2', onboarded: true));
+      await c.read(roomsProvider.future);
+      late.complete([room('a', count: 2, own: true)]);
+      await refreshed;
+
+      expect(c.read(roomsProvider).value?.single.id, 'b');
+    });
+
+    test('an older refresh does not overwrite a newer one', () async {
+      when(() => repo.listMine())
+          .thenAnswer((_) async => [room('a', count: 2, own: true)]);
+      final c = make(const SessionReady(me))..listen(roomsProvider, (_, _) {});
+      await c.read(roomsProvider.future);
+      Future<void> refresh(Completer<List<Room>> answer) {
+        when(() => repo.listMine()).thenAnswer((_) => answer.future);
+        return c.read(roomsProvider.notifier).refresh();
+      }
+
+      final answers = [for (var i = 0; i < 3; i++) Completer<List<Room>>()];
+      final refreshes = answers.map(refresh).toList();
+      answers[1].complete([room('b', count: 2, own: true)]);
+      await refreshes[1];
+      expect(c.read(roomsProvider).value?.single.id, 'b');
+
+      answers[0].complete([room('a', count: 2, own: true)]);
+      await refreshes[0];
+      expect(c.read(roomsProvider).value?.single.id, 'b');
+
+      answers[2].complete([room('c', count: 2, own: true)]);
+      await refreshes[2];
+      expect(c.read(roomsProvider).value?.single.id, 'c');
+    });
+
+    test('a refresh from before signing in again is dropped', () async {
+      when(() => repo.listMine())
+          .thenAnswer((_) async => [room('a', count: 2, own: true)]);
+      final c = make(const SessionReady(me))..listen(roomsProvider, (_, _) {});
+      await c.read(roomsProvider.future);
+      final late = Completer<List<Room>>();
+      when(() => repo.listMine()).thenAnswer((_) => late.future);
+      final refreshed = c.read(roomsProvider.notifier).refresh();
+
+      session.current = const SessionUnauthenticated();
+      await c.read(roomsProvider.future);
+      when(() => repo.listMine())
+          .thenAnswer((_) async => [room('b', count: 2, own: true)]);
+      session.current = const SessionReady(me);
+      await c.read(roomsProvider.future);
+      late.complete([room('a', count: 2, own: true)]);
+      await refreshed;
+
+      expect(c.read(roomsProvider).value?.single.id, 'b');
     });
 
     test('selected room falls back when it disappears', () async {

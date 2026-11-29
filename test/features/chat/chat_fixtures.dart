@@ -99,3 +99,37 @@ OutboxItem unsent(
   errorCode: errorCode,
   errorReason: errorReason,
 );
+
+/// [m] as the server sends it: the JSON of a `MessageView`.
+Map<String, Object?> messageJson(ChatMessage m) => {
+  'id': m.id,
+  'room_id': m.conversation.roomId,
+  'sender': {
+    'user_id': m.senderId,
+    'nickname': m.senderNickname,
+    'pet_type': m.senderPet,
+  },
+  'scope': m.conversation is NoticeConversation ? 'room' : 'dm',
+  'to_user_id': switch (m.conversation) {
+    NoticeConversation() => null,
+    DmConversation(:final peerId) => m.mine ? peerId : kMe,
+  },
+  'kind': m.kind.name,
+  'phrase_id': m.phraseId,
+  'src_lang': m.srcLang,
+  'text': m.text,
+  'client_msg_id': m.clientMsgId,
+  'polish_requested': m.polishRequested,
+  'created_at': m.createdAt.toIso8601String(),
+  'delivery': switch (m.delivery) {
+    null => null,
+    final d => {
+      'id': d.id,
+      'target_lang': d.targetLang,
+      'base_text': d.baseText,
+      'translation_status': d.translation.name,
+      'polished_text': d.polishedText,
+      'polish_status': d.polish.name,
+    },
+  },
+};

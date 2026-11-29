@@ -9,6 +9,7 @@ import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/auth/presentation/login_page.dart';
+import 'package:petbridge/features/chat/data/chat_store.dart';
 import 'package:petbridge/features/home/presentation/me_tab.dart';
 import 'package:petbridge/features/invite/data/invite_repository.dart';
 import 'package:petbridge/features/pet/presentation/pet_view.dart';
@@ -53,6 +54,8 @@ void main() {
           inviteRepositoryProvider.overrideWithValue(invites),
           // No real socket in widget tests.
           wsClientProvider.overrideWithValue(null),
+          // Nor a database.
+          chatStoreProvider.overrideWithValue(null),
           if (fakeKicks)
             realtimeCoordinatorProvider.overrideWithValue(coordinator),
         ],

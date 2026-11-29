@@ -403,14 +403,43 @@ void main() {
       expect(await store.oldestUnsettled('r2', at(0)), isNull);
     });
 
-    test('newestId is the largest id of the room', () async {
+    test('apply is all or nothing', () async {
+      await store.upsert([theirs(1)]);
+      // Nothing may be written once the last statement fails.
+      await db.customStatement('DROP TABLE room_sync');
+
+      await expectLater(
+        store.apply(
+          kRoom,
+          [
+            ChatRange(
+              messages: [theirs(2)],
+              ids: {idAt(2)},
+              from: idAt(0),
+              to: idAt(3),
+            ),
+          ],
+          arrived: const {},
+          sync: const RoomSync(synced: true),
+        ),
+        throwsA(anything),
+      );
+
+      expect((await store.edge(kDm)).oldest, idAt(1));
+      expect(await store.newestId(kRoom), idAt(1));
+    });
+
+    test('newestId and oldestId are the ends of the room', () async {
       expect(await store.newestId(kRoom), isNull);
+      expect(await store.oldestId(kRoom), isNull);
       await store.upsert([
         theirs(3),
         mine(5, conversation: kNotice),
+        theirs(1, conversation: const NoticeConversation('r2')),
         theirs(9, conversation: const NoticeConversation('r2')),
       ]);
       expect(await store.newestId(kRoom), idAt(5));
+      expect(await store.oldestId(kRoom), idAt(3));
     });
 
     test('edge knows the oldest id and the start per conversation', () async {

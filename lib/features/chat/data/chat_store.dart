@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:petbridge/core/clock.dart';
+import 'package:petbridge/core/db/uuid_v7.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/message_merge.dart';
@@ -23,6 +25,19 @@ class RoomSync {
   final String? baseline;
 }
 
+/// What the server says about a stretch of a room or a conversation.
+class ChatRange {
+  const new({required this.messages, this.ids = const {}, this.from, this.to});
+
+  final List<ChatMessage> messages;
+
+  /// Between [from] and [to], both included, there is nothing but these.
+  /// Nothing is claimed unless both are set.
+  final Set<String> ids;
+  final String? from;
+  final String? to;
+}
+
 /// Reads and writes one user's [ChatDatabase]. Calls made after the close
 /// do nothing and answer as if there were no data; the close waits for the
 /// ones made before it.
@@ -33,6 +48,10 @@ class ChatStore {
 
   /// Withdrawn message ids, kept so late events do not bring them back.
   final Set<String> _removed = {};
+
+  /// Newer states of messages that are not stored, see [applyEvent]. Read
+  /// and written inside transactions, so in their order; by message id.
+  final Map<String, ChatMessage> _held = {};
 
   /// Finishes before any other call runs.
   Future<void> _opened = Future.value();
@@ -62,16 +81,104 @@ class ChatStore {
   Future<void> upsert(Iterable<ChatMessage> messages) {
     final incoming = messages.toList();
     if (incoming.isEmpty) return Future.value();
-    return _run(null, () => _db.transaction(() => _upsert(incoming)));
+    return _run(null, () async {
+      await _db.transaction(() => _upsert(incoming));
+      _release(incoming);
+    });
   }
 
-  Future<void> _upsert(List<ChatMessage> incoming) async {
+  /// Stores [ranges] and deletes others' messages that they leave out,
+  /// except those in [arrived]; only those of [conversation] if it is given.
+  /// [reachedStart] is about that conversation. All or nothing.
+  Future<void> apply(
+    String roomId,
+    List<ChatRange> ranges, {
+    required Set<String> arrived,
+    Conversation? conversation,
+    bool reachedStart = false,
+    RoomSync? sync,
+  }) => _run(null, () async {
+    await _db.transaction(() async {
+      for (final range in ranges) {
+        await _upsert(range.messages);
+      }
+      for (final ChatRange(:ids, :from, :to) in ranges) {
+        if (from == null || to == null) continue;
+        await _reconcile(roomId, from, to, {...ids, ...arrived}, conversation);
+      }
+      if (conversation != null && reachedStart) {
+        await _setReachedStart(conversation);
+      }
+      if (sync != null) await _saveSync(roomId, sync);
+    });
+    for (final range in ranges) {
+      _release(range.messages);
+    }
+  });
+
+  /// A translation or polish of [m] landed. Updates a stored message. One
+  /// that is not stored is inserted only where the local history is without
+  /// gaps: paging back starts at a conversation's oldest message, so it
+  /// would never fill a gap behind this one. Otherwise the state is held
+  /// back until [m] itself is stored. [overlap] is how far before the
+  /// cursor a catch-up starts.
+  Future<void> applyEvent(ChatMessage m, {required Duration overlap}) =>
+      _run(null, () async {
+        final stored = await _db.transaction(() async {
+          if (_removed.contains(m.id)) return false;
+          if (!await _isStored(m.id) && !await _continues(m, overlap)) {
+            _held[m.id] = mergeMessage(_held[m.id], m);
+            return false;
+          }
+          await _upsert([m]);
+          return true;
+        });
+        if (stored) _release([m]);
+      });
+
+  Future<bool> _isStored(String id) async {
+    final query = _db.select(_db.messages)..where((t) => t.id.equals(id));
+    return await query.getSingleOrNull() != null;
+  }
+
+  /// Whether there can be no gap between [m] and the stored messages of its
+  /// conversation that a catch-up would not fill.
+  Future<bool> _continues(ChatMessage m, Duration overlap) async {
+    final sync = await _sync(m.conversation.roomId);
+    if (!sync.synced) return false;
+    final cursor = sync.cursor;
+    if (cursor == null) return true;
+    final edge = await _edge(m.conversation);
+    if (edge.reachedStart) return true;
+    final start =
+        edge.oldest ?? uuidV7Floor(uuidV7Time(cursor).subtract(overlap));
+    return m.id.compareTo(start) >= 0;
+  }
+
+  /// [stored] are in the database now, with what was held for them.
+  void _release(List<ChatMessage> stored) {
+    for (final m in stored) {
+      _held.remove(m.id);
+    }
+  }
+
+  Future<void> _upsert(List<ChatMessage> messages) async {
+    for (final chunk in _chunks(messages)) {
+      await _upsertChunk(chunk);
+    }
+  }
+
+  Future<void> _upsertChunk(List<ChatMessage> incoming) async {
     final known = await (_db.select(
       _db.messages,
     )..where((t) => t.id.isIn({for (final m in incoming) m.id}))).get();
     final merged = {for (final row in known) row.id: _message(row)};
     for (final m in incoming) {
-      merged[m.id] = mergeMessage(merged[m.id], m);
+      final old = switch (_held[m.id]) {
+        null => merged[m.id],
+        final held => mergeMessage(merged[m.id], held),
+      };
+      merged[m.id] = mergeMessage(old, m);
     }
     final sent = {
       for (final m in merged.values)
@@ -92,6 +199,7 @@ class ChatStore {
   /// Deletes a withdrawn message and keeps it out from now on.
   Future<void> remove(String roomId, String id) {
     _removed.add(id);
+    _held.remove(id);
     return _run(
       null,
       () => (_db.delete(
@@ -111,18 +219,35 @@ class ChatStore {
   }) => _run(
     null,
     () =>
-        (_db.delete(_db.messages)..where((t) {
-              final inRange =
-                  t.roomId.equals(roomId) &
-                  t.mine.equals(false) &
-                  t.id.isBetweenValues(from, to) &
-                  t.id.isNotIn(keep);
-              return conversation == null
-                  ? inRange
-                  : inRange & t.conversationKey.equals(conversation.key);
-            }))
-            .go(),
+        _db.transaction(() => _reconcile(roomId, from, to, keep, conversation)),
   );
+
+  Future<void> _reconcile(
+    String roomId,
+    String from,
+    String to,
+    Set<String> keep,
+    Conversation? conversation,
+  ) async {
+    final m = _db.messages;
+    final inRange =
+        m.roomId.equals(roomId) &
+        m.mine.equals(false) &
+        m.id.isBetweenValues(from, to);
+    final query = _db.selectOnly(m)
+      ..addColumns([m.id])
+      ..where(
+        conversation == null
+            ? inRange
+            : inRange & m.conversationKey.equals(conversation.key),
+      );
+    final ids = await query.map((row) => row.read(m.id)!).get();
+    // Not `NOT IN (keep)`: that can be too long for one statement.
+    final gone = ids.where((id) => !keep.contains(id)).toList();
+    for (final chunk in _chunks(gone)) {
+      await (_db.delete(m)..where((t) => t.id.isIn(chunk))).go();
+    }
+  }
 
   /// The oldest message sent at or after [since] that the server may still
   /// change. Mirrors [ChatMessage.unsettled].
@@ -145,49 +270,54 @@ class ChatStore {
         return query.map((row) => row.read(oldest)).getSingle();
       });
 
-  Future<String?> newestId(String roomId) => _run(null, () {
-    final newest = _db.messages.id.max();
+  Future<String?> newestId(String roomId) =>
+      _idOf(roomId, _db.messages.id.max());
+
+  Future<String?> oldestId(String roomId) =>
+      _idOf(roomId, _db.messages.id.min());
+
+  Future<String?> _idOf(String roomId, Expression<String> id) => _run(null, () {
     final query = _db.selectOnly(_db.messages)
-      ..addColumns([newest])
+      ..addColumns([id])
       ..where(_db.messages.roomId.equals(roomId));
-    return query.map((row) => row.read(newest)).getSingle();
+    return query.map((row) => row.read(id)).getSingle();
   });
 
   /// Where the local history of [c] begins, and whether that is the very
   /// first message.
-  Future<({String? oldest, bool reachedStart})> edge(Conversation c) => _run(
-    (oldest: null, reachedStart: false),
-    () async {
-      final oldest = _db.messages.id.min();
-      final query = _db.selectOnly(_db.messages)
-        ..addColumns([oldest])
-        ..where(
-          _db.messages.roomId.equals(c.roomId) &
-              _db.messages.conversationKey.equals(c.key),
-        );
-      final id = await query.map((row) => row.read(oldest)).getSingle();
-      final state =
-          await (_db.select(_db.conversations)..where(
-                (t) =>
-                    t.roomId.equals(c.roomId) & t.conversationKey.equals(c.key),
-              ))
-              .getSingleOrNull();
-      return (oldest: id, reachedStart: state?.reachedStart ?? false);
-    },
-  );
+  Future<({String? oldest, bool reachedStart})> edge(Conversation c) =>
+      _run((oldest: null, reachedStart: false), () => _edge(c));
 
-  Future<void> setReachedStart(Conversation c) => _run(
-    null,
-    () => _db
-        .into(_db.conversations)
-        .insertOnConflictUpdate(
-          ConversationsCompanion.insert(
-            roomId: c.roomId,
-            conversationKey: c.key,
-            reachedStart: const Value(true),
-          ),
+  Future<({String? oldest, bool reachedStart})> _edge(Conversation c) async {
+    final oldest = _db.messages.id.min();
+    final query = _db.selectOnly(_db.messages)
+      ..addColumns([oldest])
+      ..where(
+        _db.messages.roomId.equals(c.roomId) &
+            _db.messages.conversationKey.equals(c.key),
+      );
+    final id = await query.map((row) => row.read(oldest)).getSingle();
+    final state =
+        await (_db.select(_db.conversations)..where(
+              (t) =>
+                  t.roomId.equals(c.roomId) & t.conversationKey.equals(c.key),
+            ))
+            .getSingleOrNull();
+    return (oldest: id, reachedStart: state?.reachedStart ?? false);
+  }
+
+  Future<void> setReachedStart(Conversation c) =>
+      _run(null, () => _setReachedStart(c));
+
+  Future<void> _setReachedStart(Conversation c) => _db
+      .into(_db.conversations)
+      .insertOnConflictUpdate(
+        ConversationsCompanion.insert(
+          roomId: c.roomId,
+          conversationKey: c.key,
+          reachedStart: const Value(true),
         ),
-  );
+      );
 
   /// Sent messages by id, then the outbox by creation time.
   Stream<List<ChatEntry>> watch(Conversation c) =>
@@ -234,32 +364,34 @@ class ChatStore {
   // Sync state
 
   Future<RoomSync> sync(String roomId) =>
-      _run(const RoomSync(synced: false), () async {
-        final row = await (_db.select(
-          _db.roomSyncs,
-        )..where((t) => t.roomId.equals(roomId))).getSingleOrNull();
-        if (row == null) return const RoomSync(synced: false);
-        return RoomSync(
-          synced: row.synced,
-          cursor: row.cursor,
-          baseline: row.baseline,
-        );
-      });
+      _run(const RoomSync(synced: false), () => _sync(roomId));
 
-  Future<void> saveSync(String roomId, RoomSync sync) => _run(
-    null,
-    () => _db
-        .into(_db.roomSyncs)
-        .insert(
-          RoomSyncRow(
-            roomId: roomId,
-            synced: sync.synced,
-            cursor: sync.cursor,
-            baseline: sync.baseline,
-          ),
-          mode: InsertMode.insertOrReplace,
+  Future<RoomSync> _sync(String roomId) async {
+    final row = await (_db.select(
+      _db.roomSyncs,
+    )..where((t) => t.roomId.equals(roomId))).getSingleOrNull();
+    if (row == null) return const RoomSync(synced: false);
+    return RoomSync(
+      synced: row.synced,
+      cursor: row.cursor,
+      baseline: row.baseline,
+    );
+  }
+
+  Future<void> saveSync(String roomId, RoomSync sync) =>
+      _run(null, () => _saveSync(roomId, sync));
+
+  Future<void> _saveSync(String roomId, RoomSync sync) => _db
+      .into(_db.roomSyncs)
+      .insert(
+        RoomSyncRow(
+          roomId: roomId,
+          synced: sync.synced,
+          cursor: sync.cursor,
+          baseline: sync.baseline,
         ),
-  );
+        mode: InsertMode.insertOrReplace,
+      );
 
   // Outbox
 
@@ -302,21 +434,33 @@ class ChatStore {
   // Cleaning up
 
   /// Deletes everything about a room the user left.
-  Future<void> deleteRoom(String roomId) =>
-      _run(null, () => _deleteWhereRoom((id) => id.equals(roomId)));
+  Future<void> deleteRoom(String roomId) => _run(
+    null,
+    () => _deleteRooms((id) => id == roomId, (id) => id.equals(roomId)),
+  );
 
   /// Deletes everything about rooms that are not in [roomIds].
-  Future<void> keepRooms(Set<String> roomIds) =>
-      _run(null, () => _deleteWhereRoom((id) => id.isNotIn(roomIds)));
+  Future<void> keepRooms(Set<String> roomIds) => _run(
+    null,
+    () => _deleteRooms(
+      (id) => !roomIds.contains(id),
+      (id) => id.isNotIn(roomIds),
+    ),
+  );
 
-  Future<void> _deleteWhereRoom(
-    Expression<bool> Function(Expression<String> roomId) test,
-  ) => _db.batch((b) {
-    b
-      ..deleteWhere(_db.messages, (t) => test(t.roomId))
-      ..deleteWhere(_db.outbox, (t) => test(t.roomId))
-      ..deleteWhere(_db.roomSyncs, (t) => test(t.roomId))
-      ..deleteWhere(_db.conversations, (t) => test(t.roomId));
+  /// [test] in Dart and as [sql].
+  Future<void> _deleteRooms(
+    bool Function(String roomId) test,
+    Expression<bool> Function(Expression<String> roomId) sql,
+  ) => _db.transaction(() async {
+    await _db.batch((b) {
+      b
+        ..deleteWhere(_db.messages, (t) => sql(t.roomId))
+        ..deleteWhere(_db.outbox, (t) => sql(t.roomId))
+        ..deleteWhere(_db.roomSyncs, (t) => sql(t.roomId))
+        ..deleteWhere(_db.conversations, (t) => sql(t.roomId));
+    });
+    _held.removeWhere((_, m) => test(m.conversation.roomId));
   });
 
   /// Deletes messages sent before [before].
@@ -483,6 +627,14 @@ OutboxRow _outboxRow(OutboxItem item) => OutboxRow(
   errorCode: item.errorCode,
   errorReason: item.errorReason,
 );
+
+/// For statements with a variable per item: SQLite takes 32766 of them.
+Iterable<List<T>> _chunks<T>(List<T> items) sync* {
+  const size = 500;
+  for (var i = 0; i < items.length; i += size) {
+    yield items.sublist(i, min(i + size, items.length));
+  }
+}
 
 DateTime _time(int micros) =>
     DateTime.fromMicrosecondsSinceEpoch(micros, isUtc: true);

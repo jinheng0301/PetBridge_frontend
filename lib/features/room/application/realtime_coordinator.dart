@@ -59,6 +59,34 @@ class KickNotice {
   final KickReason reason;
 }
 
+/// What chat needs to know about the socket, in the order it happened.
+sealed class ChatSignal {
+  const new();
+}
+
+/// A `message.*` frame of a listed room.
+final class ChatFrame extends ChatSignal {
+  const new(this.frame);
+
+  final WsFrame frame;
+}
+
+/// The room's snapshot arrived: from here on its frames come in, so what
+/// was missed before can be fetched.
+final class RoomSynced extends ChatSignal {
+  const new(this.roomId);
+
+  final String roomId;
+}
+
+/// Frames of [roomId] (`null`: of every room) may be missed from here on,
+/// until the next [RoomSynced].
+final class RoomsStale extends ChatSignal {
+  const new(this.roomId);
+
+  final String? roomId;
+}
+
 /// Rooms the user is leaving on this device (`RoomAdmin.leave`), so their
 /// going away is not reported as a [KickNotice] (own rooms never are).
 /// Reset per ready user; the coordinator takes an entry out once the room
@@ -110,8 +138,9 @@ final wsReconnectingProvider = NotifierProvider<WsReconnecting, bool>(
 
 /// Keeps the socket subscribed to the user's rooms and routes its frames:
 /// room state through [reduceRoom] into [roomLiveProvider], pet taps to
-/// [petActions], `room.kicked` to [kicks]. Also owns the app lifecycle for
-/// the socket: closed on `paused`, reconnected on `resumed`.
+/// [petActions], `room.kicked` to [kicks], messages to [chatSignals]. Also
+/// owns the app lifecycle for the socket: closed on `paused`, reconnected on
+/// `resumed`.
 class RealtimeCoordinator {
   new(this._ref, this._client) : _me = _ref.read(readyUserIdProvider) {
     final client = _client;
@@ -119,7 +148,8 @@ class RealtimeCoordinator {
       _subs
         ..add(client.states.listen(_onState))
         ..add(client.frames.listen(_onFrame));
-      if (client.state != WsConnState.ready) _startReconnectTimer();
+      _wasReady = client.state == WsConnState.ready;
+      if (!_wasReady) _startReconnectTimer();
     }
     _ref.listen(
       roomsProvider,
@@ -134,7 +164,7 @@ class RealtimeCoordinator {
   /// Resubscribes to one room are at least this far apart (frontend TRD 9.2).
   static const _resubscribeGap = Duration(seconds: 1);
   static const _gapWait = Duration(seconds: 1);
-  static const _rateLimitedWait = Duration(seconds: 1);
+  static const _retrySubAfter = Duration(seconds: 1);
   static const _roomsRefreshMerge = Duration(milliseconds: 500);
   static const _reconnectingAfter = Duration(seconds: 3);
 
@@ -151,6 +181,7 @@ class RealtimeCoordinator {
   final _subs = <StreamSubscription<Object?>>[];
   final _kicks = StreamController<KickNotice>.broadcast();
   final _petActions = <String, StreamController<PetAction>>{};
+  final _chatSignals = StreamController<ChatSignal>.broadcast();
 
   /// The rooms to be subscribed: the listed ones, own room first.
   var _rooms = <String>[];
@@ -170,6 +201,7 @@ class RealtimeCoordinator {
   Timer? _roomsRefreshTimer;
   Timer? _reconnectTimer;
   bool _paused = false;
+  bool _wasReady = false;
 
   final _lastTapAt = <String, DateTime>{};
   final _recentTaps = <DateTime>[];
@@ -178,6 +210,8 @@ class RealtimeCoordinator {
   Stream<PetAction> petActions(String roomId) => _petActionsOf(roomId).stream;
 
   Stream<KickNotice> get kicks => _kicks.stream;
+
+  Stream<ChatSignal> get chatSignals => _chatSignals.stream;
 
   /// Plays the tap locally at once, then sends `pet.tap` unless the target
   /// is the user's own pet, the room is not subscribed, or the throttle
@@ -212,6 +246,9 @@ class RealtimeCoordinator {
   // --- connection ---------------------------------------------------------
 
   void _onState(WsConnState state) {
+    final wasReady = _wasReady;
+    _wasReady = state == WsConnState.ready;
+    if (wasReady && !_wasReady) _chatSignals.add(const RoomsStale(null));
     if (state == WsConnState.ready) {
       _setReconnecting(false);
       _onReady();
@@ -373,8 +410,10 @@ class RealtimeCoordinator {
       case 'resync':
         final roomId = d['room_id'];
         if (roomId is String) {
+          _chatSignals.add(RoomsStale(roomId));
           _resubscribe(roomId);
         } else {
+          _chatSignals.add(const RoomsStale(null));
           [..._rooms].forEach(_resubscribe);
         }
         return;
@@ -395,6 +434,10 @@ class RealtimeCoordinator {
           'member.left' ||
           'presence.update':
         _reduce(roomId, (live) => reduceRoom(live, frame));
+        // A snapshot that outlived its connection promises nothing.
+        if (frame.t == 'room.snapshot' && _client?.state == WsConnState.ready) {
+          _chatSignals.add(RoomSynced(roomId));
+        }
       case 'pet.action':
         final target = d['target_user_id'];
         if (target is! String) return;
@@ -405,6 +448,11 @@ class RealtimeCoordinator {
             fromUserId: from is String ? from : null,
           ),
         );
+      case 'message.new' ||
+          'message.translated' ||
+          'message.polished' ||
+          'message.removed':
+        _chatSignals.add(ChatFrame(frame));
     }
   }
 
@@ -415,13 +463,21 @@ class RealtimeCoordinator {
     switch (d['code']) {
       case 'ROOM_NOT_FOUND':
         _leaveRoom(roomId, null);
+      case 'INTERNAL':
+        // The server has cancelled the subscription, also an earlier one.
+        _chatSignals.add(RoomsStale(roomId));
+        _retrySub(roomId);
       case 'RATE_LIMITED':
-        _resubTimers[roomId]?.cancel();
-        _resubTimers[roomId] = Timer(_rateLimitedWait, () {
-          _resubTimers.remove(roomId);
-          if (_rooms.contains(roomId)) _sendSub(roomId);
-        });
+        _retrySub(roomId);
     }
+  }
+
+  void _retrySub(String roomId) {
+    _resubTimers[roomId]?.cancel();
+    _resubTimers[roomId] = Timer(_retrySubAfter, () {
+      _resubTimers.remove(roomId);
+      if (_rooms.contains(roomId)) _sendSub(roomId);
+    });
   }
 
   void _reduce(String roomId, ReduceResult Function(RoomLive? live) reducer) {
@@ -498,6 +554,7 @@ class RealtimeCoordinator {
     _roomsRefreshTimer?.cancel();
     _reconnectTimer?.cancel();
     unawaited(_kicks.close());
+    unawaited(_chatSignals.close());
     for (final c in _petActions.values) {
       unawaited(c.close());
     }

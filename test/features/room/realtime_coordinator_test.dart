@@ -507,6 +507,23 @@ void main() {
     });
   });
 
+  test('INTERNAL on sub retries after 1s', () {
+    fakeAsync((async) {
+      final c = makeReady(async);
+      final signals = <ChatSignal>[];
+      c.read(realtimeCoordinatorProvider).chatSignals.listen(signals.add);
+
+      push(async, 'error', {'ref': subIdFor('own'), 'code': 'INTERNAL'});
+      // The server dropped the subscription.
+      expect((signals.single as RoomsStale).roomId, 'own');
+      async.elapse(const Duration(milliseconds: 999));
+      expect(client().sentRooms('room.sub'), ['own', 'other']);
+      async.elapse(const Duration(milliseconds: 1));
+
+      expect(client().sentRooms('room.sub'), ['own', 'other', 'own']);
+    });
+  });
+
   test('resync without room_id resubscribes all', () {
     fakeAsync((async) {
       makeReady(async);
@@ -640,6 +657,188 @@ void main() {
       async.flushMicrotasks();
 
       expect(client().calls, isNot(contains('pause')));
+    });
+  });
+
+  group('chat signals', () {
+    List<ChatSignal> signalsOf(ProviderContainer c) {
+      final signals = <ChatSignal>[];
+      c.read(realtimeCoordinatorProvider).chatSignals.listen(signals.add);
+      return signals;
+    }
+
+    test('message frames of listed rooms are signalled', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final signals = signalsOf(c);
+
+        for (final t in [
+          'message.new',
+          'message.translated',
+          'message.polished',
+        ]) {
+          push(async, t, {'room_id': 'other', 'message': <String, Object?>{}});
+        }
+        push(async, 'message.removed', {'room_id': 'own', 'message_id': 'm1'});
+        push(async, 'presence.update', {
+          'room_id': 'own',
+          'user_id': 'u2',
+          'status': 'offline',
+        });
+
+        expect(signals.map((s) => (s as ChatFrame).frame.t), [
+          'message.new',
+          'message.translated',
+          'message.polished',
+          'message.removed',
+        ]);
+        expect((signals.last as ChatFrame).frame.d['message_id'], 'm1');
+      });
+    });
+
+    test("unlisted room's message frame is dropped", () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final signals = signalsOf(c);
+
+        push(async, 'message.new', {
+          'room_id': 'ghost',
+          'message': <String, Object?>{},
+        });
+        push(async, 'message.new', {'message': <String, Object?>{}});
+
+        expect(signals, isEmpty);
+        // The existing late-frame path.
+        expect(client().sentRooms('room.unsub'), ['ghost']);
+      });
+    });
+
+    test('snapshot signals RoomSynced', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final live = <RoomLive?>[];
+        final signals = <ChatSignal>[];
+        c.read(realtimeCoordinatorProvider).chatSignals.listen((s) {
+          signals.add(s);
+          live.add(c.read(roomLiveProvider('own')));
+        });
+
+        push(async, 'room.snapshot', snapshot('own'));
+
+        expect((signals.single as RoomSynced).roomId, 'own');
+        expect(live.single, isNotNull);
+      });
+    });
+
+    test('a snapshot after leaving ready signals no RoomSynced', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final signals = signalsOf(c);
+
+        client().moveTo(WsConnState.disconnected);
+        push(async, 'room.snapshot', snapshot('own'));
+
+        expect(signals.single, isA<RoomsStale>());
+        expect(c.read(roomLiveProvider('own')), isNotNull);
+      });
+    });
+
+    test('signals keep the order of the frames', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final signals = signalsOf(c);
+
+        client()
+          ..push('message.new', {'room_id': 'own'})
+          ..push('room.snapshot', snapshot('own'))
+          ..push('message.removed', {'room_id': 'own', 'message_id': 'm1'})
+          ..push('resync', {'room_id': 'own'});
+        async.flushMicrotasks();
+
+        expect(signals.map((s) => s.runtimeType), [
+          ChatFrame,
+          RoomSynced,
+          ChatFrame,
+          RoomsStale,
+        ]);
+      });
+    });
+
+    test('leaving ready signals stale for all', () {
+      fakeAsync((async) {
+        final c = make(async);
+        final signals = signalsOf(c);
+        client()
+          ..moveTo(WsConnState.connecting)
+          ..moveTo(WsConnState.connected);
+        ready(async);
+        expect(signals, isEmpty);
+
+        client()
+          ..moveTo(WsConnState.disconnected)
+          ..moveTo(WsConnState.connecting);
+        async.flushMicrotasks();
+
+        expect(signals.map((s) => (s as RoomsStale).roomId), [null]);
+      });
+    });
+
+    test('pausing signals stale for all', () {
+      fakeAsync((async) {
+        final binding = TestWidgetsFlutterBinding.instance;
+        final c = makeReady(async);
+        final signals = signalsOf(c);
+
+        lifecycle(binding, toBackground);
+        async.flushMicrotasks();
+        expect(signals.map((s) => (s as RoomsStale).roomId), [null]);
+
+        lifecycle(binding, toForeground);
+        async.flushMicrotasks();
+      });
+    });
+
+    test('a displaced client signals stale too', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final signals = signalsOf(c);
+
+        client()
+          ..halted = true
+          ..moveTo(WsConnState.disconnected);
+        async.flushMicrotasks();
+
+        expect(signals.single, isA<RoomsStale>());
+      });
+    });
+
+    test('resync signals stale for its room', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final signals = signalsOf(c);
+
+        push(async, 'resync', {'room_id': 'own'});
+        push(async, 'resync', {});
+
+        expect(signals.map((s) => (s as RoomsStale).roomId), ['own', null]);
+      });
+    });
+
+    test('closes with the coordinator', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        var done = false;
+        c
+            .read(realtimeCoordinatorProvider)
+            .chatSignals
+            .listen((_) {}, onDone: () => done = true);
+
+        session.current = const SessionUnauthenticated();
+        c.read(realtimeCoordinatorProvider);
+        async.flushMicrotasks();
+
+        expect(done, isTrue);
+      });
     });
   });
 }

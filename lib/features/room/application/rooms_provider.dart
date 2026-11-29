@@ -17,8 +17,14 @@ final readyUserIdProvider = Provider<String?>(
 /// Until F2 adds the WebSocket it is refreshed at fixed moments: when the
 /// session becomes ready, after a join, on app resume and on pull-down.
 class RoomsController extends AsyncNotifier<List<Room>> {
+  /// Numbers the requests; [_shown] is the newest one that was answered.
+  int _requests = 0;
+  int _shown = 0;
+
   @override
   Future<List<Room>> build() async {
+    // Whatever was asked before is for another session.
+    _shown = ++_requests;
     if (ref.watch(readyUserIdProvider) == null) return const [];
     return await ref.read(roomRepositoryProvider).listMine();
   }
@@ -27,17 +33,26 @@ class RoomsController extends AsyncNotifier<List<Room>> {
   /// [AppFailure] is rethrown for the caller to report; with nothing shown
   /// yet the provider moves to the error state.
   Future<void> refresh() async {
-    if (ref.read(readyUserIdProvider) == null) return;
+    final userId = ref.read(readyUserIdProvider);
+    if (userId == null) return;
     // A first load is already running (e.g. this call built the provider):
     // wait for it instead of fetching twice.
     if (state.isLoading) {
       await future;
       return;
     }
+    final request = ++_requests;
+    // Not an older list than the one shown, nor a previous user's: chat
+    // deletes what is not listed.
+    bool isLate() =>
+        request < _shown || ref.read(readyUserIdProvider) != userId;
     try {
-      state = AsyncData(await ref.read(roomRepositoryProvider).listMine());
+      final rooms = await ref.read(roomRepositoryProvider).listMine();
+      if (isLate()) return;
+      _shown = request;
+      state = AsyncData(rooms);
     } on AppFailure catch (e, st) {
-      if (!state.hasValue) state = AsyncError(e, st);
+      if (!isLate() && !state.hasValue) state = AsyncError(e, st);
       rethrow;
     }
   }
