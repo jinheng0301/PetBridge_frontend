@@ -51,11 +51,11 @@ abstract mixin class $MessageViewCopyWith<$Res>  {
   factory $MessageViewCopyWith(MessageView value, $Res Function(MessageView) _then) = _$MessageViewCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(required: true, disallowNullValue: true) String id,@JsonKey(name: "room_id", required: true, disallowNullValue: true) String roomId,@JsonKey(required: true, disallowNullValue: true) SenderInfo sender,@JsonKey(required: true, disallowNullValue: true, fromJson: MessageView._read_scope, toJson: MessageView._write_scope) MessageViewScope scope,@JsonKey(name: "to_user_id", required: true) String? toUserId,@JsonKey(required: true, disallowNullValue: true, fromJson: MessageView._read_kind, toJson: MessageView._write_kind) MessageViewKind kind,@JsonKey(name: "phrase_id", required: true) String? phraseId,@JsonKey(name: "src_lang", required: true, disallowNullValue: true, fromJson: MessageView._read_srcLang, toJson: MessageView._write_srcLang) MessageViewSrcLang srcLang,@JsonKey(required: true, disallowNullValue: true) String text,@JsonKey(name: "client_msg_id", required: true) String? clientMsgId,@JsonKey(name: "polish_requested", required: true, disallowNullValue: true) bool polishRequested,@JsonKey(name: "created_at", required: true, disallowNullValue: true, fromJson: MessageView._read_createdAt, toJson: MessageView._write_createdAt) DateTime createdAt,@JsonKey(required: true, disallowNullValue: true) DeliveryView delivery,@JsonKey(readValue: MessageView._extras, fromJson: MessageView._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
+@JsonKey(required: true, disallowNullValue: true) String id,@JsonKey(name: "room_id", required: true, disallowNullValue: true) String roomId,@JsonKey(required: true, disallowNullValue: true) SenderInfo sender,@JsonKey(required: true, disallowNullValue: true, fromJson: MessageView._read_scope, toJson: MessageView._write_scope) MessageViewScope scope,@JsonKey(name: "to_user_id", required: true) String? toUserId,@JsonKey(required: true, disallowNullValue: true, fromJson: MessageView._read_kind, toJson: MessageView._write_kind) MessageViewKind kind,@JsonKey(name: "phrase_id", required: true) String? phraseId,@JsonKey(name: "src_lang", required: true, disallowNullValue: true, fromJson: MessageView._read_srcLang, toJson: MessageView._write_srcLang) MessageViewSrcLang srcLang,@JsonKey(required: true, disallowNullValue: true) String text,@JsonKey(name: "client_msg_id", required: true) String? clientMsgId,@JsonKey(name: "polish_requested", required: true, disallowNullValue: true) bool polishRequested,@JsonKey(name: "created_at", required: true, disallowNullValue: true, fromJson: MessageView._read_createdAt, toJson: MessageView._write_createdAt) DateTime createdAt,@JsonKey(required: true) DeliveryView? delivery,@JsonKey(readValue: MessageView._extras, fromJson: MessageView._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
 });
 
 
-$SenderInfoCopyWith<$Res> get sender;$DeliveryViewCopyWith<$Res> get delivery;
+$SenderInfoCopyWith<$Res> get sender;$DeliveryViewCopyWith<$Res>? get delivery;
 
 }
 /// @nodoc
@@ -68,7 +68,7 @@ class _$MessageViewCopyWithImpl<$Res>
 
 /// Create a copy of MessageView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? roomId = null,Object? sender = null,Object? scope = null,Object? toUserId = freezed,Object? kind = null,Object? phraseId = freezed,Object? srcLang = null,Object? text = null,Object? clientMsgId = freezed,Object? polishRequested = null,Object? createdAt = null,Object? delivery = null,Object? additionalProperties = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? roomId = null,Object? sender = null,Object? scope = null,Object? toUserId = freezed,Object? kind = null,Object? phraseId = freezed,Object? srcLang = null,Object? text = null,Object? clientMsgId = freezed,Object? polishRequested = null,Object? createdAt = null,Object? delivery = freezed,Object? additionalProperties = null,}) {
   return _then(MessageView(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
@@ -82,8 +82,8 @@ as MessageViewSrcLang,text: null == text ? _self.text : text // ignore: cast_nul
 as String,clientMsgId: freezed == clientMsgId ? _self.clientMsgId : clientMsgId // ignore: cast_nullable_to_non_nullable
 as String?,polishRequested: null == polishRequested ? _self.polishRequested : polishRequested // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,delivery: null == delivery ? _self.delivery : delivery // ignore: cast_nullable_to_non_nullable
-as DeliveryView,additionalProperties: null == additionalProperties ? _self.additionalProperties : additionalProperties // ignore: cast_nullable_to_non_nullable
+as DateTime,delivery: freezed == delivery ? _self.delivery : delivery // ignore: cast_nullable_to_non_nullable
+as DeliveryView?,additionalProperties: null == additionalProperties ? _self.additionalProperties : additionalProperties // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,
   ));
 }
@@ -100,9 +100,12 @@ $SenderInfoCopyWith<$Res> get sender {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$DeliveryViewCopyWith<$Res> get delivery {
-  
-  return $DeliveryViewCopyWith<$Res>(_self.delivery, (value) {
+$DeliveryViewCopyWith<$Res>? get delivery {
+    if (_self.delivery == null) {
+    return null;
+  }
+
+  return $DeliveryViewCopyWith<$Res>(_self.delivery!, (value) {
     return _then(_self.copyWith(delivery: value));
   });
 }

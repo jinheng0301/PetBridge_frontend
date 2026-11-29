@@ -27,20 +27,20 @@ $Error2ErrorDetailsCopyWith<Error2ErrorDetails> get copyWith => _$Error2ErrorDet
 @override
 bool operator ==(Object other) {
   final _this = this as Error2ErrorDetails;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Error2ErrorDetails&&const DeepCollectionEquality().equals(other.fields, _this.fields)&&(identical(other.roomId, _this.roomId) || other.roomId == _this.roomId)&&(identical(other.retryAfterSeconds, _this.retryAfterSeconds) || other.retryAfterSeconds == _this.retryAfterSeconds)&&const DeepCollectionEquality().equals(other.additionalProperties, _this.additionalProperties));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Error2ErrorDetails&&const DeepCollectionEquality().equals(other.fields, _this.fields)&&(identical(other.roomId, _this.roomId) || other.roomId == _this.roomId)&&(identical(other.retryAfterSeconds, _this.retryAfterSeconds) || other.retryAfterSeconds == _this.retryAfterSeconds)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&const DeepCollectionEquality().equals(other.additionalProperties, _this.additionalProperties));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Error2ErrorDetails;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.fields),_this.roomId,_this.retryAfterSeconds,const DeepCollectionEquality().hash(_this.additionalProperties));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.fields),_this.roomId,_this.retryAfterSeconds,_this.reason,const DeepCollectionEquality().hash(_this.additionalProperties));
 }
 
 @override
 String toString() {
   final _this = this as Error2ErrorDetails;
-  return 'Error2ErrorDetails(fields: ${_this.fields}, roomId: ${_this.roomId}, retryAfterSeconds: ${_this.retryAfterSeconds}, additionalProperties: ${_this.additionalProperties})';
+  return 'Error2ErrorDetails(fields: ${_this.fields}, roomId: ${_this.roomId}, retryAfterSeconds: ${_this.retryAfterSeconds}, reason: ${_this.reason}, additionalProperties: ${_this.additionalProperties})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $Error2ErrorDetailsCopyWith<$Res>  {
   factory $Error2ErrorDetailsCopyWith(Error2ErrorDetails value, $Res Function(Error2ErrorDetails) _then) = _$Error2ErrorDetailsCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(disallowNullValue: true, includeIfNull: false) List<String>? fields,@JsonKey(name: "room_id", disallowNullValue: true, includeIfNull: false) String? roomId,@JsonKey(name: "retry_after_seconds", disallowNullValue: true, includeIfNull: false, fromJson: Error2ErrorDetails._read_retryAfterSeconds, toJson: Error2ErrorDetails._write_retryAfterSeconds) int? retryAfterSeconds,@JsonKey(readValue: Error2ErrorDetails._extras, fromJson: Error2ErrorDetails._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
+@JsonKey(disallowNullValue: true, includeIfNull: false) List<String>? fields,@JsonKey(name: "room_id", disallowNullValue: true, includeIfNull: false) String? roomId,@JsonKey(name: "retry_after_seconds", disallowNullValue: true, includeIfNull: false, fromJson: Error2ErrorDetails._read_retryAfterSeconds, toJson: Error2ErrorDetails._write_retryAfterSeconds) int? retryAfterSeconds,@JsonKey(disallowNullValue: true, includeIfNull: false) String? reason,@JsonKey(readValue: Error2ErrorDetails._extras, fromJson: Error2ErrorDetails._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
 });
 
 
@@ -68,12 +68,13 @@ class _$Error2ErrorDetailsCopyWithImpl<$Res>
 
 /// Create a copy of Error2ErrorDetails
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? fields = freezed,Object? roomId = freezed,Object? retryAfterSeconds = freezed,Object? additionalProperties = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? fields = freezed,Object? roomId = freezed,Object? retryAfterSeconds = freezed,Object? reason = freezed,Object? additionalProperties = null,}) {
   return _then(Error2ErrorDetails(
 fields: freezed == fields ? _self.fields : fields // ignore: cast_nullable_to_non_nullable
 as List<String>?,roomId: freezed == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
 as String?,retryAfterSeconds: freezed == retryAfterSeconds ? _self.retryAfterSeconds : retryAfterSeconds // ignore: cast_nullable_to_non_nullable
-as int?,additionalProperties: null == additionalProperties ? _self.additionalProperties : additionalProperties // ignore: cast_nullable_to_non_nullable
+as int?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String?,additionalProperties: null == additionalProperties ? _self.additionalProperties : additionalProperties // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,
   ));
 }

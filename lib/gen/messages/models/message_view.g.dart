@@ -34,7 +34,6 @@ MessageView _$MessageViewFromJson(Map<String, dynamic> json) {
       'text',
       'polish_requested',
       'created_at',
-      'delivery',
     ],
   );
   return MessageView(
@@ -50,7 +49,9 @@ MessageView _$MessageViewFromJson(Map<String, dynamic> json) {
     clientMsgId: json['client_msg_id'] as String?,
     polishRequested: json['polish_requested'] as bool,
     createdAt: MessageView._read_createdAt(json['created_at']),
-    delivery: DeliveryView.fromJson(json['delivery'] as Map<String, dynamic>),
+    delivery: json['delivery'] == null
+        ? null
+        : DeliveryView.fromJson(json['delivery'] as Map<String, dynamic>),
     additionalProperties:
         MessageView._extras(json, 'additionalProperties') == null
         ? const {}
@@ -74,5 +75,5 @@ Map<String, dynamic> _$MessageViewToJson(MessageView instance) =>
       'client_msg_id': instance.clientMsgId,
       'polish_requested': instance.polishRequested,
       'created_at': ?MessageView._write_createdAt(instance.createdAt),
-      'delivery': instance.delivery.toJson(),
+      'delivery': instance.delivery?.toJson(),
     };

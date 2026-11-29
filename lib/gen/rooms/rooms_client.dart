@@ -17,9 +17,11 @@ import 'package:retrofit/retrofit.dart'
         Headers,
         Path;
 
+import 'models/checkin_response200.dart' show CheckinResponse200;
 import 'models/dissolve_room_response200.dart' show DissolveRoomResponse200;
 import 'models/join_request.dart' show JoinRequest;
 import 'models/join_room_response200.dart' show JoinRoomResponse200;
+import 'models/list_decor_response200.dart' show ListDecorResponse200;
 import 'models/list_my_rooms_response200.dart' show ListMyRoomsResponse200;
 import 'models/regen_code_response201.dart' show RegenCodeResponse201;
 import 'models/remove_member_response200.dart' show RemoveMemberResponse200;
@@ -365,6 +367,110 @@ abstract class RoomsClient {
     Options? options,
     @Path('id') required String id,
   });
+  Future<CheckinResponse200> _checkinWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/rooms/" + id.toString() + "/checkin",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return CheckinResponse200.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Check in to a room for today
+  ///
+  /// Once per room and local day (the caller's time zone); a repeat is 200 with `already` true, nothing gained and current totals. Grants 10 energy, plus 20 when every active member (at least two) has an unused check-in from the last 24 hours. Energy unlocks decorations. All seated members get checkin.updated and decor.unlocked over the WebSocket. At most 10 calls a minute per user (429).
+  @POST('/api/v1/rooms/{id}/checkin')
+  Future<CheckinResponse200> checkin({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
+  Future<ListDecorResponse200> _listDecorWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/rooms/" + id.toString() + "/decor",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return ListDecorResponse200.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// The decoration catalog with what the room has unlocked
+  @GET('/api/v1/rooms/{id}/decor')
+  Future<ListDecorResponse200> listDecor({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
 }
 
 class _RoomsClientWithOptions extends _RoomsClient {
@@ -561,6 +667,72 @@ class _RoomsClientWithOptions extends _RoomsClient {
             id: id,
           )
         : _leaveRoomWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          );
+  }
+
+  @override
+  Future<CheckinResponse200> checkin({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.checkin(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _checkinWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          );
+  }
+
+  @override
+  Future<ListDecorResponse200> listDecor({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.listDecor(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _listDecorWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

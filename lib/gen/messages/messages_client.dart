@@ -9,15 +9,17 @@ import 'package:retrofit/retrofit.dart'
         RestApi,
         Extras,
         CancelRequest,
-        GET,
         POST,
         ParseErrorLogger,
         Body,
         Headers,
-        Path,
-        Query;
+        Path;
 
-import 'models/list_messages_response200.dart' show ListMessagesResponse200;
+import 'models/list_messages_response200.dart'
+    as models
+    show ListMessagesResponse200;
+import 'models/list_messages_scope.dart' as models show ListMessagesScope;
+import 'models/polish_delivery_response202.dart' show PolishDeliveryResponse202;
 import 'models/send_message_request.dart' show SendMessageRequest;
 import 'models/send_message_response202.dart' show SendMessageResponse202;
 
@@ -31,7 +33,10 @@ abstract class MessagesClient {
 
   final Dio _transport;
 
-  Future<ListMessagesResponse200> _listMessagesWithOptions({
+  /// Message history
+  ///
+  /// Messages the caller sent or received in the room, oldest first by id. Without a cursor the newest page; `before` gives the page just before that message id, `after` the page just after it (use it to catch up after reconnecting); not both. `limit` defaults to 30, at most 100. Receivers are fixed when a message is sent, so later joiners do not see earlier messages. Messages from users the caller has blocked, or who have blocked the caller, are left out. `scope=room` keeps only room notices; `peer_id` keeps only the direct messages between the caller and that user, both directions (also after either left the room). Give at most one of the two; empty values count as not given. The cursor and limit apply to the filtered list. The caller must be seated (else 404 ROOM_NOT_FOUND). A bad cursor, limit or filter (both given, a scope other than `room`, a `peer_id` that is not a uuid or is the caller) is 400 VALIDATION_FAILED with `error.details.fields`.
+  Future<models.ListMessagesResponse200> listMessages({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"bearerAuth": []},
@@ -50,53 +55,40 @@ abstract class MessagesClient {
     String? before,
     String? after,
     int? limit,
+
+    /// Only room notices.
+    models.ListMessagesScope? scope,
+
+    /// Only the DMs with this user; not with `scope`.
+    String? peerId,
   }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
     final _options = (options ?? Options()).copyWith(
       method: "GET",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
       headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
-      "/api/v1/rooms/" + id.toString() + "/messages",
+      "/api/v1/rooms/" + Uri.encodeComponent(id) + "/messages",
       options: _options,
       queryParameters: <String, Object?>{
         if (before != null) "before": before,
         if (after != null) "after": after,
         if (limit != null) "limit": limit,
+        if (scope != null) "scope": scope.toJson(),
+        if (peerId != null) "peer_id": peerId,
       },
       cancelToken: cancelToken,
     );
-    return ListMessagesResponse200.fromJson(
+    return models.ListMessagesResponse200.fromJson(
       response.data as Map<String, Object?>,
     );
   }
 
-  /// Message history
-  ///
-  /// Messages the caller sent or received in the room, oldest first by id. Without a cursor the newest page; `before` gives the page just before that message id, `after` the page just after it (use it to catch up after reconnecting); not both. `limit` defaults to 30, at most 100. Receivers are fixed when a message is sent, so later joiners do not see earlier messages. The caller must be seated (else 404 ROOM_NOT_FOUND). A bad cursor or limit is 400 VALIDATION_FAILED with `error.details.fields`.
-  @GET('/api/v1/rooms/{id}/messages')
-  Future<ListMessagesResponse200> listMessages({
-    @Extras()
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"bearerAuth": []},
-      ],
-      "openapi.securitySchemes": {
-        "bearerAuth": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-        },
-      },
-    },
-    @CancelRequest() CancelToken? cancelToken,
-    Options? options,
-    @Path('id') required String id,
-    @Query('before') String? before,
-    @Query('after') String? after,
-    @Query('limit') int? limit,
-  });
   Future<SendMessageResponse202> _sendMessageWithOptions({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -140,7 +132,7 @@ abstract class MessagesClient {
 
   /// Send a message to the room or to one member
   ///
-  /// The caller must be seated in the room (else 404 ROOM_NOT_FOUND). `text` is trimmed and must be 1 to 500 characters; a phrase message sends `phrase_id` instead and is never sent to AI. A dm (`scope` dm) needs `to_user_id`, another seated member, and both must be adults (else 403 AGE_RESTRICTED). Idempotent on `client_msg_id`: replaying one returns the stored message and sends no events. `polish` is accepted but has no effect until B5b (`polish_requested` stays false). Receivers get `message.new` at once and `message.translated` when their translation lands. Limited to 20 messages per minute and 1000 per day per user (429 RATE_LIMITED). Invalid fields are 400 VALIDATION_FAILED with `error.details.fields`.
+  /// The caller must be seated in the room (else 404 ROOM_NOT_FOUND). `text` is trimmed and must be 1 to 500 characters; a phrase message sends `phrase_id` instead and is never sent to AI. A dm (`scope` dm) needs `to_user_id`, another seated member, and both must be adults (else 403 AGE_RESTRICTED). Idempotent on `client_msg_id`: replaying one returns the stored message and sends no events and charges no polish. `polish` (text only) asks for every receiver's copy to be re-toned for the receiver's MBTI at one charge to the sender's daily polish quota; when the quota, the minute limit or the global budget refuses it the message is still sent with `polish_requested` false. Very short text is polished for free (the polished text equals the base text). Receivers get `message.new` at once, `message.translated` when their translation lands and `message.polished` when their polish ends. Limited to 20 messages per minute and 1000 per day per user (429 RATE_LIMITED). Invalid fields are 400 VALIDATION_FAILED with `error.details.fields`.
   @POST('/api/v1/rooms/{id}/messages')
   @Headers({'Content-Type': 'application/json'})
   Future<SendMessageResponse202> sendMessage({
@@ -162,13 +154,7 @@ abstract class MessagesClient {
     @Path('id') required String id,
     @Body() required SendMessageRequest body,
   });
-}
-
-class _MessagesClientWithOptions extends _MessagesClient {
-  _MessagesClientWithOptions(Dio dio) : super._(dio, dio);
-
-  @override
-  Future<ListMessagesResponse200> listMessages({
+  Future<PolishDeliveryResponse202> _polishDeliveryWithOptions({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"bearerAuth": []},
@@ -184,30 +170,49 @@ class _MessagesClientWithOptions extends _MessagesClient {
     CancelToken? cancelToken,
     Options? options,
     required String id,
-    String? before,
-    String? after,
-    int? limit,
-  }) {
-    return options == null
-        ? super.listMessages(
-            extra: extra,
-            cancelToken: cancelToken,
-            options: options,
-            id: id,
-            before: before,
-            after: after,
-            limit: limit,
-          )
-        : _listMessagesWithOptions(
-            extra: extra,
-            cancelToken: cancelToken,
-            options: options,
-            id: id,
-            before: before,
-            after: after,
-            limit: limit,
-          );
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/deliveries/" + id.toString() + "/polish",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return PolishDeliveryResponse202.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
+
+  /// Polish my copy of a message
+  ///
+  /// The receiver's polish button. Only the delivery's receiver, still seated in the room, may call it (else 404 DELIVERY_NOT_FOUND; a copy hidden by moderation, or between users with a block relationship, is also 404 DELIVERY_NOT_FOUND). Charges one polish to the caller and returns the view with `polish_status` pending; `message.polished` follows when it ends (done, or fallback when the model broke a rule or every provider failed). Calling it again, or for a copy already polished, returns the current view and charges nothing. A phrase message or a translation that is not done yet is 409 POLISH_NOT_READY. Very short text ends done at once and is free. A refused charge is 429 QUOTA_EXCEEDED with `error.details.reason` daily_quota, minute_limit (with Retry-After), global_budget or disabled.
+  @POST('/api/v1/deliveries/{id}/polish')
+  Future<PolishDeliveryResponse202> polishDelivery({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
+}
+
+class _MessagesClientWithOptions extends _MessagesClient {
+  _MessagesClientWithOptions(Dio dio) : super._(dio, dio);
 
   @override
   Future<SendMessageResponse202> sendMessage({
@@ -242,6 +247,39 @@ class _MessagesClientWithOptions extends _MessagesClient {
             options: options,
             id: id,
             body: body,
+          );
+  }
+
+  @override
+  Future<PolishDeliveryResponse202> polishDelivery({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.polishDelivery(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _polishDeliveryWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
           );
   }
 }

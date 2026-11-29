@@ -46,7 +46,7 @@ abstract class RealtimeClient {
 
   /// Realtime WebSocket
   ///
-  /// Upgrades to a WebSocket carrying room events (member joins and leaves, presence, pet taps). Send the access token in the Authorization header, never in the URL. The connection is closed with code 4401 when that access token expires; refresh it and reconnect at once. Upgrades are limited per IP and per user (429). Frames are JSON `{t, id?, seq?, d}`; the frame types, which ones carry a room seq, the error frame and the close codes are specified in backend TRD chapter 9. Every room.sub answers with a full room.snapshot.
+  /// Upgrades to a WebSocket carrying room events (member joins and leaves, presence, pet taps, messages, check-ins and unlocked decorations). Send the access token in the Authorization header, never in the URL. The connection is closed with code 4401 when that access token expires; refresh it and reconnect at once. Upgrades are limited per IP and per user (429). Frames are JSON `{t, id?, seq?, d}`; the frame types, which ones carry a room seq, the error frame and the close codes are specified in backend TRD chapter 9. Every room.sub answers with a full room.snapshot.
   @GET('/api/v1/ws')
   Future<void> openWebSocket({
     @Extras()

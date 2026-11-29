@@ -64,6 +64,7 @@ class const MessageView({
   @JsonKey(name: "client_msg_id", required: true)
   required final String? clientMsgId,
 
+  /// The sender asked for polish and it was accepted (false when the quota refused it).
   @JsonKey(name: "polish_requested", required: true, disallowNullValue: true)
   required final bool polishRequested,
 
@@ -77,8 +78,7 @@ class const MessageView({
   required final DateTime createdAt,
 
   /// Null in the sender's view; the receiver's own delivery otherwise.
-  @JsonKey(required: true, disallowNullValue: true)
-  required final DeliveryView delivery,
+  @JsonKey(required: true) required final DeliveryView? delivery,
 
   @JsonKey(
     readValue: MessageView._extras,

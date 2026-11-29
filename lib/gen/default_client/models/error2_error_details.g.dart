@@ -9,7 +9,12 @@ part of 'error2_error_details.dart';
 Error2ErrorDetails _$Error2ErrorDetailsFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    disallowNullValues: const ['fields', 'room_id', 'retry_after_seconds'],
+    disallowNullValues: const [
+      'fields',
+      'room_id',
+      'retry_after_seconds',
+      'reason',
+    ],
   );
   return Error2ErrorDetails(
     fields: (json['fields'] as List<dynamic>?)
@@ -19,6 +24,7 @@ Error2ErrorDetails _$Error2ErrorDetailsFromJson(Map<String, dynamic> json) {
     retryAfterSeconds: Error2ErrorDetails._read_retryAfterSeconds(
       json['retry_after_seconds'],
     ),
+    reason: json['reason'] as String?,
     additionalProperties:
         Error2ErrorDetails._extras(json, 'additionalProperties') == null
         ? const {}
@@ -35,4 +41,5 @@ Map<String, dynamic> _$Error2ErrorDetailsToJson(Error2ErrorDetails instance) =>
       'retry_after_seconds': ?Error2ErrorDetails._write_retryAfterSeconds(
         instance.retryAfterSeconds,
       ),
+      'reason': ?instance.reason,
     };

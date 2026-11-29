@@ -46,7 +46,7 @@ class const SendMessageRequest({
   @JsonKey(name: "to_user_id", disallowNullValue: true, includeIfNull: false)
   final String? toUserId,
 
-  /// Text only; no effect until B5b.
+  /// Text only; polish every receiver's copy at one charge to the sender.
   @JsonKey(
     disallowNullValue: true,
     readValue: SendMessageRequest._presentValue,

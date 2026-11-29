@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'error2_error_details.freezed.dart';
 part 'error2_error_details.g.dart';
 
-/// fields on VALIDATION_FAILED from onboarding and messages; room_id on ALREADY_MEMBER; retry_after_seconds on CODE_COOLDOWN.
+/// fields on VALIDATION_FAILED from onboarding, messages, blocks and reports, and on CONTENT_BLOCKED from onboarding (nickname); room_id on ALREADY_MEMBER; retry_after_seconds on CODE_COOLDOWN; reason on CODE_ISSUE_LIMIT and QUOTA_EXCEEDED.
 @Freezed(fromJson: false, toJson: false)
 @JsonSerializable(
   explicitToJson: true,
@@ -28,6 +28,9 @@ class const Error2ErrorDetails({
   )
   final int? retryAfterSeconds,
 
+  /// CODE_ISSUE_LIMIT: room_full, enough_unused, daily_limit, lifetime_limit. QUOTA_EXCEEDED: daily_quota, minute_limit, global_budget, disabled.
+  @JsonKey(disallowNullValue: true, includeIfNull: false) final String? reason,
+
   @JsonKey(
     readValue: Error2ErrorDetails._extras,
     fromJson: Error2ErrorDetails._readExtras,
@@ -39,6 +42,7 @@ class const Error2ErrorDetails({
     "fields",
     "room_id",
     "retry_after_seconds",
+    "reason",
   };
 
   factory Error2ErrorDetails.fromJson(Map<String, Object?> json) =>
