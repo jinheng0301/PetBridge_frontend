@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/db/uuid_v7.dart';
@@ -110,6 +111,7 @@ class ChatSync {
   /// Fetches what was missed in [roomId]. Fails silently: the next snapshot
   /// or [openConversation] tries again. While it runs, more calls add up to
   /// one more run.
+  @visibleForTesting
   Future<void> catchUp(String roomId) async {
     final room = _rooms[roomId];
     if (room != null) await _catchUp(room);

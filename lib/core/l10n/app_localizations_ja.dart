@@ -291,9 +291,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get home_tab_me => 'マイページ';
 
   @override
-  String get home_coming_soon => '近日公開';
-
-  @override
   String get me_nickname => 'ニックネーム';
 
   @override

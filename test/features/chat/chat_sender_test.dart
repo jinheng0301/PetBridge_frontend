@@ -427,11 +427,12 @@ void main() {
       expect(canRetry(item), isTrue);
     });
 
-    test('the end of the session is a failure like any other', () async {
+    test('the end of the session keeps the item for the next login', () async {
       final item = await failed(AppFailure.unauthorized);
 
-      expect(item.state, OutboxState.failed);
-      expect(canRetry(item), isTrue);
+      expect(item.state, OutboxState.queued);
+      expect(item.attempts, 0);
+      expect(item.errorCode, isNull);
     });
 
     test('CONTENT_BLOCKED marks blocked', () async {
@@ -985,12 +986,64 @@ void main() {
       // c1 is tried again, and b is not tried before it.
       expect(repo.sentIds, ['c1', 'c1']);
       expect(await lines(), ['queued hello', 'queued b']);
-      expect([for (final i in await store.outbox()) i.attempts], [2, 0]);
+      expect([for (final i in await store.outbox()) i.attempts], [1, 0]);
 
       online = true;
       await synced();
       expect(repo.sentTexts, ['hello', 'hello', 'hello', 'b']);
       expect(await store.outbox(), isEmpty);
+    });
+
+    test('sends made offline do not use up the oldest one', () async {
+      for (var i = 1; i <= 5; i++) {
+        await sender.sendText(kDm, 't$i');
+        await _settle();
+      }
+
+      final items = await store.outbox();
+      expect(items, hasLength(5));
+      expect(items.every((i) => i.state == OutboxState.queued), isTrue);
+      expect(items.first.attempts, 1);
+      expect([for (final i in items.skip(1)) i.attempts], everyElement(0));
+
+      online = true;
+      repo.sent.clear();
+      await synced();
+      expect(repo.sentTexts, ['t1', 't2', 't3', 't4', 't5']);
+      expect(await store.outbox(), isEmpty);
+    });
+
+    test('a failing conversation does not make another send again', () async {
+      await sender.sendText(kDm, 'a');
+      await sender.sendText(_r2Dm, 'x');
+      await _settle();
+      expect(repo.sentTexts, ['a', 'x']);
+
+      await sender.sendText(kDm, 'b');
+      await _settle();
+
+      // Only the conversation written to tries its oldest again.
+      expect(repo.sentTexts, ['a', 'x', 'a']);
+      final x = (await store.outbox()).firstWhere((i) => i.text == 'x');
+      expect(x.attempts, 1);
+    });
+
+    test('a trigger of another conversation is not one for this', () async {
+      final gate = Completer<void>();
+      repo.onSend = (item) async {
+        if (item.conversation == _r2Dm) await gate.future;
+        throw _offline;
+      };
+      await sender.sendText(_r2Dm, 'x');
+      await _settle();
+      // x is on its way; a send elsewhere comes while it is failing.
+      await sender.sendText(kDm, 'a');
+      await _settle();
+
+      gate.complete();
+      await _settle();
+
+      expect(repo.sentTexts, ['x', 'a']);
     });
 
     test('a stall does not outlive what it held back', () async {

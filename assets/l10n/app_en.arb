@@ -384,10 +384,6 @@
   "@home_tab_me": {
     "description": "Home tab 4: my profile."
   },
-  "home_coming_soon": "Coming soon",
-  "@home_coming_soon": {
-    "description": "Placeholder text on tabs that are not built yet."
-  },
   "me_nickname": "Nickname",
   "@me_nickname": {
     "description": "Me tab row label: nickname."

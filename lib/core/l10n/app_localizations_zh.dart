@@ -290,9 +290,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_tab_me => '我的';
 
   @override
-  String get home_coming_soon => '即将开放';
-
-  @override
   String get me_nickname => '昵称';
 
   @override
@@ -951,9 +948,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get home_tab_me => '我的';
 
   @override
-  String get home_coming_soon => '即将开放';
-
-  @override
   String get me_nickname => '昵称';
 
   @override
@@ -1610,9 +1604,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get home_tab_me => '我的';
-
-  @override
-  String get home_coming_soon => '即將開放';
 
   @override
   String get me_nickname => '暱稱';

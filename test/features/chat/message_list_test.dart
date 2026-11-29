@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/db/uuid_v7.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
@@ -43,6 +44,13 @@ List<SentEntry> range(int from, int to) => [
   for (var n = from; n < to; n++) m(n),
 ];
 
+const _second = Duration(seconds: 1);
+
+DateTime _created(ChatEntry e) => switch (e) {
+  SentEntry(:final message) => message.createdAt,
+  UnsentEntry(:final item) => item.createdAt,
+};
+
 class MockChatStore extends Mock implements ChatStore;
 
 void main() {
@@ -53,6 +61,9 @@ void main() {
   /// The lines built with the delivery animation.
   late Set<String> animated;
 
+  /// The time, unless null: a second after the newest entry.
+  DateTime? clockNow;
+
   setUp(() {
     sync = MockChatSync();
     entries = FakeEntries();
@@ -60,6 +71,7 @@ void main() {
     store = MockChatStore();
     when(() => store.markRead(any(), any())).thenAnswer((_) async {});
     animated = {};
+    clockNow = null;
     when(() => sync.openConversation(kDm)).thenAnswer((_) async {});
     when(() => sync.loadOlder(kDm)).thenAnswer((_) async => false);
   });
@@ -88,6 +100,9 @@ void main() {
     overrides: [
       conversationEntriesProvider.overrideWith((ref, c) => entries.stream()),
       chatStoreProvider.overrideWithValue(store),
+      clockProvider.overrideWithValue(
+        () => clockNow ?? _created(entries.current.last).add(_second),
+      ),
       ...syncOverrides ?? [chatSyncProvider.overrideWithValue(sync)],
     ],
   );
@@ -276,6 +291,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(animated, {'m103'});
+  });
+
+  testWidgets('what arrives late is not delivered with the animation', (
+    tester,
+  ) async {
+    entries.current = range(100, 102);
+    await pump(tester);
+    clockNow = kT0.add(const Duration(minutes: 200));
+
+    // Created long ago: caught up, not live.
+    entries.set([...range(100, 103)]);
+    await tester.pumpAndSettle();
+    // Created a moment ago.
+    entries.set([
+      ...range(100, 103),
+      m(300, at: clockNow!.subtract(const Duration(seconds: 5))),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(animated, {'m300'});
   });
 
   testWidgets('half a screen up: the button, and nothing moves', (

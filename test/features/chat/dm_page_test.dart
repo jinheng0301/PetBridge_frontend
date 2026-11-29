@@ -9,6 +9,7 @@ import 'package:petbridge/features/chat/presentation/widgets/message_list.dart';
 import 'package:petbridge/features/chat/presentation/widgets/own_bubble.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
+import 'package:petbridge/features/room/application/room_view.dart';
 
 import '../../helpers/pump_app.dart';
 import 'chat_fixtures.dart';
@@ -109,6 +110,19 @@ void main() {
     // History stays, and so does the name.
     expect(find.byType(CourierCard), findsOneWidget);
     expect(title('Yuki'), findsOneWidget);
+  });
+
+  testWidgets('a room view that is not known keeps the input on', (
+    tester,
+  ) async {
+    await h.pump(
+      tester,
+      Routes.dmPath(kRoom, kPeer),
+      overrides: [roomViewProvider.overrideWith((ref, id) => null)],
+    );
+
+    expect(find.text(en.chat_peer_left), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
   });
 
   testWidgets('peer coming back enables it', (tester) async {

@@ -72,13 +72,13 @@ void main() {
   late ChatDatabase db;
   late ChatStore store;
   late GoRouter router;
-  var now = at(120);
+  var now = at(120).toLocal();
 
   setUp(() {
     repo = MockRoomRepository();
     db = memoryDatabase();
     store = ChatStore(db);
-    now = at(120);
+    now = at(120).toLocal();
   });
   tearDown(() => db.close());
 
@@ -204,7 +204,7 @@ void main() {
     await pump(tester);
     expect(find.text(DateFormat.Hm().format(at(1).toLocal())), findsOneWidget);
 
-    now = at(1).add(const Duration(days: 3));
+    now = at(1).toLocal().add(const Duration(days: 3));
     await tester.pumpWidget(const SizedBox());
     await pump(tester);
     expect(

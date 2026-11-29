@@ -205,6 +205,21 @@ void main() {
       expect(h.sent, isEmpty);
     });
 
+    testWidgets('a second tap within 500 ms is ignored', (tester) async {
+      await h.pump(tester, Routes.dmPath(kRoom, kPeer));
+
+      await tester.tap(find.text('Good morning'));
+      h.now = h.now.add(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Thank you'));
+      await tester.pump();
+      expect(h.sentPhrases, hasLength(1));
+
+      h.now = h.now.add(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Thank you'));
+      await tester.pump();
+      expect(h.sentPhrases, hasLength(2));
+    });
+
     testWidgets('a missing language shows en', (tester) async {
       await h.pump(tester, Routes.dmPath(kRoom, kPeer));
 

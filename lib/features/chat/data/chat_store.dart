@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/db/uuid_v7.dart';
@@ -210,6 +211,7 @@ class ChatStore {
 
   /// Deletes others' messages of the room (or of [conversation]) with an id
   /// in [from]..[to], both included, that are not in [keep].
+  @visibleForTesting
   Future<void> reconcile(
     String roomId, {
     required String from,
@@ -306,6 +308,7 @@ class ChatStore {
     return (oldest: id, reachedStart: state?.reachedStart ?? false);
   }
 
+  @visibleForTesting
   Future<void> setReachedStart(Conversation c) =>
       _run(null, () => _setReachedStart(c));
 
@@ -509,6 +512,7 @@ class ChatStore {
   // Cleaning up
 
   /// Deletes everything about a room the user left.
+  @visibleForTesting
   Future<void> deleteRoom(String roomId) => _run(
     null,
     () => _deleteRooms((id) => id == roomId, (id) => id.equals(roomId)),
@@ -539,6 +543,7 @@ class ChatStore {
   });
 
   /// Deletes messages sent before [before].
+  @visibleForTesting
   Future<void> prune(DateTime before) => _run(null, () => _prune(before));
 
   Future<void> _prune(DateTime before) => _db.transaction(() async {

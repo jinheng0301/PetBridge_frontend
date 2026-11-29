@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -171,6 +172,7 @@ class ChatPageHarness {
     String? petType = 'happy_shiba',
     bool withSender = true,
     String? nativeLang,
+    List<Override> overrides = const [],
   }) async {
     router = GoRouter(
       initialLocation: location,
@@ -215,6 +217,7 @@ class ChatPageHarness {
           conversationEntriesProvider.overrideWith((ref, c) => of(c).stream()),
           clockProvider.overrideWithValue(() => now),
           phrasesProvider.overrideWith((ref) => phrases),
+          ...overrides,
         ],
         child: MaterialApp.router(
           routerConfig: router,

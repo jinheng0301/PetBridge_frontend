@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/config/error_codes.dart';
+import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
@@ -28,6 +29,9 @@ typedef ChatEntryBuilder = Widget Function(
 /// anchor, everything newer grows downwards, so neither older pages nor new
 /// messages move what the user is reading. New messages scroll in when the
 /// user is at the bottom; otherwise a button takes them there.
+/// How old a message may be to count as a live arrival.
+const _liveWindow = Duration(seconds: 15);
+
 class MessageList extends ConsumerStatefulWidget {
   const new({required this.conversation, required this.itemBuilder, super.key});
 
@@ -241,7 +245,7 @@ class _MessageListState extends ConsumerState<MessageList>
       arrived = true;
       if (e is UnsentEntry) sentByMe = true;
       // What the opening catches up on is no live arrival.
-      if (!_opening) _live.add(key);
+      if (!_opening && _isRecent(e)) _live.add(key);
     }
     if (entries.isNotEmpty) _shownSome = true;
     final newest = entries.whereType<SentEntry>().lastOrNull?.message.id;
@@ -270,6 +274,16 @@ class _MessageListState extends ConsumerState<MessageList>
       _afterFrame(() => _toBottom(animate: false));
     }
     if (newestChanged) _markRead();
+  }
+
+  /// Made a moment ago: what the app catches up on later is not delivered
+  /// with the animation (spec 6.5).
+  bool _isRecent(ChatEntry e) {
+    final created = switch (e) {
+      SentEntry(:final message) => message.createdAt,
+      UnsentEntry(:final item) => item.createdAt,
+    };
+    return ref.read(clockProvider)().difference(created) <= _liveWindow;
   }
 
   /// Newer than the anchor: grows downwards.

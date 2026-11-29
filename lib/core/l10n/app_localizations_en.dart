@@ -322,9 +322,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_tab_me => 'Me';
 
   @override
-  String get home_coming_soon => 'Coming soon';
-
-  @override
   String get me_nickname => 'Nickname';
 
   @override

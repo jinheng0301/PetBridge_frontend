@@ -294,9 +294,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_tab_me => 'MY';
 
   @override
-  String get home_coming_soon => '곧 열려요';
-
-  @override
   String get me_nickname => '닉네임';
 
   @override

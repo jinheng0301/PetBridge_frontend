@@ -656,12 +656,6 @@ abstract class AppLocalizations {
   /// **'Me'**
   String get home_tab_me;
 
-  /// Placeholder text on tabs that are not built yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get home_coming_soon;
-
   /// Me tab row label: nickname.
   ///
   /// In en, this message translates to:

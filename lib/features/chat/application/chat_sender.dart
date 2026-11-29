@@ -90,9 +90,13 @@ class ChatSender {
   /// rest of what they hold waits for the next trigger.
   final _stalled = <Conversation>{};
 
-  /// Counts the triggers, so that one that comes while a request is failing
-  /// is not lost.
-  int _triggers = 0;
+  /// Counts the triggers of each conversation that is being sent, so that
+  /// one that comes while a request is failing is not lost.
+  final _triggers = <Conversation, int>{};
+
+  /// Items a flush started by a new user send took up: should they fail for
+  /// want of a connection, that is no attempt (spec 6.8).
+  final _free = <String>{};
 
   /// Items the user retried: they do not expire for the rest of this run.
   final _retried = <String>{};
@@ -104,7 +108,7 @@ class ChatSender {
   late final Future<void> _started;
   bool _disposed = false;
 
-  /// Completes when the sender is disposed.
+  /// Things to tell the user; closed when the sender is disposed.
   Stream<SendNotice> get notices => _notices.stream;
 
   /// Stores [text], trimmed, to be sent. Does nothing if it is empty or too
@@ -149,7 +153,7 @@ class ChatSender {
       _enqueue(again);
       queued = true;
     } on Object {
-      // Still shown as failed.
+      // Whatever was stored stays as it is; the next trigger sends it.
     } finally {
       if (!queued) {
         _waiting.remove(clientMsgId);
@@ -163,6 +167,7 @@ class ChatSender {
     if (_disposed) return;
     _waiting.remove(clientMsgId);
     _retried.remove(clientMsgId);
+    _free.remove(clientMsgId);
     try {
       await _store.removeOutbox(clientMsgId);
     } on Object {
@@ -207,12 +212,21 @@ class ChatSender {
 
   /// Takes what is queued (of [roomId] or [conversation], if given) into
   /// the queues, in order. What waited too long fails instead.
-  Future<void> _flushNow({String? roomId, Conversation? conversation}) async {
+  ///
+  /// With [free], what is taken up does not lose an attempt should it fail
+  /// for want of a connection.
+  Future<void> _flushNow({
+    String? roomId,
+    Conversation? conversation,
+    bool free = false,
+  }) async {
     if (_disposed) return;
     bool wanted(Conversation c) =>
         (roomId == null || c.roomId == roomId) &&
         (conversation == null || c == conversation);
-    _triggers++;
+    for (final c in _queues.keys.where(wanted)) {
+      _triggers[c] = (_triggers[c] ?? 0) + 1;
+    }
     _stalled.removeWhere(wanted);
     for (final item in await _store.outbox()) {
       if (_disposed) return;
@@ -224,6 +238,7 @@ class ChatSender {
       final id = item.clientMsgId;
       // Already on its way, or about to be.
       if (!_waiting.add(id)) continue;
+      if (free) _free.add(id);
       if (!_retried.contains(id) &&
           _clock().difference(item.createdAt) > _maxWait) {
         try {
@@ -237,6 +252,7 @@ class ChatSender {
           );
         } finally {
           _waiting.remove(id);
+          _free.remove(id);
         }
         continue;
       }
@@ -274,9 +290,11 @@ class ChatSender {
     }
     try {
       // A message written is a trigger too; what waits goes first.
-      await _flushNow(conversation: c);
+      await _flushNow(conversation: c, free: true);
     } on Object {
-      // It stays queued.
+      // The older ones may not have gone out: it stays queued, behind them.
+      _waiting.remove(item.clientMsgId);
+      return;
     }
     if (!_waits(item.clientMsgId)) return;
     _enqueue(item);
@@ -301,15 +319,16 @@ class ChatSender {
   Future<void> _drain(Conversation c, Queue<OutboxItem> queue) async {
     while (queue.isNotEmpty) {
       final item = queue.removeFirst();
-      final triggers = _triggers;
+      final triggers = _triggers[c];
       try {
         if (!await _send(item)) {
           // Offline, so the rest would fail too: they keep their place.
           for (final rest in queue) {
             _waiting.remove(rest.clientMsgId);
+            _free.remove(rest.clientMsgId);
           }
           queue.clear();
-          if (triggers == _triggers) {
+          if (triggers == _triggers[c]) {
             _stalled.add(c);
           } else {
             // A trigger came while the request was failing.
@@ -328,11 +347,13 @@ class ChatSender {
       }
     }
     _queues.remove(c);
+    _triggers.remove(c);
   }
 
   /// False if the next ones are to wait: the item failed for want of a
   /// connection.
   Future<bool> _send(OutboxItem queued) async {
+    final free = _free.remove(queued.clientMsgId);
     final item = await _begin(queued);
     if (item == null) return true;
     final ChatMessage message;
@@ -341,9 +362,11 @@ class ChatSender {
     } on Object catch (e) {
       final failure = AppFailure.from(e);
       // Before the store is written, so nothing slips in front.
-      if (isTransient(failure)) _stalled.add(item.conversation);
-      if (!_disposed) await _onFailure(item, failure);
-      return !isTransient(failure);
+      if (isTransient(failure) || _endsSession(failure)) {
+        _stalled.add(item.conversation);
+      }
+      if (!_disposed) await _onFailure(item, failure, free: free);
+      return !isTransient(failure) && !_endsSession(failure);
     }
     _retried.remove(item.clientMsgId);
     if (_disposed) return true;
@@ -384,11 +407,23 @@ class ChatSender {
   Future<bool> _isGone(OutboxItem item) async =>
       await _store.outboxItem(item.clientMsgId) == null;
 
-  Future<void> _onFailure(OutboxItem item, AppFailure failure) async {
+  /// The session ended: nothing can be sent until the next sign-in.
+  bool _endsSession(AppFailure failure) =>
+      failure.code == AppFailure.unauthorized;
+
+  Future<void> _onFailure(
+    OutboxItem item,
+    AppFailure failure, {
+    required bool free,
+  }) async {
     final reason = failure.details['reason'];
+    // Kept for the next sign-in of the same user, without losing an attempt
+    // (spec 6.8).
+    final kept = _endsSession(failure);
     final transient = isTransient(failure);
-    final attempts = transient ? item.attempts + 1 : item.attempts;
-    final waits = transient && attempts < _maxAttempts;
+    final counted = transient && !free;
+    final attempts = counted ? item.attempts + 1 : item.attempts;
+    final waits = kept || (transient && (free || attempts < _maxAttempts));
     if (!waits) _retried.remove(item.clientMsgId);
     try {
       await _store.updateOutbox(

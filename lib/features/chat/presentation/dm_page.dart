@@ -115,6 +115,13 @@ class _DmViewState extends ConsumerState<_DmView> {
       roomViewProvider(c.roomId)
           .select((v) => v == null ? RoomNames.empty : RoomNames(v.members)),
     );
+    // Off only once the room is known and the peer is not in it: while the
+    // room is not loaded the peer is not known to have left.
+    final peerLeft = ref.watch(
+      roomViewProvider(
+        c.roomId,
+      ).select((v) => v != null && !v.members.any((m) => m.userId == c.peerId)),
+    );
     final name = _peerName(l, names);
     final sender = ref.watch(chatSenderProvider);
     final sync = ref.watch(chatSyncProvider);
@@ -127,14 +134,14 @@ class _DmViewState extends ConsumerState<_DmView> {
         child: Column(
           children: [
             Expanded(child: _messages(l, names, sender, sync)),
-            PhraseBar(conversation: c, enabled: widget.peer != null),
+            PhraseBar(conversation: c, enabled: !peerLeft),
             InputBar(
               hint: l.chat_dm_hint(name),
-              enabled: widget.peer != null,
+              enabled: !peerLeft,
               disabledReason: l.chat_peer_left,
               leading: PolishToggle(
                 value: _polish,
-                enabled: widget.peer != null,
+                enabled: !peerLeft,
                 onChanged: (v) => setState(() => _polish = v),
               ),
               initialText: ref.read(draftProvider(c)),
