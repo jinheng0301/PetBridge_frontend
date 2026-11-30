@@ -21,6 +21,7 @@ import 'package:petbridge/features/onboarding/presentation/pages/quiz_page.dart'
 import 'package:petbridge/features/onboarding/presentation/pages/quiz_result_page.dart';
 import 'package:petbridge/features/onboarding/presentation/pages/reveal_page.dart';
 import 'package:petbridge/features/onboarding/presentation/pages/too_young_page.dart';
+import 'package:petbridge/features/room/presentation/decor/decor_page.dart';
 import 'package:petbridge/features/room/presentation/room_manage_page.dart';
 import 'package:petbridge/features/room/presentation/room_tab.dart';
 
@@ -63,6 +64,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.roomManage,
         builder: (_, state) =>
             RoomManagePage(roomId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.decor,
+        builder: (_, state) => DecorPage(roomId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: Routes.roomNotice,
