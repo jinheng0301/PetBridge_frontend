@@ -62,3 +62,53 @@ class Room {
 
   int get freeSeats => capacity - memberCount;
 }
+
+/// The result of `POST /rooms/{id}/checkin`.
+class CheckinOutcome {
+  const new({
+    required this.already,
+    required this.energyGained,
+    required this.bonusGained,
+    required this.expiresAt,
+    required this.energyTotal,
+    required this.nextThreshold,
+    required this.unlocked,
+  });
+
+  /// Checked in already today: nothing gained, nothing to celebrate.
+  final bool already;
+  final int energyGained;
+  final int bonusGained;
+
+  /// The user's next local midnight.
+  final DateTime expiresAt;
+  final int energyTotal;
+  final int? nextThreshold;
+
+  /// Decorations this check-in unlocked (`item_id`s, possibly unknown).
+  final List<String> unlocked;
+}
+
+/// `GET /rooms/{id}/decor`: the room's energy and the decorations this app
+/// knows, in unlock order.
+class DecorCatalog {
+  const new({
+    required this.energyTotal,
+    required this.nextThreshold,
+    required this.items,
+  });
+
+  final int energyTotal;
+  final int? nextThreshold;
+  final List<DecorEntry> items;
+}
+
+class DecorEntry {
+  const new({required this.itemId, required this.threshold, this.unlockedAt});
+
+  final String itemId;
+  final int threshold;
+
+  /// `null` while locked.
+  final DateTime? unlockedAt;
+}

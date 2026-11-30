@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/network/dio_client.dart';
+import 'package:petbridge/features/room/application/decor_ids.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/gen/pet_bridge_api.dart';
 
@@ -16,6 +17,13 @@ abstract interface class RoomRepository {
 
   /// `POST /rooms/{id}/leave`: members only. Throws [AppFailure].
   Future<void> leave(String roomId);
+
+  /// `POST /rooms/{id}/checkin`: idempotent per local day. Throws
+  /// [AppFailure].
+  Future<CheckinOutcome> checkin(String roomId);
+
+  /// `GET /rooms/{id}/decor`, unknown items dropped. Throws [AppFailure].
+  Future<DecorCatalog> listDecor(String roomId);
 }
 
 class ApiRoomRepository implements RoomRepository {
@@ -55,6 +63,46 @@ class ApiRoomRepository implements RoomRepository {
   Future<void> leave(String roomId) async {
     try {
       await _api.rooms.leaveRoom(id: roomId);
+    } on Object catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
+  @override
+  Future<CheckinOutcome> checkin(String roomId) async {
+    try {
+      final r = (await _api.rooms.checkin(id: roomId)).data;
+      return CheckinOutcome(
+        already: r.already,
+        energyGained: r.energyGained,
+        bonusGained: r.bonusGained,
+        expiresAt: r.checkinExpiresAt,
+        energyTotal: r.energyTotal,
+        nextThreshold: r.nextThreshold,
+        unlocked: r.unlocked,
+      );
+    } on Object catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
+  @override
+  Future<DecorCatalog> listDecor(String roomId) async {
+    try {
+      final r = (await _api.rooms.listDecor(id: roomId)).data;
+      return DecorCatalog(
+        energyTotal: r.energyTotal,
+        nextThreshold: r.nextThreshold,
+        items: [
+          for (final i in r.items)
+            if (isKnownDecor(i.itemId))
+              DecorEntry(
+                itemId: i.itemId,
+                threshold: i.threshold,
+                unlockedAt: i.unlockedAt,
+              ),
+        ],
+      );
     } on Object catch (e) {
       throw AppFailure.from(e);
     }

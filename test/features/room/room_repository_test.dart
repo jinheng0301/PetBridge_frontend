@@ -186,4 +186,76 @@ void main() {
       );
     });
   });
+
+  test('checkin maps the result', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': {
+          'already': false,
+          'energy_gained': 10,
+          'bonus_gained': 20,
+          'checkin_expires_at': '2026-12-01T16:00:00Z',
+          'energy_total': 150,
+          'next_threshold': null,
+          'unlocked': ['string_lights'],
+        },
+      }),
+    );
+
+    final o = await _repo(adapter).checkin('r1');
+
+    expect(adapter.seen.single.method, 'POST');
+    expect(adapter.seen.single.uri.path, '/api/v1/rooms/r1/checkin');
+    expect(o.already, isFalse);
+    expect(o.energyGained, 10);
+    expect(o.bonusGained, 20);
+    expect(o.expiresAt, DateTime.utc(2026, 12, 1, 16));
+    expect(o.energyTotal, 150);
+    expect(o.nextThreshold, isNull);
+    expect(o.unlocked, ['string_lights']);
+  });
+
+  test('listDecor drops unknown ids and keeps order', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': {
+          'energy_total': 95,
+          'next_threshold': 140,
+          'items': [
+            {
+              'item_id': 'wall_clock',
+              'threshold': 10,
+              'unlocked_at': '2026-11-30T08:00:00Z',
+            },
+            {'item_id': 'mystery', 'threshold': 20, 'unlocked_at': null},
+            {'item_id': 'string_lights', 'threshold': 140, 'unlocked_at': null},
+          ],
+        },
+      }),
+    );
+
+    final cat = await _repo(adapter).listDecor('r1');
+
+    expect(adapter.seen.single.uri.path, '/api/v1/rooms/r1/decor');
+    expect(cat.energyTotal, 95);
+    expect(cat.nextThreshold, 140);
+    expect(cat.items.map((e) => e.itemId), ['wall_clock', 'string_lights']);
+    expect(cat.items.first.unlockedAt, DateTime.utc(2026, 11, 30, 8));
+    expect(cat.items.last.threshold, 140);
+    expect(cat.items.last.unlockedAt, isNull);
+  });
+
+  test('checkin maps errors to AppFailure', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(404, {
+        'error': {'code': 'ROOM_NOT_FOUND', 'message': 'x'},
+      }),
+    );
+    await expectLater(
+      _repo(adapter).checkin('r1'),
+      throwsA(
+        isA<AppFailure>().having((f) => f.code, 'code', 'ROOM_NOT_FOUND'),
+      ),
+    );
+  });
 }
