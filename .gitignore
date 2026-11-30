@@ -52,3 +52,6 @@ env/local.json
 
 # Brainstorm mockups (superpowers visual companion)
 .superpowers/
+
+# Firebase client config: each machine downloads its own (the repo is public)
+android/app/google-services.json
