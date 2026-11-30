@@ -663,4 +663,97 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get err_QUOTA_unavailable => '推敲は現在ご利用いただけません';
+
+  @override
+  String get room_checkin => 'チェックイン';
+
+  @override
+  String get room_checked_in => '今日はチェックイン済み';
+
+  @override
+  String room_checkin_gained(int n) {
+    return 'おうちエネルギー +$n';
+  }
+
+  @override
+  String room_checkin_bonus(int n) {
+    return 'みんなチェックイン完了！おうちエネルギー +$n';
+  }
+
+  @override
+  String room_member_checked_in(String name) {
+    return '$nameさんは今日チェックイン済み';
+  }
+
+  @override
+  String room_energy_semantics(int n, int m) {
+    return 'おうちエネルギー $n、次の飾りは $m で解放';
+  }
+
+  @override
+  String room_energy_semantics_all(int n) {
+    return 'おうちエネルギー $n、すべての飾りを集めました';
+  }
+
+  @override
+  String get decor_title => 'おうちの飾り';
+
+  @override
+  String decor_header(int n, int m) {
+    return 'おうちエネルギー $n · 次は $m で解放';
+  }
+
+  @override
+  String decor_header_all(int n) {
+    return 'おうちエネルギー $n · すべての飾りを集めました';
+  }
+
+  @override
+  String decor_locked(int n) {
+    return 'エネルギー $n で解放';
+  }
+
+  @override
+  String get decor_unlocked_card => '新しい飾り';
+
+  @override
+  String decor_unlocked_toast(String name) {
+    return '新しい飾りを手に入れました：$name';
+  }
+
+  @override
+  String get decor_name_wall_clock => '掛け時計';
+
+  @override
+  String get decor_name_picture_frame => 'フォトフレーム';
+
+  @override
+  String get decor_name_floor_lamp => 'フロアランプ';
+
+  @override
+  String get decor_name_string_lights => 'ストリングライト';
+
+  @override
+  String get decor_name_potted_tree => '鉢植えの木';
+
+  @override
+  String get decor_name_wall_map => '世界地図';
+
+  @override
+  String get decor_name_woven_basket => '編みかご';
+
+  @override
+  String get decor_name_bookshelf => '小さな本棚';
+
+  @override
+  String get decor_name_mailbox => '小さなポスト';
+
+  @override
+  String get decor_name_yarn_ball => '毛糸玉';
+
+  @override
+  String get decor_name_record_player => 'レコードプレーヤー';
+
+  @override
+  String get decor_name_wind_chime => '風鈴';
 }

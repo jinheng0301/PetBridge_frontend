@@ -1339,6 +1339,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Polishing is unavailable'**
   String get err_QUOTA_unavailable;
+
+  /// Check-in button in the room energy row.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get room_checkin;
+
+  /// Disabled check-in button after checking in today.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in today'**
+  String get room_checked_in;
+
+  /// Snackbar after the user checks in.
+  ///
+  /// In en, this message translates to:
+  /// **'House energy +{n}'**
+  String room_checkin_gained(int n);
+
+  /// Snackbar when the everyone-checked-in bonus is granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone checked in! House energy +{n}'**
+  String room_checkin_bonus(int n);
+
+  /// Screen reader label of the tick over a pet.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} checked in today'**
+  String room_member_checked_in(String name);
+
+  /// Screen reader label of the energy bar.
+  ///
+  /// In en, this message translates to:
+  /// **'House energy {n}, next decoration at {m}'**
+  String room_energy_semantics(int n, int m);
+
+  /// Screen reader label of the energy bar once everything is unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'House energy {n}, all decorations unlocked'**
+  String room_energy_semantics_all(int n);
+
+  /// Title of the decorations page.
+  ///
+  /// In en, this message translates to:
+  /// **'Decorations'**
+  String get decor_title;
+
+  /// Line at the top of the decorations page.
+  ///
+  /// In en, this message translates to:
+  /// **'House energy {n} · next at {m}'**
+  String decor_header(int n, int m);
+
+  /// Top line of the decorations page once everything is unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'House energy {n} · all decorations unlocked'**
+  String decor_header_all(int n);
+
+  /// Under a locked decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks at {n} energy'**
+  String decor_locked(int n);
+
+  /// Small line on the unlock card.
+  ///
+  /// In en, this message translates to:
+  /// **'New decoration'**
+  String get decor_unlocked_card;
+
+  /// Snackbar for an unlock when animations are off.
+  ///
+  /// In en, this message translates to:
+  /// **'New decoration: {name}'**
+  String decor_unlocked_toast(String name);
+
+  /// Name of the wall_clock decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Wall clock'**
+  String get decor_name_wall_clock;
+
+  /// Name of the picture_frame decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture frame'**
+  String get decor_name_picture_frame;
+
+  /// Name of the floor_lamp decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor lamp'**
+  String get decor_name_floor_lamp;
+
+  /// Name of the string_lights decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'String lights'**
+  String get decor_name_string_lights;
+
+  /// Name of the potted_tree decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Potted tree'**
+  String get decor_name_potted_tree;
+
+  /// Name of the wall_map decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'World map'**
+  String get decor_name_wall_map;
+
+  /// Name of the woven_basket decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Woven basket'**
+  String get decor_name_woven_basket;
+
+  /// Name of the bookshelf decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookshelf'**
+  String get decor_name_bookshelf;
+
+  /// Name of the mailbox decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox'**
+  String get decor_name_mailbox;
+
+  /// Name of the yarn_ball decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Yarn ball'**
+  String get decor_name_yarn_ball;
+
+  /// Name of the record_player decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Record player'**
+  String get decor_name_record_player;
+
+  /// Name of the wind_chime decoration.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind chime'**
+  String get decor_name_wind_chime;
 }
 
 class _AppLocalizationsDelegate

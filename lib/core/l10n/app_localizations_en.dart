@@ -720,4 +720,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_QUOTA_unavailable => 'Polishing is unavailable';
+
+  @override
+  String get room_checkin => 'Check in';
+
+  @override
+  String get room_checked_in => 'Checked in today';
+
+  @override
+  String room_checkin_gained(int n) {
+    return 'House energy +$n';
+  }
+
+  @override
+  String room_checkin_bonus(int n) {
+    return 'Everyone checked in! House energy +$n';
+  }
+
+  @override
+  String room_member_checked_in(String name) {
+    return '$name checked in today';
+  }
+
+  @override
+  String room_energy_semantics(int n, int m) {
+    return 'House energy $n, next decoration at $m';
+  }
+
+  @override
+  String room_energy_semantics_all(int n) {
+    return 'House energy $n, all decorations unlocked';
+  }
+
+  @override
+  String get decor_title => 'Decorations';
+
+  @override
+  String decor_header(int n, int m) {
+    return 'House energy $n · next at $m';
+  }
+
+  @override
+  String decor_header_all(int n) {
+    return 'House energy $n · all decorations unlocked';
+  }
+
+  @override
+  String decor_locked(int n) {
+    return 'Unlocks at $n energy';
+  }
+
+  @override
+  String get decor_unlocked_card => 'New decoration';
+
+  @override
+  String decor_unlocked_toast(String name) {
+    return 'New decoration: $name';
+  }
+
+  @override
+  String get decor_name_wall_clock => 'Wall clock';
+
+  @override
+  String get decor_name_picture_frame => 'Picture frame';
+
+  @override
+  String get decor_name_floor_lamp => 'Floor lamp';
+
+  @override
+  String get decor_name_string_lights => 'String lights';
+
+  @override
+  String get decor_name_potted_tree => 'Potted tree';
+
+  @override
+  String get decor_name_wall_map => 'World map';
+
+  @override
+  String get decor_name_woven_basket => 'Woven basket';
+
+  @override
+  String get decor_name_bookshelf => 'Bookshelf';
+
+  @override
+  String get decor_name_mailbox => 'Mailbox';
+
+  @override
+  String get decor_name_yarn_ball => 'Yarn ball';
+
+  @override
+  String get decor_name_record_player => 'Record player';
+
+  @override
+  String get decor_name_wind_chime => 'Wind chime';
 }

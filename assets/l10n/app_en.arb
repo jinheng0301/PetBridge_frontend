@@ -929,5 +929,156 @@
   "err_QUOTA_unavailable": "Polishing is unavailable",
   "@err_QUOTA_unavailable": {
     "description": "QUOTA_EXCEEDED with reason global_budget or disabled, or no known reason."
+  },
+  "room_checkin": "Check in",
+  "@room_checkin": {
+    "description": "Check-in button in the room energy row."
+  },
+  "room_checked_in": "Checked in today",
+  "@room_checked_in": {
+    "description": "Disabled check-in button after checking in today."
+  },
+  "room_checkin_gained": "House energy +{n}",
+  "@room_checkin_gained": {
+    "description": "Snackbar after the user checks in.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "room_checkin_bonus": "Everyone checked in! House energy +{n}",
+  "@room_checkin_bonus": {
+    "description": "Snackbar when the everyone-checked-in bonus is granted.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "room_member_checked_in": "{name} checked in today",
+  "@room_member_checked_in": {
+    "description": "Screen reader label of the tick over a pet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "room_energy_semantics": "House energy {n}, next decoration at {m}",
+  "@room_energy_semantics": {
+    "description": "Screen reader label of the energy bar.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "room_energy_semantics_all": "House energy {n}, all decorations unlocked",
+  "@room_energy_semantics_all": {
+    "description": "Screen reader label of the energy bar once everything is unlocked.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "decor_title": "Decorations",
+  "@decor_title": {
+    "description": "Title of the decorations page."
+  },
+  "decor_header": "House energy {n} · next at {m}",
+  "@decor_header": {
+    "description": "Line at the top of the decorations page.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "decor_header_all": "House energy {n} · all decorations unlocked",
+  "@decor_header_all": {
+    "description": "Top line of the decorations page once everything is unlocked.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "decor_locked": "Unlocks at {n} energy",
+  "@decor_locked": {
+    "description": "Under a locked decoration.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "decor_unlocked_card": "New decoration",
+  "@decor_unlocked_card": {
+    "description": "Small line on the unlock card."
+  },
+  "decor_unlocked_toast": "New decoration: {name}",
+  "@decor_unlocked_toast": {
+    "description": "Snackbar for an unlock when animations are off.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "decor_name_wall_clock": "Wall clock",
+  "@decor_name_wall_clock": {
+    "description": "Name of the wall_clock decoration."
+  },
+  "decor_name_picture_frame": "Picture frame",
+  "@decor_name_picture_frame": {
+    "description": "Name of the picture_frame decoration."
+  },
+  "decor_name_floor_lamp": "Floor lamp",
+  "@decor_name_floor_lamp": {
+    "description": "Name of the floor_lamp decoration."
+  },
+  "decor_name_string_lights": "String lights",
+  "@decor_name_string_lights": {
+    "description": "Name of the string_lights decoration."
+  },
+  "decor_name_potted_tree": "Potted tree",
+  "@decor_name_potted_tree": {
+    "description": "Name of the potted_tree decoration."
+  },
+  "decor_name_wall_map": "World map",
+  "@decor_name_wall_map": {
+    "description": "Name of the wall_map decoration."
+  },
+  "decor_name_woven_basket": "Woven basket",
+  "@decor_name_woven_basket": {
+    "description": "Name of the woven_basket decoration."
+  },
+  "decor_name_bookshelf": "Bookshelf",
+  "@decor_name_bookshelf": {
+    "description": "Name of the bookshelf decoration."
+  },
+  "decor_name_mailbox": "Mailbox",
+  "@decor_name_mailbox": {
+    "description": "Name of the mailbox decoration."
+  },
+  "decor_name_yarn_ball": "Yarn ball",
+  "@decor_name_yarn_ball": {
+    "description": "Name of the yarn_ball decoration."
+  },
+  "decor_name_record_player": "Record player",
+  "@decor_name_record_player": {
+    "description": "Name of the record_player decoration."
+  },
+  "decor_name_wind_chime": "Wind chime",
+  "@decor_name_wind_chime": {
+    "description": "Name of the wind_chime decoration."
   }
 }

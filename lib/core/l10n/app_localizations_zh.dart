@@ -661,6 +661,99 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get err_QUOTA_unavailable => '润色暂时不可用';
+
+  @override
+  String get room_checkin => '打卡';
+
+  @override
+  String get room_checked_in => '今天已打卡';
+
+  @override
+  String room_checkin_gained(int n) {
+    return '小屋能量 +$n';
+  }
+
+  @override
+  String room_checkin_bonus(int n) {
+    return '大家都打卡了！小屋能量 +$n';
+  }
+
+  @override
+  String room_member_checked_in(String name) {
+    return '$name今天已打卡';
+  }
+
+  @override
+  String room_energy_semantics(int n, int m) {
+    return '小屋能量 $n，下一件装扮在 $m 解锁';
+  }
+
+  @override
+  String room_energy_semantics_all(int n) {
+    return '小屋能量 $n，装扮已全部解锁';
+  }
+
+  @override
+  String get decor_title => '小屋装扮';
+
+  @override
+  String decor_header(int n, int m) {
+    return '小屋能量 $n · 下一件在 $m 解锁';
+  }
+
+  @override
+  String decor_header_all(int n) {
+    return '小屋能量 $n · 装扮已全部解锁';
+  }
+
+  @override
+  String decor_locked(int n) {
+    return '能量达到 $n 解锁';
+  }
+
+  @override
+  String get decor_unlocked_card => '解锁了新装扮';
+
+  @override
+  String decor_unlocked_toast(String name) {
+    return '解锁了新装扮：$name';
+  }
+
+  @override
+  String get decor_name_wall_clock => '挂钟';
+
+  @override
+  String get decor_name_picture_frame => '相框';
+
+  @override
+  String get decor_name_floor_lamp => '落地灯';
+
+  @override
+  String get decor_name_string_lights => '串灯';
+
+  @override
+  String get decor_name_potted_tree => '盆栽小树';
+
+  @override
+  String get decor_name_wall_map => '世界地图';
+
+  @override
+  String get decor_name_woven_basket => '藤编篮';
+
+  @override
+  String get decor_name_bookshelf => '小书架';
+
+  @override
+  String get decor_name_mailbox => '小邮筒';
+
+  @override
+  String get decor_name_yarn_ball => '毛线球';
+
+  @override
+  String get decor_name_record_player => '唱片机';
+
+  @override
+  String get decor_name_wind_chime => '风铃';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -1319,6 +1412,99 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get err_QUOTA_unavailable => '润色暂时不可用';
+
+  @override
+  String get room_checkin => '打卡';
+
+  @override
+  String get room_checked_in => '今天已打卡';
+
+  @override
+  String room_checkin_gained(int n) {
+    return '小屋能量 +$n';
+  }
+
+  @override
+  String room_checkin_bonus(int n) {
+    return '大家都打卡了！小屋能量 +$n';
+  }
+
+  @override
+  String room_member_checked_in(String name) {
+    return '$name今天已打卡';
+  }
+
+  @override
+  String room_energy_semantics(int n, int m) {
+    return '小屋能量 $n，下一件装扮在 $m 解锁';
+  }
+
+  @override
+  String room_energy_semantics_all(int n) {
+    return '小屋能量 $n，装扮已全部解锁';
+  }
+
+  @override
+  String get decor_title => '小屋装扮';
+
+  @override
+  String decor_header(int n, int m) {
+    return '小屋能量 $n · 下一件在 $m 解锁';
+  }
+
+  @override
+  String decor_header_all(int n) {
+    return '小屋能量 $n · 装扮已全部解锁';
+  }
+
+  @override
+  String decor_locked(int n) {
+    return '能量达到 $n 解锁';
+  }
+
+  @override
+  String get decor_unlocked_card => '解锁了新装扮';
+
+  @override
+  String decor_unlocked_toast(String name) {
+    return '解锁了新装扮：$name';
+  }
+
+  @override
+  String get decor_name_wall_clock => '挂钟';
+
+  @override
+  String get decor_name_picture_frame => '相框';
+
+  @override
+  String get decor_name_floor_lamp => '落地灯';
+
+  @override
+  String get decor_name_string_lights => '串灯';
+
+  @override
+  String get decor_name_potted_tree => '盆栽小树';
+
+  @override
+  String get decor_name_wall_map => '世界地图';
+
+  @override
+  String get decor_name_woven_basket => '藤编篮';
+
+  @override
+  String get decor_name_bookshelf => '小书架';
+
+  @override
+  String get decor_name_mailbox => '小邮筒';
+
+  @override
+  String get decor_name_yarn_ball => '毛线球';
+
+  @override
+  String get decor_name_record_player => '唱片机';
+
+  @override
+  String get decor_name_wind_chime => '风铃';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1977,4 +2163,97 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get err_QUOTA_unavailable => '潤飾暫時無法使用';
+
+  @override
+  String get room_checkin => '打卡';
+
+  @override
+  String get room_checked_in => '今天已打卡';
+
+  @override
+  String room_checkin_gained(int n) {
+    return '小屋能量 +$n';
+  }
+
+  @override
+  String room_checkin_bonus(int n) {
+    return '大家都打卡了！小屋能量 +$n';
+  }
+
+  @override
+  String room_member_checked_in(String name) {
+    return '$name今天已打卡';
+  }
+
+  @override
+  String room_energy_semantics(int n, int m) {
+    return '小屋能量 $n，下一件裝扮在 $m 解鎖';
+  }
+
+  @override
+  String room_energy_semantics_all(int n) {
+    return '小屋能量 $n，裝扮已全部解鎖';
+  }
+
+  @override
+  String get decor_title => '小屋裝扮';
+
+  @override
+  String decor_header(int n, int m) {
+    return '小屋能量 $n · 下一件在 $m 解鎖';
+  }
+
+  @override
+  String decor_header_all(int n) {
+    return '小屋能量 $n · 裝扮已全部解鎖';
+  }
+
+  @override
+  String decor_locked(int n) {
+    return '能量達到 $n 解鎖';
+  }
+
+  @override
+  String get decor_unlocked_card => '解鎖了新裝扮';
+
+  @override
+  String decor_unlocked_toast(String name) {
+    return '解鎖了新裝扮：$name';
+  }
+
+  @override
+  String get decor_name_wall_clock => '掛鐘';
+
+  @override
+  String get decor_name_picture_frame => '相框';
+
+  @override
+  String get decor_name_floor_lamp => '落地燈';
+
+  @override
+  String get decor_name_string_lights => '串燈';
+
+  @override
+  String get decor_name_potted_tree => '盆栽小樹';
+
+  @override
+  String get decor_name_wall_map => '世界地圖';
+
+  @override
+  String get decor_name_woven_basket => '藤編籃';
+
+  @override
+  String get decor_name_bookshelf => '小書架';
+
+  @override
+  String get decor_name_mailbox => '小郵筒';
+
+  @override
+  String get decor_name_yarn_ball => '毛線球';
+
+  @override
+  String get decor_name_record_player => '唱片機';
+
+  @override
+  String get decor_name_wind_chime => '風鈴';
 }

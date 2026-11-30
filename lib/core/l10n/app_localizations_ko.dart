@@ -665,4 +665,97 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get err_QUOTA_unavailable => '지금은 다듬기를 사용할 수 없어요';
+
+  @override
+  String get room_checkin => '출석하기';
+
+  @override
+  String get room_checked_in => '오늘 출석 완료';
+
+  @override
+  String room_checkin_gained(int n) {
+    return '하우스 에너지 +$n';
+  }
+
+  @override
+  String room_checkin_bonus(int n) {
+    return '모두 출석했어요! 하우스 에너지 +$n';
+  }
+
+  @override
+  String room_member_checked_in(String name) {
+    return '$name님 오늘 출석 완료';
+  }
+
+  @override
+  String room_energy_semantics(int n, int m) {
+    return '하우스 에너지 $n, 다음 장식은 $m에 열려요';
+  }
+
+  @override
+  String room_energy_semantics_all(int n) {
+    return '하우스 에너지 $n, 모든 장식을 모았어요';
+  }
+
+  @override
+  String get decor_title => '하우스 장식';
+
+  @override
+  String decor_header(int n, int m) {
+    return '하우스 에너지 $n · 다음 장식은 $m에 열려요';
+  }
+
+  @override
+  String decor_header_all(int n) {
+    return '하우스 에너지 $n · 모든 장식을 모았어요';
+  }
+
+  @override
+  String decor_locked(int n) {
+    return '에너지 $n에 열려요';
+  }
+
+  @override
+  String get decor_unlocked_card => '새 장식';
+
+  @override
+  String decor_unlocked_toast(String name) {
+    return '새 장식을 얻었어요: $name';
+  }
+
+  @override
+  String get decor_name_wall_clock => '벽시계';
+
+  @override
+  String get decor_name_picture_frame => '액자';
+
+  @override
+  String get decor_name_floor_lamp => '스탠드 조명';
+
+  @override
+  String get decor_name_string_lights => '줄조명';
+
+  @override
+  String get decor_name_potted_tree => '화분 나무';
+
+  @override
+  String get decor_name_wall_map => '세계 지도';
+
+  @override
+  String get decor_name_woven_basket => '바구니';
+
+  @override
+  String get decor_name_bookshelf => '작은 책장';
+
+  @override
+  String get decor_name_mailbox => '작은 우체통';
+
+  @override
+  String get decor_name_yarn_ball => '털실 뭉치';
+
+  @override
+  String get decor_name_record_player => '턴테이블';
+
+  @override
+  String get decor_name_wind_chime => '풍경';
 }
