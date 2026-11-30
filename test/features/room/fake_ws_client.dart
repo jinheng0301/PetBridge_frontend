@@ -29,6 +29,12 @@ class FakeWsClient implements WsClient {
   @override
   Stream<WsFrame> get frames => _frames.stream;
 
+  @override
+  Duration serverOffset = Duration.zero;
+
+  @override
+  Stream<Duration> get serverOffsets => const Stream.empty();
+
   void moveTo(WsConnState next) {
     _state = next;
     _states.add(next);

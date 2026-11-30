@@ -55,6 +55,8 @@ class WsClient {
 
   final _states = StreamController<WsConnState>.broadcast();
   final _frames = StreamController<WsFrame>.broadcast();
+  final _offsets = StreamController<Duration>.broadcast();
+  Duration _serverOffset = Duration.zero;
 
   WsConnState _state = WsConnState.disconnected;
   bool _running = false;
@@ -82,6 +84,13 @@ class WsClient {
 
   /// Every server frame except `hello`; unparsable frames are dropped.
   Stream<WsFrame> get frames => _frames.stream;
+
+  /// Server time minus local time, from the latest `hello` carrying a
+  /// valid `server_time`; zero before one. In memory only.
+  Duration get serverOffset => _serverOffset;
+
+  /// Each new [serverOffset].
+  Stream<Duration> get serverOffsets => _offsets.stream;
 
   /// The server told us not to come back (see class doc).
   bool get halted => _haltReason != null;
@@ -129,7 +138,7 @@ class WsClient {
     _disposed = true;
     await stop();
     _transport.close();
-    await Future.wait([_states.close(), _frames.close()]);
+    await Future.wait([_states.close(), _frames.close(), _offsets.close()]);
   }
 
   /// Sends a client frame and returns its id, or `null` when not `ready`.
@@ -249,6 +258,12 @@ class WsClient {
             compareAppVersions(minVersion, _appVersion) > 0)) {
       _halt(_HaltReason.refused);
       return;
+    }
+    final serverTime = hello.d['server_time'];
+    final parsed = serverTime is String ? DateTime.tryParse(serverTime) : null;
+    if (parsed != null) {
+      _serverOffset = parsed.difference(_clock());
+      if (!_offsets.isClosed) _offsets.add(_serverOffset);
     }
     if (_state != WsConnState.connected) return;
     _setState(WsConnState.ready);

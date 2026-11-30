@@ -545,4 +545,40 @@ void main() {
       expect(transport.closed, 1);
     });
   });
+
+  group('server clock', () {
+    test('hello updates the server offset', () {
+      fakeAsync((async) {
+        final c = build();
+        final offsets = <Duration>[];
+        c.serverOffsets.listen(offsets.add);
+        expect(c.serverOffset, Duration.zero);
+
+        c.start();
+        async.flushMicrotasks();
+        transport.last.hello(serverTime: '2026-11-23T12:01:30Z');
+        async.flushMicrotasks();
+        expect(c.serverOffset, const Duration(seconds: 90));
+
+        transport.last.hello(serverTime: '2026-11-23T11:59:55Z');
+        async.flushMicrotasks();
+        expect(c.serverOffset, const Duration(seconds: -5));
+        expect(offsets, const [Duration(seconds: 90), Duration(seconds: -5)]);
+      });
+    });
+
+    test('hello without server_time keeps the offset', () {
+      fakeAsync((async) {
+        final c = build()..start();
+        async.flushMicrotasks();
+        transport.last.hello(serverTime: '2026-11-23T12:00:10Z');
+        async.flushMicrotasks();
+        transport.last.hello(serverTime: null);
+        async.flushMicrotasks();
+        transport.last.hello(serverTime: 'not a time');
+        async.flushMicrotasks();
+        expect(c.serverOffset, const Duration(seconds: 10));
+      });
+    });
+  });
 }

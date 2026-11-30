@@ -56,11 +56,15 @@ class FakeConnection implements WsConnection {
 
   void pushRaw(String raw) => _incoming.add(raw);
 
-  void hello({int proto = 1, String minAppVersion = '1.0.0'}) => push(
+  void hello({
+    int proto = 1,
+    String minAppVersion = '1.0.0',
+    Object? serverTime = '2026-11-23T12:00:00Z',
+  }) => push(
     WsFrame(
       'hello',
       d: {
-        'server_time': '2026-11-23T12:00:00Z',
+        'server_time': ?serverTime,
         'heartbeat_sec': 25,
         'proto': proto,
         'min_app_version': minAppVersion,
