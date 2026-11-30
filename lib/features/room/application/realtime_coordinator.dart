@@ -11,6 +11,7 @@ import 'package:petbridge/core/realtime/ws_client.dart';
 import 'package:petbridge/core/realtime/ws_frame.dart';
 import 'package:petbridge/core/realtime/ws_transport.dart';
 import 'package:petbridge/features/invite/application/codes_provider.dart';
+import 'package:petbridge/features/room/application/celebration.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/room_reducer.dart';
@@ -37,6 +38,39 @@ final wsClientProvider = Provider<WsClient?>((ref) {
   final client = ref.watch(wsClientFactoryProvider)()..start();
   ref.onDispose(() => unawaited(client.dispose()));
   return client;
+});
+
+/// The socket's server clock offsets, starting with the current one;
+/// nothing without a socket. Tests override it.
+final serverOffsetSourceProvider = Provider<Stream<Duration>>((ref) {
+  final client = ref.watch(wsClientProvider);
+  if (client == null) return const Stream.empty();
+  return Stream.multi((out) {
+    out.add(client.serverOffset);
+    final sub = client.serverOffsets.listen(out.add);
+    out.onCancel = sub.cancel;
+  });
+});
+
+class _ServerOffset extends Notifier<Duration> {
+  @override
+  Duration build() {
+    final sub = ref.watch(serverOffsetSourceProvider).listen((d) => state = d);
+    ref.onDispose(sub.cancel);
+    return Duration.zero;
+  }
+}
+
+final _serverOffsetProvider = NotifierProvider<_ServerOffset, Duration>(
+  _ServerOffset.new,
+);
+
+/// "Now" on the server's clock: [clockProvider] plus the offset from the
+/// socket's `hello` (frontend TRD 11.5). Used for check-in expiries.
+final serverClockProvider = Provider<DateTime Function()>((ref) {
+  final clock = ref.watch(clockProvider);
+  final offset = ref.watch(_serverOffsetProvider);
+  return () => clock().add(offset);
 });
 
 /// A pet in a room was tapped: by someone else ([fromUserId] set, from a
@@ -181,6 +215,11 @@ class RealtimeCoordinator {
   final _subs = <StreamSubscription<Object?>>[];
   final _kicks = StreamController<KickNotice>.broadcast();
   final _petActions = <String, StreamController<PetAction>>{};
+  final _celebrations = <String, StreamController<Celebration>>{};
+
+  /// Rooms with an own check-in request in flight → unlocks seen over WS
+  /// meanwhile, held so the check-in is celebrated before them.
+  final _heldUnlocks = <String, List<String>>{};
   final _chatSignals = StreamController<ChatSignal>.broadcast();
 
   /// The rooms to be subscribed: the listed ones, own room first.
@@ -208,6 +247,50 @@ class RealtimeCoordinator {
 
   /// One-off pet actions in [roomId], for its scene to play.
   Stream<PetAction> petActions(String roomId) => _petActionsOf(roomId).stream;
+
+  /// One-off check-in and unlock moments in [roomId], for its scene.
+  Stream<Celebration> celebrations(String roomId) =>
+      _celebrationsOf(roomId).stream;
+
+  /// Merges the user's own check-in response into [roomId] (when its
+  /// snapshot is in) and celebrates it: [SelfCheckedIn] unless `already`,
+  /// then a [DecorUnlocked] for each decoration not seen before.
+  void applyCheckin(String roomId, CheckinOutcome o) {
+    final out = _celebrationsOf(roomId);
+    final held = _heldUnlocks.remove(roomId) ?? const [];
+    if (!o.already) out.add(SelfCheckedIn(o.energyGained, o.bonusGained));
+    held.map(DecorUnlocked.new).forEach(out.add);
+    final me = _me;
+    _mergeAndCelebrate(roomId, (live) {
+      var next = live;
+      if (me != null) {
+        next = mergeCheckin(
+          next,
+          userId: me,
+          expiresAt: o.expiresAt,
+          energyTotal: o.energyTotal,
+          nextThreshold: o.nextThreshold,
+        );
+      }
+      return mergeDecor(next, {for (final id in o.unlocked) id: o.expiresAt});
+    });
+  }
+
+  /// An own check-in request for [roomId] starts: unlocks that arrive over
+  /// the socket before its response are held for [applyCheckin], so the
+  /// check-in plays before the unlock card (the server often sends
+  /// `decor.unlocked` before the POST returns).
+  void beginCheckin(String roomId) =>
+      _heldUnlocks.putIfAbsent(roomId, () => []);
+
+  /// The request ended without [applyCheckin] (it failed): releases what
+  /// was held. Harmless after [applyCheckin].
+  void endCheckin(String roomId) {
+    final held = _heldUnlocks.remove(roomId);
+    if (held == null) return;
+    final out = _celebrationsOf(roomId);
+    held.map(DecorUnlocked.new).forEach(out.add);
+  }
 
   Stream<KickNotice> get kicks => _kicks.stream;
 
@@ -242,6 +325,30 @@ class RealtimeCoordinator {
 
   StreamController<PetAction> _petActionsOf(String roomId) =>
       _petActions.putIfAbsent(roomId, StreamController.broadcast);
+
+  StreamController<Celebration> _celebrationsOf(String roomId) =>
+      _celebrations.putIfAbsent(roomId, StreamController.broadcast);
+
+  /// Applies [merge] to the room's live state (nothing before its
+  /// snapshot) and celebrates each decoration that was not there before.
+  /// The one place both the REST response and the WS events dedupe.
+  void _mergeAndCelebrate(String roomId, RoomLive Function(RoomLive) merge) {
+    final live = _ref.read(roomLiveProvider(roomId));
+    if (live == null) return;
+    final next = merge(live);
+    if (identical(next, live)) return;
+    _ref.read(roomLiveProvider(roomId).notifier).set(next);
+    final out = _celebrationsOf(roomId);
+    final held = _heldUnlocks[roomId];
+    for (final id in next.decor.keys) {
+      if (live.decor.containsKey(id)) continue;
+      if (held != null) {
+        held.add(id);
+      } else {
+        out.add(DecorUnlocked(id));
+      }
+    }
+  }
 
   // --- connection ---------------------------------------------------------
 
@@ -448,6 +555,16 @@ class RealtimeCoordinator {
             fromUserId: from is String ? from : null,
           ),
         );
+      case 'checkin.updated':
+        final user = d['user_id'];
+        if (user is String && user != _me) {
+          final bonus = d['bonus_gained'];
+          _celebrationsOf(roomId)
+              .add(OtherCheckedIn(user, bonus is num ? bonus.toInt() : 0));
+        }
+        _mergeAndCelebrate(roomId, (live) => reduceRoom(live, frame).state!);
+      case 'decor.unlocked':
+        _mergeAndCelebrate(roomId, (live) => reduceRoom(live, frame).state!);
       case 'message.new' ||
           'message.translated' ||
           'message.polished' ||
@@ -556,6 +673,9 @@ class RealtimeCoordinator {
     unawaited(_kicks.close());
     unawaited(_chatSignals.close());
     for (final c in _petActions.values) {
+      unawaited(c.close());
+    }
+    for (final c in _celebrations.values) {
       unawaited(c.close());
     }
   }

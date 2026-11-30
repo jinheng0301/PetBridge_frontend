@@ -56,6 +56,8 @@ void main() {
     when(() => coordinator.kicks).thenAnswer((_) => kicks.stream);
     when(() => coordinator.petActions(any()))
         .thenAnswer((_) => const Stream.empty());
+    when(() => coordinator.celebrations(any()))
+        .thenAnswer((_) => const Stream.empty());
     when(() => coordinator.chatSignals).thenAnswer((_) => const Stream.empty());
     session = FakeSessionController(const SessionReady(me));
     rooms = MockRoomRepository();

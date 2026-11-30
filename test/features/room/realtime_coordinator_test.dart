@@ -8,6 +8,7 @@ import 'package:petbridge/core/realtime/ws_client.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/invite/data/invite_repository.dart';
+import 'package:petbridge/features/room/application/celebration.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_admin.dart';
@@ -838,6 +839,198 @@ void main() {
         async.flushMicrotasks();
 
         expect(done, isTrue);
+      });
+    });
+  });
+
+  group('celebrations', () {
+    final expires = DateTime.utc(2026, 11, 24, 16);
+
+    CheckinOutcome outcome({
+      bool already = false,
+      int bonus = 0,
+      List<String> unlocked = const [],
+      int energy = 150,
+    }) => CheckinOutcome(
+      already: already,
+      energyGained: 10,
+      bonusGained: bonus,
+      expiresAt: expires,
+      energyTotal: energy,
+      nextThreshold: 220,
+      unlocked: unlocked,
+    );
+
+    Map<String, Object?> checkin(String user, {int bonus = 0}) => {
+      'room_id': 'own',
+      'user_id': user,
+      'checkin_expires_at': expires.toIso8601String(),
+      'energy_total': 150,
+      'next_threshold': 220,
+      'energy_gained': 10,
+      'bonus_gained': bonus,
+    };
+
+    Map<String, Object?> unlocked(String item) => {
+      'room_id': 'own',
+      'item_id': item,
+      'unlocked_at': expires.toIso8601String(),
+    };
+
+    /// Ready, own room subscribed and its snapshot in; collects the own
+    /// room's celebrations.
+    (ProviderContainer, List<Celebration>) setUpRoom(FakeAsync async) {
+      final c = makeReady(async);
+      push(async, 'room.snapshot', snapshot('own'));
+      final got = <Celebration>[];
+      c.read(realtimeCoordinatorProvider).celebrations('own').listen(got.add);
+      return (c, got);
+    }
+
+    test('self check-in celebrates once', () {
+      fakeAsync((async) {
+        final (c, got) = setUpRoom(async);
+        c
+            .read(realtimeCoordinatorProvider)
+            .applyCheckin(
+              'own',
+              outcome(bonus: 20, unlocked: ['string_lights']),
+            );
+        async.flushMicrotasks();
+        push(async, 'decor.unlocked', unlocked('string_lights'));
+        push(async, 'checkin.updated', checkin('u1', bonus: 20));
+
+        expect(got, hasLength(2));
+        expect(
+          got[0],
+          isA<SelfCheckedIn>()
+              .having((e) => e.energyGained, 'gained', 10)
+              .having((e) => e.bonusGained, 'bonus', 20),
+        );
+        expect(
+          got[1],
+          isA<DecorUnlocked>().having((e) => e.itemId, 'id', 'string_lights'),
+        );
+        final live = c.read(roomLiveProvider('own'))!;
+        expect(live.progress.energyTotal, 150);
+        expect(live.decor.keys, ['string_lights']);
+        expect(live.members.first.checkinExpiresAt, expires);
+      });
+    });
+
+    test('event first, response second', () {
+      fakeAsync((async) {
+        final (c, got) = setUpRoom(async);
+        push(async, 'decor.unlocked', unlocked('string_lights'));
+        c
+            .read(realtimeCoordinatorProvider)
+            .applyCheckin('own', outcome(unlocked: ['string_lights']));
+        async.flushMicrotasks();
+
+        expect(got.map((e) => e.runtimeType), [DecorUnlocked, SelfCheckedIn]);
+      });
+    });
+
+    test('an unlock that beats the response waits for it', () {
+      fakeAsync((async) {
+        final (c, got) = setUpRoom(async);
+        final coordinator = c.read(realtimeCoordinatorProvider)
+          ..beginCheckin('own');
+        push(async, 'decor.unlocked', unlocked('string_lights'));
+        expect(got, isEmpty);
+        expect(
+          c.read(roomLiveProvider('own'))!.decor.keys,
+          ['string_lights'],
+        );
+
+        coordinator.applyCheckin('own', outcome(unlocked: ['string_lights']));
+        async.flushMicrotasks();
+        expect(got.map((e) => e.runtimeType), [SelfCheckedIn, DecorUnlocked]);
+
+        coordinator.endCheckin('own');
+        async.flushMicrotasks();
+        expect(got, hasLength(2));
+      });
+    });
+
+    test('a failed check-in releases the held unlocks', () {
+      fakeAsync((async) {
+        final (c, got) = setUpRoom(async);
+        final coordinator = c.read(realtimeCoordinatorProvider)
+          ..beginCheckin('own');
+        push(async, 'decor.unlocked', unlocked('string_lights'));
+        expect(got, isEmpty);
+        coordinator.endCheckin('own');
+        async.flushMicrotasks();
+        expect(got.single, isA<DecorUnlocked>());
+      });
+    });
+
+    test('already true celebrates nothing', () {
+      fakeAsync((async) {
+        final (c, got) = setUpRoom(async);
+        c
+            .read(realtimeCoordinatorProvider)
+            .applyCheckin('own', outcome(already: true));
+        async.flushMicrotasks();
+        expect(got, isEmpty);
+        expect(c.read(roomLiveProvider('own'))!.progress.energyTotal, 150);
+      });
+    });
+
+    test("other member's check-in", () {
+      fakeAsync((async) {
+        final (_, got) = setUpRoom(async);
+        push(async, 'checkin.updated', checkin('u2', bonus: 20));
+        expect(
+          got.single,
+          isA<OtherCheckedIn>()
+              .having((e) => e.userId, 'user', 'u2')
+              .having((e) => e.bonusGained, 'bonus', 20),
+        );
+      });
+    });
+
+    test('own check-in from another device is silent but unlocks show', () {
+      fakeAsync((async) {
+        final (c, got) = setUpRoom(async);
+        push(async, 'checkin.updated', checkin('u1', bonus: 20));
+        expect(got, isEmpty);
+        expect(c.read(roomLiveProvider('own'))!.progress.energyTotal, 150);
+        push(async, 'decor.unlocked', unlocked('string_lights'));
+        expect(got.single, isA<DecorUnlocked>());
+      });
+    });
+
+    test('snapshot never celebrates', () {
+      fakeAsync((async) {
+        final (_, got) = setUpRoom(async);
+        final s = snapshot('own', seq: 2);
+        final roomMap = {...s['room']! as Map<String, Object?>};
+        roomMap['decor'] = [unlocked('floor_lamp')];
+        push(async, 'room.snapshot', {...s, 'room': roomMap});
+        expect(got, isEmpty);
+      });
+    });
+
+    test('unknown item is silent', () {
+      fakeAsync((async) {
+        final (_, got) = setUpRoom(async);
+        push(async, 'decor.unlocked', unlocked('mystery_item'));
+        expect(got, isEmpty);
+      });
+    });
+
+    test('before the snapshot nothing is built', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final got = <Celebration>[];
+        c.read(realtimeCoordinatorProvider)
+          ..celebrations('own').listen(got.add)
+          ..applyCheckin('own', outcome(unlocked: ['string_lights']));
+        async.flushMicrotasks();
+        expect(c.read(roomLiveProvider('own')), isNull);
+        expect(got.single, isA<SelfCheckedIn>());
       });
     });
   });
