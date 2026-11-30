@@ -153,4 +153,165 @@ void main() {
     expect(r.state, same(s));
     expect(r.effects, isEmpty);
   });
+
+  group('checkin', () {
+    final t1 = DateTime.utc(2026, 12, 1, 16);
+    final t2 = DateTime.utc(2026, 12, 2, 16);
+
+    WsFrame snap({
+      Map<String, Object?>? progress,
+      List<Map<String, Object?>> decor = const [],
+      List<Map<String, Object?>>? members,
+    }) {
+      final f = _snapshot(5, members: members);
+      final room = {...f.d['room']! as Map<String, Object?>};
+      if (progress != null) room['progress'] = progress;
+      room['decor'] = decor;
+      return WsFrame('room.snapshot', d: {...f.d, 'room': room});
+    }
+
+    WsFrame checkin(String user, DateTime expires, int energy, int? next) =>
+        WsFrame(
+          'checkin.updated',
+          d: {
+            'room_id': 'r1',
+            'user_id': user,
+            'checkin_expires_at': expires.toIso8601String(),
+            'energy_total': energy,
+            'next_threshold': next,
+            'energy_gained': 10,
+            'bonus_gained': 0,
+          },
+        );
+
+    WsFrame unlocked(String item) => WsFrame(
+      'decor.unlocked',
+      d: {
+        'room_id': 'r1',
+        'item_id': item,
+        'unlocked_at': t1.toIso8601String(),
+      },
+    );
+
+    Map<String, Object?> decor(String id) => {
+      'item_id': id,
+      'unlocked_at': t1.toIso8601String(),
+    };
+
+    RoomLive live({int energy = 120, int? next = 140}) => reduceRoom(
+      null,
+      snap(progress: {'energy_total': energy, 'next_threshold': next}),
+    ).state!;
+
+    test('snapshot parses progress, decor and checkin_expires_at', () {
+      final s = reduceRoom(
+        null,
+        snap(
+          progress: {'energy_total': 95, 'next_threshold': 140},
+          decor: [decor('wall_clock'), decor('picture_frame'), decor('x')],
+          members: [
+            {
+              ..._member('a', 1, role: 'owner'),
+              'checkin_expires_at': t1.toIso8601String(),
+            },
+            _member('b', 2),
+          ],
+        ),
+      ).state!;
+      expect(s.progress.energyTotal, 95);
+      expect(s.progress.nextThreshold, 140);
+      expect(s.decor.keys.toSet(), {'wall_clock', 'picture_frame'});
+      expect(s.decor['wall_clock'], t1);
+      expect(s.members[0].checkinExpiresAt, t1);
+      expect(s.members[1].checkinExpiresAt, isNull);
+    });
+
+    test('snapshot without progress means zero energy', () {
+      final s = reduceRoom(null, snap()).state!;
+      expect(s.progress.energyTotal, 0);
+      expect(s.progress.nextThreshold, isNull);
+      expect(s.decor, isEmpty);
+    });
+
+    test('checkin.updated takes the larger energy and the later expiry', () {
+      var s = live();
+      s = reduceRoom(s, checkin('a', t2, 110, 140)).state!;
+      expect(s.progress.energyTotal, 120);
+      expect(s.members.single.checkinExpiresAt, t2);
+      s = reduceRoom(s, checkin('a', t1, 150, 220)).state!;
+      expect(s.progress.energyTotal, 150);
+      expect(s.progress.nextThreshold, 220);
+      expect(s.members.single.checkinExpiresAt, t2);
+    });
+
+    test('checkin.updated carries next_threshold with the larger energy', () {
+      var s = live(energy: 1330, next: 1340);
+      s = reduceRoom(s, checkin('a', t1, 1350, null)).state!;
+      expect(s.progress.energyTotal, 1350);
+      expect(s.progress.nextThreshold, isNull);
+      s = reduceRoom(s, checkin('a', t1, 1340, 1340)).state!;
+      expect(s.progress.nextThreshold, isNull);
+    });
+
+    test('decor.unlocked unions and ignores unknown ids', () {
+      var s = reduceRoom(null, snap(decor: [decor('wall_clock')])).state!;
+      final before = s;
+      s = reduceRoom(s, unlocked('wall_clock')).state!;
+      s = reduceRoom(s, unlocked('mystery_item')).state!;
+      expect(s.decor.keys, ['wall_clock']);
+      expect(s.decor, before.decor);
+      s = reduceRoom(s, unlocked('floor_lamp')).state!;
+      expect(s.decor.keys.toSet(), {'wall_clock', 'floor_lamp'});
+    });
+
+    test('events before the snapshot are ignored', () {
+      expect(reduceRoom(null, checkin('a', t1, 10, 40)).state, isNull);
+      expect(reduceRoom(null, unlocked('wall_clock')).state, isNull);
+    });
+
+    test("member.joined keeps a known member's checkin_expires_at", () {
+      var s = reduceRoom(
+        reduceRoom(null, snap()).state,
+        checkin('a', t1, 10, 40),
+      ).state!;
+      s = reduceRoom(s, _joined('a', 1)).state!;
+      s = reduceRoom(s, _joined('b', 2)).state!;
+      expect(s.members[0].checkinExpiresAt, t1);
+      expect(s.members[1].checkinExpiresAt, isNull);
+    });
+
+    test('snapshot replaces progress and decor wholesale', () {
+      var s = reduceRoom(
+        null,
+        snap(
+          progress: {'energy_total': 200, 'next_threshold': 220},
+          decor: [decor('wall_clock'), decor('picture_frame')],
+        ),
+      ).state!;
+      s = reduceRoom(
+        s,
+        snap(
+          progress: {'energy_total': 100, 'next_threshold': 140},
+          decor: [decor('wall_clock')],
+        ),
+      ).state!;
+      expect(s.progress.energyTotal, 100);
+      expect(s.decor.keys, ['wall_clock']);
+    });
+
+    test('mergeCheckin and mergeDecor are the REST-side merges', () {
+      var s = live();
+      s = mergeCheckin(
+        s,
+        userId: 'a',
+        expiresAt: t2,
+        energyTotal: 130,
+        nextThreshold: 140,
+      );
+      expect(s.progress.energyTotal, 130);
+      expect(s.members.single.checkinExpiresAt, t2);
+      s = mergeDecor(s, {'string_lights': t1, 'nope': t1});
+      expect(s.decor.keys, ['string_lights']);
+    });
+  });
 }

@@ -15,6 +15,8 @@ class RoomView {
     required this.memberCount,
     required this.capacity,
     required this.members,
+    this.progress,
+    this.decor = const {},
   });
 
   final String roomId;
@@ -24,6 +26,13 @@ class RoomView {
 
   /// Sorted by seat.
   final List<LiveMember> members;
+
+  /// `null` until the snapshot arrived: no energy row before that.
+  final RoomProgress? progress;
+
+  /// Unlocked decorations (`item_id` -> `unlocked_at`); empty before the
+  /// snapshot.
+  final Map<String, DateTime> decor;
 }
 
 /// `null` while the room is neither live nor listed.
@@ -40,6 +49,8 @@ RoomView? _roomView(Ref ref, String roomId) {
       memberCount: live.memberCount,
       capacity: live.capacity,
       members: live.members,
+      progress: live.progress,
+      decor: live.decor,
     );
   }
   final rooms = ref.watch(roomsProvider).value ?? const <Room>[];

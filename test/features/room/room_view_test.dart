@@ -103,4 +103,33 @@ void main() {
       ('u3', Presence.online),
     ]);
   });
+
+  test('view before snapshot has no progress', () {
+    final view = c.read(roomViewProvider('own'))!;
+    expect(view.progress, isNull);
+    expect(view.decor, isEmpty);
+  });
+
+  test('view carries progress and decor once live', () {
+    final at = DateTime.utc(2026, 12);
+    c
+        .read(roomLiveProvider('own').notifier)
+        .set(
+          RoomLive(
+            roomId: 'own',
+            lastSeq: 3,
+            status: RoomStatus.open,
+            memberCount: 0,
+            capacity: 5,
+            isOwner: true,
+            members: const [],
+            progress: const RoomProgress(energyTotal: 95, nextThreshold: 140),
+            decor: {'wall_clock': at},
+          ),
+        );
+    final view = c.read(roomViewProvider('own'))!;
+    expect(view.progress!.energyTotal, 95);
+    expect(view.progress!.nextThreshold, 140);
+    expect(view.decor, {'wall_clock': at});
+  });
 }

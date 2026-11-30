@@ -12,6 +12,7 @@ class LiveMember {
     required this.presence,
     this.nickname,
     this.petType,
+    this.checkinExpiresAt,
   });
 
   final String userId;
@@ -21,14 +22,29 @@ class LiveMember {
   final RoomRole role;
   final Presence presence;
 
-  LiveMember copyWith({Presence? presence}) => LiveMember(
-    userId: userId,
-    nickname: nickname,
-    petType: petType,
-    seatNo: seatNo,
-    role: role,
-    presence: presence ?? this.presence,
-  );
+  /// Checked in to this room until then (the member's next local
+  /// midnight); `null` when not checked in today.
+  final DateTime? checkinExpiresAt;
+
+  LiveMember copyWith({Presence? presence, DateTime? checkinExpiresAt}) =>
+      LiveMember(
+        userId: userId,
+        nickname: nickname,
+        petType: petType,
+        seatNo: seatNo,
+        role: role,
+        presence: presence ?? this.presence,
+        checkinExpiresAt: checkinExpiresAt ?? this.checkinExpiresAt,
+      );
+}
+
+/// The room's energy and the energy that unlocks its next decoration
+/// (`null` once everything is unlocked).
+class RoomProgress {
+  const new({required this.energyTotal, this.nextThreshold});
+
+  final int energyTotal;
+  final int? nextThreshold;
 }
 
 /// In-memory live state of one room. `lastSeq` is never persisted.
@@ -42,6 +58,8 @@ class RoomLive {
     required this.isOwner,
     required this.members,
     this.buffered = const {},
+    this.progress = const RoomProgress(energyTotal: 0),
+    this.decor = const {},
   });
 
   final String roomId;
@@ -57,12 +75,19 @@ class RoomLive {
   /// Frames with a seq beyond `lastSeq + 1`, waiting for the gap to fill.
   final Map<int, WsFrame> buffered;
 
+  final RoomProgress progress;
+
+  /// Unlocked decorations this app knows: `item_id` -> `unlocked_at`.
+  final Map<String, DateTime> decor;
+
   RoomLive copyWith({
     int? lastSeq,
     RoomStatus? status,
     int? memberCount,
     List<LiveMember>? members,
     Map<int, WsFrame>? buffered,
+    RoomProgress? progress,
+    Map<String, DateTime>? decor,
   }) => RoomLive(
     roomId: roomId,
     lastSeq: lastSeq ?? this.lastSeq,
@@ -72,5 +97,7 @@ class RoomLive {
     isOwner: isOwner,
     members: members ?? this.members,
     buffered: buffered ?? this.buffered,
+    progress: progress ?? this.progress,
+    decor: decor ?? this.decor,
   );
 }

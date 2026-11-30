@@ -1,4 +1,5 @@
 import 'package:petbridge/core/realtime/ws_frame.dart';
+import 'package:petbridge/features/room/application/decor_ids.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 
@@ -34,7 +35,13 @@ class ReduceResult {
 /// instead of waiting.
 const _maxBufferedGap = 20;
 
-const _handled = {'member.joined', 'member.left', 'presence.update'};
+const _handled = {
+  'member.joined',
+  'member.left',
+  'presence.update',
+  'checkin.updated',
+  'decor.unlocked',
+};
 
 typedef _Applied = ({RoomLive state, List<RoomEffect> effects});
 
@@ -107,6 +114,8 @@ ReduceResult _snapshot(RoomLive? previous, WsFrame frame) {
       if (raw is Map<String, Object?>) ?_parseMember(raw),
   ]);
   final capacity = room['capacity'];
+  final progress = room['progress'];
+  final rawDecor = room['decor'];
   return ReduceResult(
     RoomLive(
       roomId: roomId,
@@ -116,6 +125,14 @@ ReduceResult _snapshot(RoomLive? previous, WsFrame frame) {
       capacity: capacity is num ? capacity.toInt() : members.length,
       isOwner: room['is_owner'] == true,
       members: members,
+      progress: progress is Map<String, Object?>
+          ? _parseProgress(progress)
+          : const RoomProgress(energyTotal: 0),
+      decor: {
+        if (rawDecor is List<Object?>)
+          for (final item in rawDecor)
+            if (item is Map<String, Object?>) ..._parseDecor(item),
+      },
     ),
   );
 }
@@ -127,10 +144,13 @@ _Applied _apply(RoomLive state, WsFrame frame) {
       final raw = d['member'];
       final member = raw is Map<String, Object?> ? _parseMember(raw) : null;
       if (member == null) return (state: state, effects: const []);
+      final known = state.members
+          .where((m) => m.userId == member.userId)
+          .firstOrNull;
       final members = _sorted([
         for (final m in state.members)
           if (m.userId != member.userId) m,
-        member,
+        member.copyWith(checkinExpiresAt: known?.checkinExpiresAt),
       ]);
       return (
         state: _withMembers(state, members),
@@ -159,9 +179,82 @@ _Applied _apply(RoomLive state, WsFrame frame) {
         ),
         effects: const [],
       );
+    case 'checkin.updated':
+      final id = d['user_id'];
+      final expires = _time(d['checkin_expires_at']);
+      final energy = d['energy_total'];
+      if (id is! String || expires == null || energy is! num) {
+        return (state: state, effects: const []);
+      }
+      final next = d['next_threshold'];
+      return (
+        state: mergeCheckin(
+          state,
+          userId: id,
+          expiresAt: expires,
+          energyTotal: energy.toInt(),
+          nextThreshold: next is num ? next.toInt() : null,
+        ),
+        effects: const [],
+      );
+    case 'decor.unlocked':
+      return (state: mergeDecor(state, _parseDecor(d)), effects: const []);
   }
   return (state: state, effects: const []);
 }
+
+/// Rule 12: the larger energy wins (its next threshold with it); each
+/// member keeps the later expiry. Used for `checkin.updated` and for the
+/// check-in REST response.
+RoomLive mergeCheckin(
+  RoomLive s, {
+  required String userId,
+  required DateTime expiresAt,
+  required int energyTotal,
+  required int? nextThreshold,
+}) => s.copyWith(
+  progress: energyTotal > s.progress.energyTotal
+      ? RoomProgress(energyTotal: energyTotal, nextThreshold: nextThreshold)
+      : null,
+  members: [
+    for (final m in s.members)
+      if (m.userId == userId &&
+          (m.checkinExpiresAt == null ||
+              expiresAt.isAfter(m.checkinExpiresAt!)))
+        m.copyWith(checkinExpiresAt: expiresAt)
+      else
+        m,
+  ],
+);
+
+/// Rule 12: decorations are a union; unknown ids are dropped.
+RoomLive mergeDecor(RoomLive s, Map<String, DateTime> items) {
+  final added = {
+    for (final e in items.entries)
+      if (isKnownDecor(e.key) && !s.decor.containsKey(e.key)) e.key: e.value,
+  };
+  if (added.isEmpty) return s;
+  return s.copyWith(decor: {...s.decor, ...added});
+}
+
+RoomProgress _parseProgress(Map<String, Object?> p) {
+  final energy = p['energy_total'];
+  final next = p['next_threshold'];
+  return RoomProgress(
+    energyTotal: energy is num ? energy.toInt() : 0,
+    nextThreshold: next is num ? next.toInt() : null,
+  );
+}
+
+/// `{item_id, unlocked_at}` -> a one-entry map; empty when unknown or bad.
+Map<String, DateTime> _parseDecor(Map<String, Object?> d) {
+  final id = d['item_id'];
+  final at = _time(d['unlocked_at']);
+  if (id is! String || at == null || !isKnownDecor(id)) return const {};
+  return {id: at};
+}
+
+DateTime? _time(Object? raw) => raw is String ? DateTime.tryParse(raw) : null;
 
 RoomLive _withMembers(RoomLive state, List<LiveMember> members) {
   var status = state.status;
@@ -193,6 +286,7 @@ LiveMember? _parseMember(Map<String, Object?> m) {
     seatNo: seat.toInt(),
     role: m['role'] == 'owner' ? RoomRole.owner : RoomRole.member,
     presence: _presence(m['presence']),
+    checkinExpiresAt: _time(m['checkin_expires_at']),
   );
 }
 
