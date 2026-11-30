@@ -23,10 +23,13 @@ abstract final class Routes {
   static const roomManage = '/room/:id/manage';
   static const roomNotice = '/room/:id/notice';
   static const roomDm = '/room/:id/dm/:userId';
+  static const decor = '/room/:id/decor';
 
   static String roomManagePath(String id) => '/room/$id/manage';
 
   static String noticePath(String id) => '/room/$id/notice';
+
+  static String decorPath(String id) => '/room/$id/decor';
 
   static String dmPath(String id, String userId) => '/room/$id/dm/$userId';
 

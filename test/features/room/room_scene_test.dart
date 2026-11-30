@@ -1,12 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:petbridge/app/app.dart';
+import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/features/pet/presentation/pet_view.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
+import 'package:petbridge/features/room/presentation/decor/confetti_burst.dart';
+import 'package:petbridge/features/room/presentation/decor/decor_layer.dart';
 import 'package:petbridge/features/room/presentation/room_scene.dart';
 
 import '../../helpers/pump_app.dart';
@@ -19,6 +24,7 @@ LiveMember live(
   String? nickname,
   String? petType = 'thinker_owl',
   Presence presence = Presence.online,
+  DateTime? checkinExpiresAt,
 }) => LiveMember(
   userId: id,
   seatNo: seat,
@@ -26,14 +32,20 @@ LiveMember live(
   presence: presence,
   nickname: nickname ?? id,
   petType: petType,
+  checkinExpiresAt: checkinExpiresAt,
 );
 
-RoomView view(List<LiveMember> members, {bool isOwner = true}) => RoomView(
+RoomView view(
+  List<LiveMember> members, {
+  bool isOwner = true,
+  Map<String, DateTime> decor = const {},
+}) => RoomView(
   roomId: 'own',
   isOwner: isOwner,
   memberCount: members.length,
   capacity: 5,
   members: members,
+  decor: decor,
 );
 
 Finder pet(String userId) => find.byKey(Key('room-pet-$userId'));
@@ -55,6 +67,10 @@ void main() {
     WidgetTester tester,
     RoomView v, {
     bool withInvite = true,
+    DateTime? now,
+    Set<String> hiddenDecor = const {},
+    int selfHopTick = 0,
+    int confettiTick = 0,
   }) => pumpLocalized(
     tester,
     Center(
@@ -66,6 +82,10 @@ void main() {
           actions: actions.stream,
           onTapPet: tapped.add,
           onInvite: withInvite ? () => invites++ : null,
+          now: now,
+          hiddenDecor: hiddenDecor,
+          selfHopTick: selfHopTick,
+          confettiTick: confettiTick,
         ),
       ),
     ),
@@ -250,5 +270,148 @@ void main() {
 
     expect(petView(tester, 'u2').cuteTick, 0);
     expect(petView(tester, 'u1').cuteTick, 1);
+  });
+
+  group('check-in', () {
+    final now = DateTime.utc(2026, 12, 1, 8);
+    Finder tick(String id) => find.byKey(Key('checkin-tick-$id'));
+
+    testWidgets('checked-in members wear a tick', (tester) async {
+      await pump(
+        tester,
+        view([
+          live('u1', 1, checkinExpiresAt: now.add(const Duration(hours: 1))),
+          live(
+            'u2',
+            2,
+            presence: Presence.offline,
+            checkinExpiresAt: now.add(const Duration(minutes: 1)),
+          ),
+          live('u3', 3, checkinExpiresAt: now),
+          live('u4', 4),
+        ]),
+        now: now,
+      );
+
+      expect(tick('u1'), findsOneWidget);
+      expect(tick('u2'), findsOneWidget);
+      expect(tick('u3'), findsNothing);
+      expect(tick('u4'), findsNothing);
+      expect(
+        find.bySemanticsLabel(en.room_member_checked_in('u2')),
+        findsOneWidget,
+      );
+      // Over the pet's head, to its right.
+      final box = tester.getRect(pet('u1'));
+      final t = tester.getRect(tick('u1'));
+      expect(t.center.dx, closeTo(box.left + box.width * 0.72, 1));
+      expect(t.center.dy, closeTo(box.top + box.width * 0.12, 1));
+      expect(t.width, closeTo(box.width * 0.2, 1));
+    });
+
+    testWidgets('decorations sit behind and in front of pets', (tester) async {
+      final at = DateTime.utc(2026, 11);
+      await pump(
+        tester,
+        view([live('u1', 1)], decor: {'wall_clock': at, 'yarn_ball': at}),
+        hiddenDecor: {'wall_clock'},
+      );
+
+      final stack = tester.widget<Stack>(
+        find
+            .descendant(
+              of: find.byType(RoomScene),
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      final kinds = [
+        for (final c in stack.children)
+          switch (c) {
+            Positioned(child: final DecorLayer d) =>
+              d.foreground ? 'front' : 'back',
+            Widget(key: ValueKey<String>(:final value)) =>
+              value.split('-').first,
+            _ => c.runtimeType.toString(),
+          },
+      ];
+      final back = kinds.indexOf('back');
+      final front = kinds.indexOf('front');
+      expect(back, greaterThan(-1));
+      expect(back, lessThan(kinds.indexOf('pet')));
+      expect(front, greaterThan(kinds.indexOf('pet')));
+      expect(front, lessThan(kinds.indexOf('plate')));
+
+      final layers = tester.widgetList<DecorLayer>(find.byType(DecorLayer));
+      expect(layers.firstWhere((l) => !l.foreground).visibleItems, isEmpty);
+      expect(layers.firstWhere((l) => l.foreground).visibleItems, [
+        'yarn_ball',
+      ]);
+    });
+  });
+
+  group('celebration', () {
+    testWidgets('own hop adds to the cute count', (tester) async {
+      await pump(tester, view([live('u1', 1), live('u2', 2)]), selfHopTick: 1);
+      expect(petView(tester, 'u1').cuteTick, 1);
+      expect(petView(tester, 'u2').cuteTick, 0);
+    });
+
+    testWidgets('confetti bursts around the own pet', (tester) async {
+      await pump(tester, view([live('u1', 1), live('u2', 2)]));
+      expect(find.byType(ConfettiBurst), findsOneWidget);
+      expect(tester.widget<ConfettiBurst>(find.byType(ConfettiBurst)).tick, 0);
+
+      await pump(tester, view([live('u1', 1), live('u2', 2)]), confettiTick: 1);
+      final burst = tester.widget<ConfettiBurst>(find.byType(ConfettiBurst));
+      expect(burst.tick, 1);
+      final centre = tester.getCenter(find.byType(ConfettiBurst));
+      expect(centre.dx, closeTo(tester.getCenter(pet('u1')).dx, 1));
+    });
+
+    testWidgets('a new tick pops in, a first one does not', (tester) async {
+      final now = DateTime.utc(2026, 12, 1, 8);
+      final later = now.add(const Duration(hours: 1));
+      double scaleOf(String id) => tester
+          .widget<Transform>(find.byKey(Key('checkin-tick-scale-$id')))
+          .transform
+          .entry(0, 0);
+
+      await pump(
+        tester,
+        view([live('u1', 1, checkinExpiresAt: later), live('u2', 2)]),
+        now: now,
+      );
+      expect(scaleOf('u1'), 1);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Center(
+              child: SizedBox.fromSize(
+                size: sceneSize,
+                child: RoomScene(
+                  view: view([
+                    live('u1', 1, checkinExpiresAt: later),
+                    live('u2', 2, checkinExpiresAt: later),
+                  ]),
+                  meId: 'u1',
+                  actions: actions.stream,
+                  onTapPet: tapped.add,
+                  now: now,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(scaleOf('u2'), lessThan(1));
+      await tester.pumpAndSettle();
+      expect(scaleOf('u2'), 1);
+    });
   });
 }

@@ -7,11 +7,15 @@ import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/chat/application/unread.dart';
+import 'package:petbridge/features/room/application/checkin_controller.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_admin.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
+import 'package:petbridge/features/room/presentation/celebration_host.dart';
+import 'package:petbridge/features/room/presentation/checkin_clock.dart';
+import 'package:petbridge/features/room/presentation/energy_row.dart';
 import 'package:petbridge/features/room/presentation/member_sheet.dart';
 import 'package:petbridge/features/room/presentation/room_backdrop.dart';
 import 'package:petbridge/features/room/presentation/room_member_name.dart';
@@ -71,10 +75,21 @@ class _Room extends ConsumerWidget {
     final solo = ref.watch(roomModeProvider) == RoomMode.solo;
     final meId = ref.watch(readyUserIdProvider) ?? '';
     if (view == null) return const Center(child: CircularProgressIndicator());
+    final now = ref.watch(checkinNowProvider(room.id));
+    final progress = view.progress;
+    final mine = view.members.where((m) => m.userId == meId).firstOrNull;
 
     void goToBag() => context.go(Routes.homeBag);
 
-    final scene = Stack(
+    Future<void> checkIn() async {
+      try {
+        await ref.read(checkinControllerProvider(room.id).notifier).checkIn();
+      } on AppFailure catch (e) {
+        if (context.mounted) showRoomFailure(context, e);
+      }
+    }
+
+    Widget sceneFor(CelebrationView celebration) => Stack(
       children: [
         Positioned.fill(
           child: RoomScene(
@@ -90,6 +105,10 @@ class _Room extends ConsumerWidget {
                 : null,
             // The card already offers the invite while the user is alone.
             onInvite: view.isOwner && !solo ? goToBag : null,
+            now: now,
+            selfHopTick: celebration.selfHopTick,
+            confettiTick: celebration.confettiTick,
+            hiddenDecor: celebration.hiddenDecor,
           ),
         ),
         Positioned(
@@ -112,6 +131,18 @@ class _Room extends ConsumerWidget {
                     menu: _RoomMenu(roomId: room.id, isOwner: view.isOwner),
                   ),
                 ),
+                if (progress != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                    child: EnergyRow(
+                      progress: progress,
+                      checkedIn: isCheckedIn(mine?.checkinExpiresAt, now),
+                      busy: ref.watch(checkinControllerProvider(room.id)),
+                      onCheckIn: () => unawaited(checkIn()),
+                      onOpenDecor: () =>
+                          unawaited(context.push(Routes.decorPath(room.id))),
+                    ),
+                  ),
                 if (reconnecting) ...[
                   const SizedBox(height: 6),
                   const _ReconnectingPill(),
@@ -121,6 +152,16 @@ class _Room extends ConsumerWidget {
           ),
         ),
       ],
+    );
+
+    final scene = _OnScreen(
+      // A fresh host per room: no card follows the user to another room.
+      key: ValueKey('celebrations-${room.id}'),
+      builder: (visible) => CelebrationHost(
+        celebrations: coordinator.celebrations(room.id),
+        visible: visible,
+        builder: (_, celebration) => sceneFor(celebration),
+      ),
     );
 
     if (!solo) return scene;
@@ -234,6 +275,44 @@ class _RoomMenuState extends ConsumerState<_RoomMenu> {
       ],
     );
   }
+}
+
+/// Whether the room is really on screen: its tab is the active branch and
+/// nothing opaque is pushed over it (both turn tickers off), and the app is
+/// resumed.
+class _OnScreen extends StatefulWidget {
+  const new({required this.builder, super.key});
+
+  final Widget Function(bool visible) builder;
+
+  @override
+  State<_OnScreen> createState() => _OnScreenState();
+}
+
+class _OnScreenState extends State<_OnScreen> {
+  late final AppLifecycleListener _lifecycle;
+  bool _resumed = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = WidgetsBinding.instance.lifecycleState;
+    _resumed = now == null || now == AppLifecycleState.resumed;
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (s) =>
+          setState(() => _resumed = s == AppLifecycleState.resumed),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(_resumed && TickerMode.valuesOf(context).enabled);
 }
 
 class _ReconnectingPill extends StatelessWidget {

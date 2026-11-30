@@ -15,6 +15,7 @@ import 'package:petbridge/features/pet/presentation/pet_view.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
+import 'package:petbridge/features/room/presentation/decor/decor_layer.dart';
 import 'package:petbridge/features/room/presentation/room_scene.dart';
 import 'package:petbridge/features/room/presentation/room_tab.dart';
 
@@ -67,8 +68,10 @@ void main() {
   late MockRoomRepository repo;
   late FakeWsClient ws;
   late GoRouter router;
+  late DateTime now;
 
   setUp(() {
+    now = DateTime.utc(2026, 12, 1, 8);
     repo = MockRoomRepository();
     // Ready from the start: no "reconnecting" timer is left pending.
     ws = FakeWsClient()..moveTo(WsConnState.ready);
@@ -85,6 +88,7 @@ void main() {
           path: Routes.roomManage,
           builder: (_, _) => const Text('MANAGE'),
         ),
+        GoRoute(path: Routes.decor, builder: (_, _) => const Text('DECOR')),
       ],
     );
     await tester.pumpWidget(
@@ -95,6 +99,7 @@ void main() {
           ),
           roomRepositoryProvider.overrideWithValue(repo),
           wsClientProvider.overrideWithValue(ws),
+          serverClockProvider.overrideWithValue(() => now),
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -484,6 +489,190 @@ void main() {
       await tester.tap(inDialog(en.manage_remove));
       await tester.pumpAndSettle();
       verify(() => repo.removeMember('own', 'u2')).called(1);
+    });
+  });
+
+  group('energy row', () {
+    Map<String, Object?> snap({DateTime? myExpiry}) => {
+      'room_id': 'own',
+      'seq': 1,
+      'room': {
+        'id': 'own',
+        'status': 'open',
+        'member_count': 2,
+        'capacity': 5,
+        'is_owner': true,
+        'members': [
+          {
+            'user_id': 'u1',
+            'seat_no': 1,
+            'role': 'owner',
+            'presence': 'online',
+            'nickname': 'Aki',
+            'pet_type': 'thinker_owl',
+            'checkin_expires_at': myExpiry?.toIso8601String(),
+          },
+          {
+            'user_id': 'u2',
+            'seat_no': 2,
+            'role': 'member',
+            'presence': 'online',
+            'nickname': 'Bo',
+            'pet_type': 'thinker_owl',
+          },
+        ],
+        'progress': {'energy_total': 95, 'next_threshold': 140},
+        'decor': [
+          {'item_id': 'wall_clock', 'unlocked_at': '2026-11-30T08:00:00Z'},
+        ],
+      },
+    };
+
+    void stubOwn() => when(() => repo.listMine()).thenAnswer(
+      (_) async => [
+        ownRoom([aki, member('u2', 2, nickname: 'Bo')]),
+      ],
+    );
+
+    testWidgets('appears only once the snapshot is in', (tester) async {
+      stubOwn();
+      await pump(tester);
+      expect(find.byKey(const Key('room-energy')), findsNothing);
+
+      ws.push('room.snapshot', snap());
+      await tester.pumpAndSettle();
+      expect(find.text('95/140 ›'), findsOneWidget);
+      expect(find.text(en.room_checkin), findsOneWidget);
+      // Under the top bar.
+      expect(
+        tester.getTopLeft(find.byKey(const Key('room-energy'))).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byKey(const Key('room-menu'))).dy,
+        ),
+      );
+      final layers = tester.widgetList<DecorLayer>(find.byType(DecorLayer));
+      expect(layers.expand((l) => l.visibleItems), ['wall_clock']);
+    });
+
+    testWidgets('check-in calls the server', (tester) async {
+      stubOwn();
+      when(() => repo.checkin('own')).thenAnswer(
+        (_) async => CheckinOutcome(
+          already: true,
+          energyGained: 0,
+          bonusGained: 0,
+          expiresAt: now.add(const Duration(hours: 8)),
+          energyTotal: 95,
+          nextThreshold: 140,
+          unlocked: const [],
+        ),
+      );
+      await pump(tester);
+      ws.push('room.snapshot', snap());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('room-checkin')));
+      await tester.pumpAndSettle();
+      verify(() => repo.checkin('own')).called(1);
+      expect(find.text(en.room_checked_in), findsOneWidget);
+    });
+
+    testWidgets('a failed check-in says why', (tester) async {
+      stubOwn();
+      when(() => repo.checkin('own'))
+          .thenThrow(const AppFailure(AppFailure.network));
+      await pump(tester);
+      ws.push('room.snapshot', snap());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('room-checkin')));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text(en.room_checkin), findsOneWidget);
+    });
+
+    testWidgets('button re-enables at the expiry', (tester) async {
+      stubOwn();
+      await pump(tester);
+      ws.push(
+        'room.snapshot',
+        snap(myExpiry: now.add(const Duration(seconds: 10))),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(en.room_checked_in), findsOneWidget);
+      expect(find.byKey(const Key('checkin-tick-u1')), findsOneWidget);
+
+      now = now.add(const Duration(seconds: 11));
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(find.text(en.room_checkin), findsOneWidget);
+      expect(find.byKey(const Key('checkin-tick-u1')), findsNothing);
+    });
+
+    testWidgets('an unlock shows the card, then hangs it up', (tester) async {
+      stubOwn();
+      await pump(tester);
+      ws.push('room.snapshot', snap());
+      await tester.pumpAndSettle();
+
+      ws.push('decor.unlocked', {
+        'room_id': 'own',
+        'item_id': 'string_lights',
+        'unlocked_at': '2026-12-01T08:00:00Z',
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('unlock-card')), findsOneWidget);
+      List<String> drawn() => tester
+          .widgetList<DecorLayer>(find.byType(DecorLayer))
+          .expand((l) => l.visibleItems)
+          .toList();
+      expect(drawn(), ['wall_clock']);
+
+      // The card holds for 2 s on a timer, then flies to the wall.
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('unlock-card')), findsNothing);
+      expect(drawn(), ['wall_clock', 'string_lights']);
+    });
+
+    testWidgets('own check-in celebrates', (tester) async {
+      stubOwn();
+      when(() => repo.checkin('own')).thenAnswer(
+        (_) async => CheckinOutcome(
+          already: false,
+          energyGained: 10,
+          bonusGained: 0,
+          expiresAt: now.add(const Duration(hours: 8)),
+          energyTotal: 105,
+          nextThreshold: 140,
+          unlocked: const [],
+        ),
+      );
+      await pump(tester);
+      ws.push('room.snapshot', snap());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('room-checkin')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(en.room_checkin_gained(10)), findsOneWidget);
+      expect(tester.widget<RoomScene>(find.byType(RoomScene)).confettiTick, 1);
+      await tester.pumpAndSettle();
+      expect(find.text('105/140 ›'), findsOneWidget);
+      expect(find.byKey(const Key('checkin-tick-u1')), findsOneWidget);
+    });
+
+    testWidgets('the energy pill opens the decorations page', (tester) async {
+      stubOwn();
+      await pump(tester);
+      ws.push('room.snapshot', snap());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('room-energy')));
+      await tester.pumpAndSettle();
+      expect(find.text('DECOR'), findsOneWidget);
     });
   });
 }

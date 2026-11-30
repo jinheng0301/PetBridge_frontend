@@ -8,6 +8,9 @@ import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
+import 'package:petbridge/features/room/presentation/checkin_clock.dart';
+import 'package:petbridge/features/room/presentation/decor/confetti_burst.dart';
+import 'package:petbridge/features/room/presentation/decor/decor_layer.dart';
 import 'package:petbridge/features/room/presentation/room_backdrop.dart';
 import 'package:petbridge/features/room/presentation/room_member_name.dart';
 
@@ -50,6 +53,10 @@ class RoomScene extends StatefulWidget {
     super.key,
     this.onLongPressPet,
     this.onInvite,
+    this.now,
+    this.hiddenDecor = const {},
+    this.selfHopTick = 0,
+    this.confettiTick = 0,
   });
 
   final RoomView view;
@@ -58,6 +65,19 @@ class RoomScene extends StatefulWidget {
   final void Function(String userId) onTapPet;
   final void Function(String userId)? onLongPressPet;
   final VoidCallback? onInvite;
+
+  /// Server-clock "now" for the check-in ticks; no ticks when `null`.
+  final DateTime? now;
+
+  /// Unlocked decorations not drawn yet: their unlock card is still on
+  /// its way to the wall.
+  final Set<String> hiddenDecor;
+
+  /// Added to the user's own pet's cute count: it hops when this grows.
+  final int selfHopTick;
+
+  /// Confetti bursts around the user's own pet when this grows.
+  final int confettiTick;
 
   @override
   State<RoomScene> createState() => _RoomSceneState();
@@ -68,6 +88,10 @@ class _RoomSceneState extends State<RoomScene> {
 
   /// Cute plays per member; a pet plays each time its count grows.
   final _cuteTicks = <String, int>{};
+
+  /// Members wearing a tick at the last build; `null` before the first, so
+  /// ticks already there when the scene opens do not pop.
+  Set<String>? _ticked;
 
   @override
   void initState() {
@@ -125,7 +149,12 @@ class _RoomSceneState extends State<RoomScene> {
         final size = box.biggest;
         final cushions = <Widget>[];
         final pets = <Widget>[];
+        final ticks = <Widget>[];
         final plates = <Widget>[];
+        final now = widget.now;
+        final ticked = <String>{};
+        final calm = MediaQuery.disableAnimationsOf(context);
+        Widget? confetti;
         for (final seat in _paintOrder) {
           if (seat > view.capacity) continue;
           final anchor = seatAnchors[seat]!;
@@ -164,12 +193,41 @@ class _RoomSceneState extends State<RoomScene> {
                     pose: m.presence == Presence.offline
                         ? PetPose.sleep
                         : PetPose.idle,
-                    cuteTick: _cuteTicks[m.userId] ?? 0,
+                    cuteTick:
+                        (_cuteTicks[m.userId] ?? 0) +
+                        (m.userId == widget.meId ? widget.selfHopTick : 0),
                   ),
                 ),
               ),
             ),
           );
+          if (m.userId == widget.meId) {
+            final area = width * 2.2;
+            confetti = Positioned(
+              key: const ValueKey('confetti'),
+              left: foot.dx - area / 2,
+              top: foot.dy - width / 2 - area / 2,
+              child: ConfettiBurst(tick: widget.confettiTick, size: area),
+            );
+          }
+          if (now != null && isCheckedIn(m.checkinExpiresAt, now)) {
+            ticked.add(m.userId);
+            final before = _ticked;
+            ticks.add(
+              _CheckinTick(
+                key: ValueKey('tick-${m.userId}'),
+                pop: !calm && before != null && !before.contains(m.userId),
+                userId: m.userId,
+                label: l.room_member_checked_in(memberDisplayName(l, m)),
+                petBox: Rect.fromLTWH(
+                  foot.dx - width / 2,
+                  foot.dy - width,
+                  width,
+                  width,
+                ),
+              ),
+            );
+          }
           plates.add(
             _NamePlate(
               key: ValueKey('plate-${m.userId}'),
@@ -180,15 +238,25 @@ class _RoomSceneState extends State<RoomScene> {
             ),
           );
         }
+        _ticked = ticked;
+        final shown = {
+          for (final id in view.decor.keys)
+            if (!widget.hiddenDecor.contains(id)) id,
+        };
         // Not clipped: cute hops up to ~16 px above a pet's box. Plates go
-        // over every pet so a back-row name is never hidden.
+        // over every pet so a back-row name is never hidden; the two front
+        // decorations sit over the pets but under the plates.
         return Stack(
           clipBehavior: Clip.none,
           children: [
             const Positioned.fill(child: RoomBackdrop()),
+            Positioned.fill(child: DecorLayer(items: shown, foreground: false)),
             ...cushions,
             ...pets,
+            ...ticks,
+            Positioned.fill(child: DecorLayer(items: shown, foreground: true)),
             ...plates,
+            ?confetti,
           ],
         );
       },
@@ -215,6 +283,60 @@ class _RenderBodyHitArea extends RenderProxyBox {
       size.height,
     );
     return body.contains(position) && super.hitTest(result, position: position);
+  }
+}
+
+/// Green tick over a checked-in pet's head, to its right; pops in when
+/// [pop] (someone just checked in).
+class _CheckinTick extends StatelessWidget {
+  const new({
+    required this.userId,
+    required this.label,
+    required this.petBox,
+    required this.pop,
+    super.key,
+  });
+
+  final String userId;
+  final String label;
+  final Rect petBox;
+  final bool pop;
+
+  static const _green = Color(0xFF4CAF7A);
+
+  @override
+  Widget build(BuildContext context) {
+    final d = petBox.width * 0.2;
+    return Positioned(
+      left: petBox.left + petBox.width * 0.72 - d / 2,
+      top: petBox.top + petBox.width * 0.12 - d / 2,
+      width: d,
+      height: d,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: pop ? 0 : 1, end: 1),
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutBack,
+        builder: (_, s, child) => Transform.scale(
+          key: Key('checkin-tick-scale-$userId'),
+          scale: s,
+          child: child,
+        ),
+        child: IgnorePointer(
+          child: Semantics(
+            label: label,
+            child: DecoratedBox(
+              key: Key('checkin-tick-$userId'),
+              decoration: BoxDecoration(
+                color: _green,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: d * 0.1),
+              ),
+              child: Icon(Icons.check, size: d * 0.62, color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
