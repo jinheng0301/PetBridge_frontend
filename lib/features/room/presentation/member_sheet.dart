@@ -9,45 +9,9 @@ import 'package:petbridge/features/room/presentation/room_member_name.dart';
 /// The danger colour of destructive rows and buttons.
 const roomDanger = Color(0xFFD64545);
 
-/// The sheet of a member the owner long-pressed: "nickname · pet name" and
-/// one red row to remove them. Completes with `true` when remove was
-/// chosen, `null` when the sheet was dismissed.
-Future<bool?> showMemberSheet(BuildContext context, LiveMember member) {
-  return showModalBottomSheet<bool>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) {
-      final l = AppLocalizations.of(context);
-      return SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                _title(l, member),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            ListTile(
-              key: const Key('member-sheet-remove'),
-              leading: const Icon(Icons.person_remove, color: roomDanger),
-              title: Text(
-                l.manage_remove,
-                style: const TextStyle(color: roomDanger),
-              ),
-              onTap: () => Navigator.of(context).pop(true),
-            ),
-          ],
-        ),
-      );
-    },
-  );
-}
-
-String _title(AppLocalizations l, LiveMember m) {
+/// "nickname · pet name" for the sheet of a long-pressed member; just
+/// the name when there is no nickname or no known pet.
+String memberSheetTitle(AppLocalizations l, LiveMember m) {
   final name = memberDisplayName(l, m);
   final pet = m.petType;
   final hasNick = m.nickname != null && m.nickname!.isNotEmpty;

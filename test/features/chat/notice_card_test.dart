@@ -138,4 +138,20 @@ void main() {
       expect(tester.takeException(), isNull, reason: '$locale');
     }
   });
+  testWidgets('long press calls onLongPress', (tester) async {
+    var pressed = 0;
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: NoticeCard(
+          entry: SentEntry(theirs(1, delivery: delivery(baseText: 'hi'))),
+          name: 'Yuki',
+          mine: false,
+          onLongPress: () => pressed++,
+        ),
+      ),
+    );
+    await tester.longPress(find.byType(NoticeCard));
+    expect(pressed, 1);
+  });
 }

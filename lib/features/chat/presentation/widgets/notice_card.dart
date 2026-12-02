@@ -16,6 +16,7 @@ class NoticeCard extends StatelessWidget {
     this.onRetry,
     this.onDiscard,
     this.onPolish,
+    this.onLongPress,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class NoticeCard extends StatelessWidget {
   /// cannot be polished.
   final Future<void> Function()? onPolish;
 
+  /// Report or block the sender.
+  final VoidCallback? onLongPress;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -47,7 +51,7 @@ class NoticeCard extends StatelessWidget {
       ),
       UnsentEntry(:final item) => (petType, item.createdAt),
     };
-    return Container(
+    final card = Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -94,5 +98,8 @@ class NoticeCard extends StatelessWidget {
         ],
       ),
     );
+    final onLongPress = this.onLongPress;
+    if (onLongPress == null) return card;
+    return GestureDetector(onLongPress: onLongPress, child: card);
   }
 }

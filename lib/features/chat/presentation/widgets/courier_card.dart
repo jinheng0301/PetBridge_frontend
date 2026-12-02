@@ -17,6 +17,7 @@ class CourierCard extends StatelessWidget {
     required this.name,
     this.deliver = false,
     this.onPolish,
+    this.onLongPress,
     super.key,
   });
 
@@ -32,10 +33,13 @@ class CourierCard extends StatelessWidget {
   /// cannot be polished.
   final Future<void> Function()? onPolish;
 
+  /// Report or block the sender.
+  final VoidCallback? onLongPress;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return DeliverIn(
+    final card = DeliverIn(
       play: deliver,
       child: Align(
         alignment: AlignmentDirectional.centerStart,
@@ -70,6 +74,9 @@ class CourierCard extends StatelessWidget {
         ),
       ),
     );
+    final onLongPress = this.onLongPress;
+    if (onLongPress == null) return card;
+    return GestureDetector(onLongPress: onLongPress, child: card);
   }
 }
 

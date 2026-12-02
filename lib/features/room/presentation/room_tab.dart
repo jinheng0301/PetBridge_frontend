@@ -25,6 +25,9 @@ import 'package:petbridge/features/room/presentation/room_top_bar.dart';
 import 'package:petbridge/features/room/presentation/rooms_load_failed.dart';
 import 'package:petbridge/features/room/presentation/solo_actions.dart';
 import 'package:petbridge/features/room/presentation/switch_room.dart';
+import 'package:petbridge/features/safety/application/blocks.dart';
+import 'package:petbridge/features/safety/presentation/person_sheet.dart';
+import 'package:petbridge/features/safety/presentation/safety_actions.dart';
 
 /// The room tab: the selected room drawn live with its pets, a top bar to
 /// switch rooms, and while the user is alone a card pointing to the join
@@ -100,9 +103,8 @@ class _Room extends ConsumerWidget {
             actions: coordinator.petActions(room.id),
             onTapPet: (userId) =>
                 ref.read(realtimeCoordinatorProvider).tapPet(room.id, userId),
-            onLongPressPet: view.isOwner
-                ? (userId) => _openMemberSheet(context, ref, view, userId)
-                : null,
+            onLongPressPet: (userId) =>
+                _openMemberSheet(context, ref, view, userId),
             // The card already offers the invite while the user is alone.
             onInvite: view.isOwner && !solo ? goToBag : null,
             now: now,
@@ -183,21 +185,22 @@ class _Room extends ConsumerWidget {
     final meId = ref.read(readyUserIdProvider);
     final member = view.members.where((m) => m.userId == userId).firstOrNull;
     if (member == null || userId == meId) return;
-    final remove = await showMemberSheet(context, member);
-    if (remove != true || !context.mounted) return;
     final l = AppLocalizations.of(context);
-    final ok = await confirmAction(
+    final action = await showPersonSheet(
       context,
-      title: l.manage_remove_confirm_title,
-      body: l.manage_remove_confirm_body(memberDisplayName(l, member)),
-      confirmLabel: l.manage_remove,
+      title: memberSheetTitle(l, member),
+      blocked: ref.read(isBlockedProvider(userId)),
     );
-    if (!ok || !context.mounted) return;
-    try {
-      await ref.read(roomAdminProvider).remove(view.roomId, userId);
-    } on AppFailure catch (e) {
-      if (context.mounted) showRoomFailure(context, e);
-    }
+    if (action == null || !context.mounted) return;
+    await runPersonAction(
+      context,
+      ref,
+      action,
+      roomId: view.roomId,
+      userId: userId,
+      name: memberDisplayName(l, member),
+      petType: member.petType,
+    );
   }
 }
 

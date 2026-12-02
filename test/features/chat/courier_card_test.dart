@@ -293,6 +293,22 @@ void main() {
       handle.dispose();
     });
   });
+
+  testWidgets('long press calls onLongPress', (tester) async {
+    var pressed = 0;
+    await pumpLocalized(
+      tester,
+      Scaffold(
+        body: CourierCard(
+          message: msg(),
+          name: 'Yuki',
+          onLongPress: () => pressed++,
+        ),
+      ),
+    );
+    await tester.longPress(find.byType(CourierCard));
+    expect(pressed, 1);
+  });
 }
 
 Future<void> _pumpRaw(

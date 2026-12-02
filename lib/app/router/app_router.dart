@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
+import 'package:petbridge/features/auth/presentation/come_back_page.dart';
 import 'package:petbridge/features/auth/presentation/login_page.dart';
 import 'package:petbridge/features/auth/presentation/splash_page.dart';
 import 'package:petbridge/features/chat/presentation/chat_tab.dart';
@@ -24,6 +25,8 @@ import 'package:petbridge/features/onboarding/presentation/pages/too_young_page.
 import 'package:petbridge/features/room/presentation/decor/decor_page.dart';
 import 'package:petbridge/features/room/presentation/room_manage_page.dart';
 import 'package:petbridge/features/room/presentation/room_tab.dart';
+import 'package:petbridge/features/safety/presentation/report_page.dart';
+import 'package:petbridge/features/settings/presentation/blocked_list_page.dart';
 
 /// The app's router. Its redirect reads only the [Session]; every session
 /// change re-runs it.
@@ -44,6 +47,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       page(Routes.splash, const SplashPage()),
       page(Routes.login, const LoginPage()),
+      page(Routes.comeBack, const ComeBackPage()),
+      page(Routes.blocks, const BlockedListPage()),
       page(Routes.onbLang, const LangPage()),
       page(Routes.onbMbti, const MbtiPage()),
       page(Routes.onbQuiz, const QuizPage()),
@@ -51,6 +56,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       page(Routes.onbReveal, const RevealPage()),
       page(Routes.onbProfile, const ProfilePage()),
       page(Routes.onbTooYoung, const TooYoungPage()),
+      GoRoute(
+        path: Routes.report,
+        builder: (_, s) => ReportPage(
+          targetUserId: s.uri.queryParameters['target'] ?? '',
+          roomId: s.uri.queryParameters['room'] ?? '',
+          messageId: s.uri.queryParameters['message'],
+        ),
+      ),
       GoRoute(
         path: Routes.join,
         builder: (_, state) =>

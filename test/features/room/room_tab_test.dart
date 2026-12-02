@@ -18,6 +18,8 @@ import 'package:petbridge/features/room/data/room_repository.dart';
 import 'package:petbridge/features/room/presentation/decor/decor_layer.dart';
 import 'package:petbridge/features/room/presentation/room_scene.dart';
 import 'package:petbridge/features/room/presentation/room_tab.dart';
+import 'package:petbridge/features/safety/application/blocks.dart';
+import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -66,6 +68,7 @@ Finder pet(String userId) => find.byKey(Key('room-pet-$userId'));
 
 void main() {
   late MockRoomRepository repo;
+  late FakeSafetyRepository safety;
   late FakeWsClient ws;
   late GoRouter router;
   late DateTime now;
@@ -73,6 +76,7 @@ void main() {
   setUp(() {
     now = DateTime.utc(2026, 12, 1, 8);
     repo = MockRoomRepository();
+    safety = FakeSafetyRepository();
     // Ready from the start: no "reconnecting" timer is left pending.
     ws = FakeWsClient()..moveTo(WsConnState.ready);
   });
@@ -89,6 +93,10 @@ void main() {
           builder: (_, _) => const Text('MANAGE'),
         ),
         GoRoute(path: Routes.decor, builder: (_, _) => const Text('DECOR')),
+        GoRoute(
+          path: Routes.report,
+          builder: (_, s) => Text('REPORT ${s.uri.query}'),
+        ),
       ],
     );
     await tester.pumpWidget(
@@ -98,6 +106,11 @@ void main() {
             () => FakeSessionController(const SessionReady(me)),
           ),
           roomRepositoryProvider.overrideWithValue(repo),
+          safetyRepositoryProvider.overrideWithValue(safety),
+          blockEffectsProvider.overrideWithValue((
+            dropMessages: (_) async {},
+            restoreHistory: (_) async {},
+          )),
           wsClientProvider.overrideWithValue(ws),
           serverClockProvider.overrideWithValue(() => now),
         ],
@@ -420,7 +433,9 @@ void main() {
       expect(find.text(en.err_NETWORK), findsOneWidget);
     });
 
-    testWidgets('long press on member in own room opens sheet', (tester) async {
+    testWidgets('long press in own room: report and block, no remove', (
+      tester,
+    ) async {
       stubOwn();
       await pump(tester);
 
@@ -428,17 +443,54 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Bo · ${petName(en, 'thinker_owl')}'), findsOneWidget);
-      expect(find.text(en.manage_remove), findsOneWidget);
+      expect(find.text(en.safety_report), findsOneWidget);
+      expect(find.text(en.safety_block), findsOneWidget);
+      // Removing a member is done on the manage page only.
+      expect(find.text(en.manage_remove), findsNothing);
     });
 
-    testWidgets('long press in friend room does nothing', (tester) async {
+    testWidgets('long press in a friend room offers report and block only', (
+      tester,
+    ) async {
       stubFriend();
       await pump(tester);
 
       await tester.longPress(pet('u9'));
       await tester.pumpAndSettle();
 
+      expect(find.text(en.safety_report), findsOneWidget);
+      expect(find.text(en.safety_block), findsOneWidget);
       expect(find.text(en.manage_remove), findsNothing);
+    });
+
+    testWidgets('report from the sheet opens the report page', (tester) async {
+      stubOwn();
+      await pump(tester);
+
+      await tester.longPress(pet('u2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.safety_report));
+      await tester.pumpAndSettle();
+
+      expect(find.text('REPORT target=u2&room=own'), findsOneWidget);
+    });
+
+    testWidgets('block asks first, then blocks', (tester) async {
+      stubOwn();
+      await pump(tester);
+
+      await tester.longPress(pet('u2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.safety_block));
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.safety_block_confirm_title('Bo')), findsOneWidget);
+      expect(safety.calls, isEmpty);
+      await tester.tap(inDialog(en.safety_block));
+      await tester.pumpAndSettle();
+
+      expect(safety.calls, ['block:u2']);
+      expect(find.text(en.safety_blocked_toast), findsOneWidget);
     });
 
     testWidgets('long press on self does nothing', (tester) async {
@@ -449,46 +501,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(en.manage_remove), findsNothing);
-    });
-
-    testWidgets('remove confirm uses pet name when nickname is empty', (
-      tester,
-    ) async {
-      when(() => repo.listMine()).thenAnswer(
-        (_) async => [
-          ownRoom([aki, member('u2', 2, nickname: '')]),
-        ],
-      );
-      await pump(tester);
-      await tester.longPress(pet('u2'));
-      await tester.pumpAndSettle();
-      final owl = petName(en, 'thinker_owl');
-      // The sheet title is the pet name alone, no dangling separator.
-      expect(
-        find.descendant(of: find.byType(BottomSheet), matching: find.text(owl)),
-        findsOneWidget,
-      );
-      await tester.tap(find.text(en.manage_remove));
-      await tester.pumpAndSettle();
-
-      expect(find.text(en.manage_remove_confirm_body(owl)), findsOneWidget);
-    });
-
-    testWidgets('remove asks to confirm then calls remove', (tester) async {
-      stubOwn();
-      when(() => repo.removeMember('own', 'u2')).thenAnswer((_) async {});
-      await pump(tester);
-      await tester.longPress(pet('u2'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(en.manage_remove));
-      await tester.pumpAndSettle();
-
-      expect(find.text(en.manage_remove_confirm_body('Bo')), findsOneWidget);
-      verifyNever(() => repo.removeMember(any(), any()));
-
-      await tester.tap(inDialog(en.manage_remove));
-      await tester.pumpAndSettle();
-      verify(() => repo.removeMember('own', 'u2')).called(1);
     });
   });
 

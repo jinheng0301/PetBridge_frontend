@@ -22,6 +22,9 @@ import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 import 'package:petbridge/features/room/presentation/room_member_name.dart';
+import 'package:petbridge/features/safety/application/blocks.dart';
+import 'package:petbridge/features/safety/presentation/person_sheet.dart';
+import 'package:petbridge/features/safety/presentation/safety_actions.dart';
 
 /// The room's notice board (spec 6.4): everyone's notices as full-width
 /// cards, the user's own marked "me". Nothing can be posted while the user
@@ -48,6 +51,31 @@ class _NoticeView extends ConsumerStatefulWidget {
 }
 
 class _NoticeViewState extends ConsumerState<_NoticeView> {
+  /// Report or block the sender of [message].
+  Future<void> _safety(
+    BuildContext context,
+    ChatMessage message,
+    String name,
+  ) async {
+    final action = await showPersonSheet(
+      context,
+      title: name,
+      blocked: ref.read(isBlockedProvider(message.senderId)),
+      forMessage: true,
+    );
+    if (action == null || !context.mounted) return;
+    await runPersonAction(
+      context,
+      ref,
+      action,
+      roomId: widget.room.id,
+      userId: message.senderId,
+      name: name,
+      petType: message.senderPet,
+      messageId: message.id,
+    );
+  }
+
   /// The list as last built: kept while names stay the same, so presence
   /// updates do not rebuild it.
   Widget? _list;
@@ -79,6 +107,10 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
             mine: message.mine,
             petType: message.mine ? myPet : null,
             onPolish: sync == null ? null : () => sync.polish(message),
+            onLongPress: message.mine
+                ? null
+                : () =>
+                      _safety(context, message, senderName(l, message, names)),
           ),
           UnsentEntry(:final item) => NoticeCard(
             entry: entry,
