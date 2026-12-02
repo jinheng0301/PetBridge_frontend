@@ -118,4 +118,21 @@ void main() {
       expect(localizedError(l, AppFailure(code)), l.err_UNKNOWN, reason: code);
     }
   });
+  test('F4b codes', () {
+    expect(
+      localizedError(l, const AppFailure('CODE_NOT_FOUND', status: 404)),
+      l.share_card_expired,
+    );
+    expect(
+      localizedError(l, const AppFailure('BLOCK_LIMIT', status: 409)),
+      l.err_BLOCK_LIMIT,
+    );
+    expect(
+      localizedError(
+        l,
+        const AppFailure('ACCOUNT_PENDING_DELETION', status: 403),
+      ),
+      l.err_UNKNOWN,
+    );
+  });
 }

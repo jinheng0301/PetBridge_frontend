@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'error2_error_details.freezed.dart';
 part 'error2_error_details.g.dart';
 
-/// fields on VALIDATION_FAILED from onboarding, messages, blocks and reports, and on CONTENT_BLOCKED from onboarding (nickname); room_id on ALREADY_MEMBER; retry_after_seconds on CODE_COOLDOWN; reason on CODE_ISSUE_LIMIT and QUOTA_EXCEEDED.
+/// fields on VALIDATION_FAILED from onboarding, messages, blocks and reports, and on CONTENT_BLOCKED from onboarding (nickname); room_id on ALREADY_MEMBER; retry_after_seconds on CODE_COOLDOWN; reason on CODE_ISSUE_LIMIT and QUOTA_EXCEEDED; delete_after on ACCOUNT_PENDING_DELETION.
 @Freezed(fromJson: false, toJson: false)
 @JsonSerializable(
   explicitToJson: true,
@@ -18,6 +18,15 @@ class const Error2ErrorDetails({
 
   @JsonKey(name: "room_id", disallowNullValue: true, includeIfNull: false)
   final String? roomId,
+
+  @JsonKey(
+    name: "delete_after",
+    disallowNullValue: true,
+    includeIfNull: false,
+    fromJson: Error2ErrorDetails._read_deleteAfter,
+    toJson: Error2ErrorDetails._write_deleteAfter,
+  )
+  final DateTime? deleteAfter,
 
   @JsonKey(
     name: "retry_after_seconds",
@@ -41,6 +50,7 @@ class const Error2ErrorDetails({
   static const _knownKeys = <String>{
     "fields",
     "room_id",
+    "delete_after",
     "retry_after_seconds",
     "reason",
   };
@@ -48,6 +58,10 @@ class const Error2ErrorDetails({
   factory Error2ErrorDetails.fromJson(Map<String, Object?> json) =>
       _$Error2ErrorDetailsFromJson(json);
 
+  static DateTime? _read_deleteAfter(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
+  static Object? _write_deleteAfter(DateTime? value) =>
+      value?.toUtc().toIso8601String();
   static int? _read_retryAfterSeconds(Object? value) =>
       value == null ? null : value as int;
   static Object? _write_retryAfterSeconds(int? value) => value;

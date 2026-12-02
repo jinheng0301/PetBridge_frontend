@@ -231,5 +231,165 @@
   "decor_name_mailbox": "작은 우체통",
   "decor_name_yarn_ball": "털실 뭉치",
   "decor_name_record_player": "턴테이블",
-  "decor_name_wind_chime": "풍경"
+  "decor_name_wind_chime": "풍경",
+  "err_BLOCK_LIMIT": "차단할 수 있는 인원이 가득 찼어요. 먼저 일부 차단을 해제해 주세요.",
+  "safety_report": "신고",
+  "@safety_report": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_report_message": "이 메시지 신고",
+  "@safety_report_message": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_block": "차단",
+  "@safety_block": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_unblock": "차단 해제",
+  "@safety_unblock": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_block_confirm_title": "{name}님을 차단할까요?",
+  "@safety_block_confirm_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_block_confirm_body": "서로의 메시지를 받지 않게 되고, 상대방에게는 알리지 않아요. 같은 오두막에는 그대로 있어요.",
+  "@safety_block_confirm_body": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_blocked_toast": "차단했어요",
+  "safety_unblocked_toast": "차단을 해제했어요",
+  "safety_undo": "실행 취소",
+  "safety_report_title": "{name}님 신고",
+  "@safety_report_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_report_with_message": "(이 메시지 첨부)",
+  "@safety_report_with_message": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_someone": "이 사용자",
+  "safety_reason_harassment": "괴롭힘",
+  "@safety_reason_harassment": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_spam": "광고 또는 사기",
+  "@safety_reason_spam": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_sexual": "음란물",
+  "@safety_reason_sexual": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_self_harm": "자해",
+  "@safety_reason_self_harm": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_minor_safety": "미성년자 안전",
+  "@safety_reason_minor_safety": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_other": "기타",
+  "@safety_reason_other": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_note_hint": "추가 설명 (선택)",
+  "@safety_note_hint": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_submit": "제출",
+  "safety_report_done_title": "신고가 접수되었어요",
+  "@safety_report_done_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_report_done_ask": "빠르게 확인할게요. 함께 차단할까요? 차단하면 서로의 메시지를 받지 않게 되고, 상대방에게는 알리지 않아요.",
+  "@safety_report_done_ask": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_report_done_body": "빠르게 확인할게요.",
+  "@safety_report_done_body": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_not_now": "나중에",
+  "safety_report_daily_limit": "오늘 신고할 수 있는 횟수를 모두 사용했어요. 내일 다시 시도해 주세요.",
+  "@safety_report_daily_limit": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_blocked_bar": "차단한 상대예요. 서로의 메시지를 받지 않아요.",
+  "safety_blocked_preview": "차단됨",
+  "settings_group_language": "언어",
+  "settings_ui_language": "앱 언어",
+  "settings_native_language": "모국어",
+  "settings_coming_soon": "곧 열려요",
+  "settings_group_safety": "안전 및 개인정보",
+  "settings_blocked_list": "차단 목록",
+  "settings_privacy": "개인정보 처리방침",
+  "settings_terms": "이용약관",
+  "settings_group_account": "계정",
+  "settings_logout_confirm": "로그아웃할까요?",
+  "settings_delete_account": "계정 삭제",
+  "settings_link_failed": "링크를 열 수 없어요",
+  "settings_blocked_empty": "차단한 사람이 없어요",
+  "account_delete_title": "계정을 삭제할까요?",
+  "@account_delete_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_delete_body": "3일 안에 다시 로그인하면 취소할 수 있어요. 3일이 지나면 프로필, 펫, 오두막이 완전히 지워지고 되돌릴 수 없어요. 내 오두막은 해산돼요.",
+  "@account_delete_body": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_delete_confirm": "삭제",
+  "account_think_again": "다시 생각할게요",
+  "account_too_often": "너무 자주 시도했어요. 잠시 후 다시 시도해 주세요.",
+  "account_deleted_notice": "계정 삭제를 신청했어요. 3일 안에 로그인하면 취소할 수 있어요.",
+  "@account_deleted_notice": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_gone_notice": "이 계정은 정지되었거나 삭제가 신청되었어요.",
+  "account_erased_notice": "계정이 삭제되었어요.",
+  "account_comeback_title": "마음이 바뀌었나요?",
+  "@account_comeback_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_comeback_left": "{days}일 {hours}시간 후에 계정이 삭제돼요",
+  "@account_comeback_left": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_comeback_under_hour": "1시간 안에 계정이 삭제돼요",
+  "@account_comeback_under_hour": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_comeback_due": "삭제 시간이 지났어요",
+  "@account_comeback_due": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_restore": "남을래요",
+  "@account_restore": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_leave": "정말 떠날 건가요?",
+  "@account_leave": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_leave_confirm": "정말 떠날까요? 3일이 지나면 계정이 삭제돼요.",
+  "@account_leave_confirm": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_welcome_back": "다시 오신 걸 환영해요",
+  "room_leaving": "곧 떠나요",
+  "chat_sender_deleted": "탈퇴한 사용자",
+  "share_card_expired": "이 코드는 더 이상 쓸 수 없어요",
+  "share_pals": "이미 들어온 친구들",
+  "share_slots_left": "{n}자리가 비어 있어요",
+  "share_room_count_left": "{count}/{capacity} · {n}자리 남음",
+  "login_consent_both": "로그인하면 {terms} 및 {privacy}에 동의하게 돼요",
+  "@login_consent_both": {
+    "description": "needs human review (TRD 13)"
+  },
+  "login_consent_one": "로그인하면 {doc}에 동의하게 돼요",
+  "@login_consent_one": {
+    "description": "needs human review (TRD 13)"
+  },
+  "login_terms_link": "이용약관",
+  "login_privacy_link": "개인정보 처리방침"
 }

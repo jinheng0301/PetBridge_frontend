@@ -231,5 +231,165 @@
   "decor_name_mailbox": "小郵筒",
   "decor_name_yarn_ball": "毛線球",
   "decor_name_record_player": "唱片機",
-  "decor_name_wind_chime": "風鈴"
+  "decor_name_wind_chime": "風鈴",
+  "err_BLOCK_LIMIT": "封鎖人數已達上限，請先解除一些封鎖",
+  "safety_report": "檢舉",
+  "@safety_report": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_report_message": "檢舉這則訊息",
+  "@safety_report_message": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_block": "封鎖對方",
+  "@safety_block": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_unblock": "解除封鎖",
+  "@safety_unblock": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_block_confirm_title": "封鎖 {name}？",
+  "@safety_block_confirm_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_block_confirm_body": "你們將互相收不到訊息，對方不會知道。你們還在同一個小屋。",
+  "@safety_block_confirm_body": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_blocked_toast": "已封鎖",
+  "safety_unblocked_toast": "已解除封鎖",
+  "safety_undo": "復原",
+  "safety_report_title": "檢舉 {name}",
+  "@safety_report_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_report_with_message": "（附上這則訊息）",
+  "@safety_report_with_message": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_someone": "這位用戶",
+  "safety_reason_harassment": "騷擾",
+  "@safety_reason_harassment": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_spam": "廣告或詐騙",
+  "@safety_reason_spam": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_sexual": "色情",
+  "@safety_reason_sexual": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_self_harm": "自我傷害",
+  "@safety_reason_self_harm": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_minor_safety": "未成年人安全",
+  "@safety_reason_minor_safety": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_reason_other": "其他",
+  "@safety_reason_other": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_note_hint": "補充說明（選填）",
+  "@safety_note_hint": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_submit": "送出",
+  "safety_report_done_title": "已收到檢舉",
+  "@safety_report_done_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_report_done_ask": "我們會盡快處理。要不要同時封鎖對方？封鎖後你們互相收不到訊息，對方不會知道。",
+  "@safety_report_done_ask": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_report_done_body": "我們會盡快處理。",
+  "@safety_report_done_body": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_not_now": "先不用",
+  "safety_report_daily_limit": "今天的檢舉次數已用完，明天再試",
+  "@safety_report_daily_limit": {
+    "description": "needs human review (TRD 13)"
+  },
+  "safety_blocked_bar": "你已封鎖對方，互相收不到訊息",
+  "safety_blocked_preview": "已封鎖",
+  "settings_group_language": "語言",
+  "settings_ui_language": "介面語言",
+  "settings_native_language": "母語",
+  "settings_coming_soon": "即將開放",
+  "settings_group_safety": "安全與隱私",
+  "settings_blocked_list": "封鎖名單",
+  "settings_privacy": "隱私政策",
+  "settings_terms": "用戶協議",
+  "settings_group_account": "帳號",
+  "settings_logout_confirm": "確定登出？",
+  "settings_delete_account": "刪除帳號",
+  "settings_link_failed": "無法開啟連結",
+  "settings_blocked_empty": "你還沒有封鎖任何人",
+  "account_delete_title": "確定刪除帳號？",
+  "@account_delete_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_delete_body": "3 天內重新登入可以撤銷；3 天後你的資料、寵物和小屋會被抹除，無法恢復。你自己的小屋會解散。",
+  "@account_delete_body": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_delete_confirm": "刪除",
+  "account_think_again": "再想想",
+  "account_too_often": "操作太頻繁了，請稍後再試",
+  "account_deleted_notice": "帳號已申請刪除，3 天內重新登入可以撤銷",
+  "@account_deleted_notice": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_gone_notice": "帳號已停用或已申請刪除",
+  "account_erased_notice": "帳號已刪除",
+  "account_comeback_title": "是否回心轉意啦？",
+  "@account_comeback_title": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_comeback_left": "帳號還剩 {days} 天 {hours} 小時 會被刪除",
+  "@account_comeback_left": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_comeback_under_hour": "帳號不到 1 小時後會被刪除",
+  "@account_comeback_under_hour": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_comeback_due": "已到刪除時間",
+  "@account_comeback_due": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_restore": "回心轉意",
+  "@account_restore": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_leave": "真的要放手離開了嗎？",
+  "@account_leave": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_leave_confirm": "確定離開嗎？3 天期滿後帳號會被刪除。",
+  "@account_leave_confirm": {
+    "description": "needs human review (TRD 13)"
+  },
+  "account_welcome_back": "歡迎回來",
+  "room_leaving": "即將離開",
+  "chat_sender_deleted": "已註銷用戶",
+  "share_card_expired": "這張碼已失效",
+  "share_pals": "已經住進來的小夥伴",
+  "share_slots_left": "還空著 {n} 個位置",
+  "share_room_count_left": "{count}/{capacity} · 還差 {n} 個位置",
+  "login_consent_both": "登入即表示同意{terms}{privacy}",
+  "@login_consent_both": {
+    "description": "needs human review (TRD 13)"
+  },
+  "login_consent_one": "登入即表示同意{doc}",
+  "@login_consent_one": {
+    "description": "needs human review (TRD 13)"
+  },
+  "login_terms_link": "《用戶協議》",
+  "login_privacy_link": "《隱私政策》"
 }

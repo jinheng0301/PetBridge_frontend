@@ -36,4 +36,10 @@ abstract final class Env {
     'SHARE_BASE_URL',
     defaultValue: 'https://petbridge.example.com',
   );
+
+  /// The privacy policy page; empty hides every link to it.
+  static const String privacyUrl = String.fromEnvironment('PRIVACY_URL');
+
+  /// The terms of service page; empty hides every link to it.
+  static const String termsUrl = String.fromEnvironment('TERMS_URL');
 }

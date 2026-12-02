@@ -813,4 +813,229 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decor_name_wind_chime => 'Wind chime';
+
+  @override
+  String get err_BLOCK_LIMIT =>
+      'You\'ve blocked the maximum number of people. Unblock some first.';
+
+  @override
+  String get safety_report => 'Report';
+
+  @override
+  String get safety_report_message => 'Report this message';
+
+  @override
+  String get safety_block => 'Block';
+
+  @override
+  String get safety_unblock => 'Unblock';
+
+  @override
+  String safety_block_confirm_title(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get safety_block_confirm_body =>
+      'You won\'t get each other\'s messages, and they won\'t be told. You stay in the same house.';
+
+  @override
+  String get safety_blocked_toast => 'Blocked';
+
+  @override
+  String get safety_unblocked_toast => 'Unblocked';
+
+  @override
+  String get safety_undo => 'Undo';
+
+  @override
+  String safety_report_title(String name) {
+    return 'Report $name';
+  }
+
+  @override
+  String get safety_report_with_message => '(with this message)';
+
+  @override
+  String get safety_someone => 'this user';
+
+  @override
+  String get safety_reason_harassment => 'Harassment';
+
+  @override
+  String get safety_reason_spam => 'Spam or scam';
+
+  @override
+  String get safety_reason_sexual => 'Sexual content';
+
+  @override
+  String get safety_reason_self_harm => 'Self-harm';
+
+  @override
+  String get safety_reason_minor_safety => 'Child safety';
+
+  @override
+  String get safety_reason_other => 'Other';
+
+  @override
+  String get safety_note_hint => 'Anything else? (optional)';
+
+  @override
+  String get safety_submit => 'Submit';
+
+  @override
+  String get safety_report_done_title => 'Report received';
+
+  @override
+  String get safety_report_done_ask =>
+      'We\'ll look into it soon. Block them too? You won\'t get each other\'s messages, and they won\'t be told.';
+
+  @override
+  String get safety_report_done_body => 'We\'ll look into it soon.';
+
+  @override
+  String get safety_not_now => 'Not now';
+
+  @override
+  String get safety_report_daily_limit =>
+      'You\'ve reached today\'s report limit. Try again tomorrow.';
+
+  @override
+  String get safety_blocked_bar =>
+      'You blocked them. Neither of you gets the other\'s messages.';
+
+  @override
+  String get safety_blocked_preview => 'Blocked';
+
+  @override
+  String get settings_group_language => 'Language';
+
+  @override
+  String get settings_ui_language => 'App language';
+
+  @override
+  String get settings_native_language => 'Native language';
+
+  @override
+  String get settings_coming_soon => 'Coming soon';
+
+  @override
+  String get settings_group_safety => 'Safety & privacy';
+
+  @override
+  String get settings_blocked_list => 'Blocked users';
+
+  @override
+  String get settings_privacy => 'Privacy policy';
+
+  @override
+  String get settings_terms => 'Terms of service';
+
+  @override
+  String get settings_group_account => 'Account';
+
+  @override
+  String get settings_logout_confirm => 'Log out?';
+
+  @override
+  String get settings_delete_account => 'Delete account';
+
+  @override
+  String get settings_link_failed => 'Couldn\'t open the link';
+
+  @override
+  String get settings_blocked_empty => 'You haven\'t blocked anyone';
+
+  @override
+  String get account_delete_title => 'Delete your account?';
+
+  @override
+  String get account_delete_body =>
+      'Log in again within 3 days to undo. After that your profile, pet and house are erased for good, and your own house is closed.';
+
+  @override
+  String get account_delete_confirm => 'Delete';
+
+  @override
+  String get account_think_again => 'Not yet';
+
+  @override
+  String get account_too_often => 'Too many tries. Please try again later.';
+
+  @override
+  String get account_deleted_notice =>
+      'Your account is set to be deleted. Log in within 3 days to undo.';
+
+  @override
+  String get account_gone_notice =>
+      'This account is disabled or set to be deleted.';
+
+  @override
+  String get account_erased_notice => 'Your account has been deleted.';
+
+  @override
+  String get account_comeback_title => 'Changed your mind?';
+
+  @override
+  String account_comeback_left(int days, int hours) {
+    return 'Your account will be deleted in $days d $hours h';
+  }
+
+  @override
+  String get account_comeback_under_hour =>
+      'Your account will be deleted in under an hour';
+
+  @override
+  String get account_comeback_due => 'The deletion time has passed';
+
+  @override
+  String get account_restore => 'I\'m staying';
+
+  @override
+  String get account_leave => 'Really letting go?';
+
+  @override
+  String get account_leave_confirm =>
+      'Leave now? The account is deleted when the 3 days are up.';
+
+  @override
+  String get account_welcome_back => 'Welcome back';
+
+  @override
+  String get room_leaving => 'leaving soon';
+
+  @override
+  String get chat_sender_deleted => 'Deleted user';
+
+  @override
+  String get share_card_expired => 'This code no longer works';
+
+  @override
+  String get share_pals => 'Already moved in';
+
+  @override
+  String share_slots_left(int n) {
+    return '$n spots still open';
+  }
+
+  @override
+  String share_room_count_left(int count, int capacity, int n) {
+    return '$count/$capacity · $n spots left';
+  }
+
+  @override
+  String login_consent_both(String terms, String privacy) {
+    return 'By logging in you agree to the $terms and $privacy';
+  }
+
+  @override
+  String login_consent_one(String doc) {
+    return 'By logging in you agree to the $doc';
+  }
+
+  @override
+  String get login_terms_link => 'Terms of Service';
+
+  @override
+  String get login_privacy_link => 'Privacy Policy';
 }

@@ -3,8 +3,9 @@
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, RequestOptions;
 import 'package:retrofit/retrofit.dart'
-    show RestApi, Extras, CancelRequest, GET, ParseErrorLogger;
+    show RestApi, Extras, CancelRequest, GET, ParseErrorLogger, Path;
 
+import 'models/get_share_card_response200.dart' show GetShareCardResponse200;
 import 'models/list_codes_response200.dart' show ListCodesResponse200;
 
 part 'codes_client.g.dart';
@@ -68,6 +69,61 @@ abstract class CodesClient {
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
   });
+  Future<GetShareCardResponse200> _getShareCardWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String code,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/codes/" + code.toString() + "/share-card",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return GetShareCardResponse200.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Poster data for one of my codes
+  ///
+  /// The pet, code and room fill for a share poster; no nicknames, user ids or other personal data. A code that is not the caller's, or does not exist, is 404 CODE_NOT_FOUND. A code that is no longer usable still returns 200 with status used, expired or void. Limited to 30 a minute per user.
+  @GET('/api/v1/codes/{code}/share-card')
+  Future<GetShareCardResponse200> getShareCard({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('code') required String code,
+  });
 }
 
 class _CodesClientWithOptions extends _CodesClient {
@@ -100,6 +156,39 @@ class _CodesClientWithOptions extends _CodesClient {
             extra: extra,
             cancelToken: cancelToken,
             options: options,
+          );
+  }
+
+  @override
+  Future<GetShareCardResponse200> getShareCard({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String code,
+  }) {
+    return options == null
+        ? super.getShareCard(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            code: code,
+          )
+        : _getShareCardWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            code: code,
           );
   }
 }

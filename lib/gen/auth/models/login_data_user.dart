@@ -2,6 +2,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'account_state.dart';
+
 part 'login_data_user.freezed.dart';
 part 'login_data_user.g.dart';
 
@@ -17,6 +19,25 @@ class const LoginDataUser({
   @JsonKey(required: true, disallowNullValue: true)
   required final bool onboarded,
 
+  /// pending_deletion: the account asked to be deleted; only GET /me, DELETE /me, POST /me/restore, GET /me/export, refresh and logout work.
+  @JsonKey(
+    name: "account_state",
+    required: true,
+    disallowNullValue: true,
+    fromJson: LoginDataUser._read_accountState,
+    toJson: LoginDataUser._write_accountState,
+  )
+  required final AccountState accountState,
+
+  /// Set while pending_deletion.
+  @JsonKey(
+    name: "delete_after",
+    required: true,
+    fromJson: LoginDataUser._read_deleteAfter,
+    toJson: LoginDataUser._write_deleteAfter,
+  )
+  required final DateTime? deleteAfter,
+
   @JsonKey(
     readValue: LoginDataUser._extras,
     fromJson: LoginDataUser._readExtras,
@@ -24,11 +45,23 @@ class const LoginDataUser({
   )
   final Map<String, Object?> additionalProperties = const {},
 }) with _$LoginDataUser {
-  static const _knownKeys = <String>{"id", "onboarded"};
+  static const _knownKeys = <String>{
+    "id",
+    "onboarded",
+    "account_state",
+    "delete_after",
+  };
 
   factory LoginDataUser.fromJson(Map<String, Object?> json) =>
       _$LoginDataUserFromJson(json);
 
+  static AccountState _read_accountState(Object? value) =>
+      AccountState.fromJson(value);
+  static Object? _write_accountState(AccountState value) => value.toJson();
+  static DateTime? _read_deleteAfter(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
+  static Object? _write_deleteAfter(DateTime? value) =>
+      value?.toUtc().toIso8601String();
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
       if (!_knownKeys.contains(entry.key)) entry.key as String: entry.value,

@@ -1489,6 +1489,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wind chime'**
   String get decor_name_wind_chime;
+
+  /// 409 BLOCK_LIMIT: 500 people already blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve blocked the maximum number of people. Unblock some first.'**
+  String get err_BLOCK_LIMIT;
+
+  /// Menu row: report this person.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get safety_report;
+
+  /// Menu row: report the long-pressed message.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this message'**
+  String get safety_report_message;
+
+  /// Menu row: block this person.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get safety_block;
+
+  /// Menu row or button: unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get safety_unblock;
+
+  /// Confirm dialog title before blocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String safety_block_confirm_title(String name);
+
+  /// Confirm dialog body before blocking.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t get each other\'s messages, and they won\'t be told. You stay in the same house.'**
+  String get safety_block_confirm_body;
+
+  /// Snack bar after blocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get safety_blocked_toast;
+
+  /// Snack bar after unblocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblocked'**
+  String get safety_unblocked_toast;
+
+  /// Snack bar action that undoes an unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get safety_undo;
+
+  /// Report page header.
+  ///
+  /// In en, this message translates to:
+  /// **'Report {name}'**
+  String safety_report_title(String name);
+
+  /// Shown under the report header when a message is attached.
+  ///
+  /// In en, this message translates to:
+  /// **'(with this message)'**
+  String get safety_report_with_message;
+
+  /// Name used in the report header when the person is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'this user'**
+  String get safety_someone;
+
+  /// Report reason harassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment'**
+  String get safety_reason_harassment;
+
+  /// Report reason spam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or scam'**
+  String get safety_reason_spam;
+
+  /// Report reason sexual.
+  ///
+  /// In en, this message translates to:
+  /// **'Sexual content'**
+  String get safety_reason_sexual;
+
+  /// Report reason self_harm.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-harm'**
+  String get safety_reason_self_harm;
+
+  /// Report reason minor_safety.
+  ///
+  /// In en, this message translates to:
+  /// **'Child safety'**
+  String get safety_reason_minor_safety;
+
+  /// Report reason other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get safety_reason_other;
+
+  /// Hint of the optional report note.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else? (optional)'**
+  String get safety_note_hint;
+
+  /// Report submit button.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get safety_submit;
+
+  /// Dialog title after a report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report received'**
+  String get safety_report_done_title;
+
+  /// Dialog body after a report, offering to block.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll look into it soon. Block them too? You won\'t get each other\'s messages, and they won\'t be told.'**
+  String get safety_report_done_ask;
+
+  /// Dialog body after reporting someone already blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll look into it soon.'**
+  String get safety_report_done_body;
+
+  /// Declines blocking after a report.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get safety_not_now;
+
+  /// 429 on POST /reports.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached today\'s report limit. Try again tomorrow.'**
+  String get safety_report_daily_limit;
+
+  /// Replaces the DM input while the peer is blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked them. Neither of you gets the other\'s messages.'**
+  String get safety_blocked_bar;
+
+  /// Conversation list preview for a blocked person.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get safety_blocked_preview;
+
+  /// Settings group.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settings_group_language;
+
+  /// Settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get settings_ui_language;
+
+  /// Settings row (read only for now).
+  ///
+  /// In en, this message translates to:
+  /// **'Native language'**
+  String get settings_native_language;
+
+  /// Grey note on the native language row.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get settings_coming_soon;
+
+  /// Settings group.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety & privacy'**
+  String get settings_group_safety;
+
+  /// Settings row and page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users'**
+  String get settings_blocked_list;
+
+  /// Settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settings_privacy;
+
+  /// Settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get settings_terms;
+
+  /// Settings group.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settings_group_account;
+
+  /// Logout confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get settings_logout_confirm;
+
+  /// Settings row (red).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settings_delete_account;
+
+  /// Snack bar when an external link fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link'**
+  String get settings_link_failed;
+
+  /// Empty block list.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t blocked anyone'**
+  String get settings_blocked_empty;
+
+  /// Delete account dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get account_delete_title;
+
+  /// Delete account dialog body.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in again within 3 days to undo. After that your profile, pet and house are erased for good, and your own house is closed.'**
+  String get account_delete_body;
+
+  /// Red confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get account_delete_confirm;
+
+  /// Cancels account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get account_think_again;
+
+  /// 429 on DELETE /me or POST /me/restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Please try again later.'**
+  String get account_too_often;
+
+  /// Login page notice after deletion was requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is set to be deleted. Log in within 3 days to undo.'**
+  String get account_deleted_notice;
+
+  /// Login page notice after a 4403 close.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is disabled or set to be deleted.'**
+  String get account_gone_notice;
+
+  /// Login page notice when restore came too late.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get account_erased_notice;
+
+  /// Come-back page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed your mind?'**
+  String get account_comeback_title;
+
+  /// Come-back countdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be deleted in {days} d {hours} h'**
+  String account_comeback_left(int days, int hours);
+
+  /// Come-back countdown under an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be deleted in under an hour'**
+  String get account_comeback_under_hour;
+
+  /// Come-back countdown at zero.
+  ///
+  /// In en, this message translates to:
+  /// **'The deletion time has passed'**
+  String get account_comeback_due;
+
+  /// Come-back primary button.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m staying'**
+  String get account_restore;
+
+  /// Come-back secondary button.
+  ///
+  /// In en, this message translates to:
+  /// **'Really letting go?'**
+  String get account_leave;
+
+  /// Confirm before leaving the come-back page.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave now? The account is deleted when the 3 days are up.'**
+  String get account_leave_confirm;
+
+  /// Snack bar after a restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get account_welcome_back;
+
+  /// Nameplate tag for a member in the deletion grace period.
+  ///
+  /// In en, this message translates to:
+  /// **'leaving soon'**
+  String get room_leaving;
+
+  /// Name of a sender whose account was erased (TRD 11.7).
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted user'**
+  String get chat_sender_deleted;
+
+  /// Share page when the code is not usable.
+  ///
+  /// In en, this message translates to:
+  /// **'This code no longer works'**
+  String get share_card_expired;
+
+  /// Poster caption under the roommates row.
+  ///
+  /// In en, this message translates to:
+  /// **'Already moved in'**
+  String get share_pals;
+
+  /// Poster caption when nobody else is in.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} spots still open'**
+  String share_slots_left(int n);
+
+  /// Poster room fill.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{capacity} · {n} spots left'**
+  String share_room_count_left(int count, int capacity, int n);
+
+  /// Login consent line with both links; the placeholders are the link texts.
+  ///
+  /// In en, this message translates to:
+  /// **'By logging in you agree to the {terms} and {privacy}'**
+  String login_consent_both(String terms, String privacy);
+
+  /// Login consent line with one link.
+  ///
+  /// In en, this message translates to:
+  /// **'By logging in you agree to the {doc}'**
+  String login_consent_one(String doc);
+
+  /// Link text in the consent line.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get login_terms_link;
+
+  /// Link text in the consent line.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get login_privacy_link;
 }
 
 class _AppLocalizationsDelegate

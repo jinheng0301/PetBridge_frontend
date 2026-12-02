@@ -27,20 +27,20 @@ $LoginDataUserCopyWith<LoginDataUser> get copyWith => _$LoginDataUserCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as LoginDataUser;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginDataUser&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.onboarded, _this.onboarded) || other.onboarded == _this.onboarded)&&const DeepCollectionEquality().equals(other.additionalProperties, _this.additionalProperties));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginDataUser&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.onboarded, _this.onboarded) || other.onboarded == _this.onboarded)&&(identical(other.accountState, _this.accountState) || other.accountState == _this.accountState)&&(identical(other.deleteAfter, _this.deleteAfter) || other.deleteAfter == _this.deleteAfter)&&const DeepCollectionEquality().equals(other.additionalProperties, _this.additionalProperties));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LoginDataUser;
-  return Object.hash(runtimeType,_this.id,_this.onboarded,const DeepCollectionEquality().hash(_this.additionalProperties));
+  return Object.hash(runtimeType,_this.id,_this.onboarded,_this.accountState,_this.deleteAfter,const DeepCollectionEquality().hash(_this.additionalProperties));
 }
 
 @override
 String toString() {
   final _this = this as LoginDataUser;
-  return 'LoginDataUser(id: ${_this.id}, onboarded: ${_this.onboarded}, additionalProperties: ${_this.additionalProperties})';
+  return 'LoginDataUser(id: ${_this.id}, onboarded: ${_this.onboarded}, accountState: ${_this.accountState}, deleteAfter: ${_this.deleteAfter}, additionalProperties: ${_this.additionalProperties})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $LoginDataUserCopyWith<$Res>  {
   factory $LoginDataUserCopyWith(LoginDataUser value, $Res Function(LoginDataUser) _then) = _$LoginDataUserCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(required: true, disallowNullValue: true) String id,@JsonKey(required: true, disallowNullValue: true) bool onboarded,@JsonKey(readValue: LoginDataUser._extras, fromJson: LoginDataUser._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
+@JsonKey(required: true, disallowNullValue: true) String id,@JsonKey(required: true, disallowNullValue: true) bool onboarded,@JsonKey(name: "account_state", required: true, disallowNullValue: true, fromJson: LoginDataUser._read_accountState, toJson: LoginDataUser._write_accountState) AccountState accountState,@JsonKey(name: "delete_after", required: true, fromJson: LoginDataUser._read_deleteAfter, toJson: LoginDataUser._write_deleteAfter) DateTime? deleteAfter,@JsonKey(readValue: LoginDataUser._extras, fromJson: LoginDataUser._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
 });
 
 
@@ -68,11 +68,13 @@ class _$LoginDataUserCopyWithImpl<$Res>
 
 /// Create a copy of LoginDataUser
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? onboarded = null,Object? additionalProperties = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? onboarded = null,Object? accountState = null,Object? deleteAfter = freezed,Object? additionalProperties = null,}) {
   return _then(LoginDataUser(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,onboarded: null == onboarded ? _self.onboarded : onboarded // ignore: cast_nullable_to_non_nullable
-as bool,additionalProperties: null == additionalProperties ? _self.additionalProperties : additionalProperties // ignore: cast_nullable_to_non_nullable
+as bool,accountState: null == accountState ? _self.accountState : accountState // ignore: cast_nullable_to_non_nullable
+as AccountState,deleteAfter: freezed == deleteAfter ? _self.deleteAfter : deleteAfter // ignore: cast_nullable_to_non_nullable
+as DateTime?,additionalProperties: null == additionalProperties ? _self.additionalProperties : additionalProperties // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,
   ));
 }

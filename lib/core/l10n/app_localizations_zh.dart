@@ -754,6 +754,223 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get decor_name_wind_chime => '风铃';
+
+  @override
+  String get err_BLOCK_LIMIT => '屏蔽人数已达上限，请先解除一些屏蔽';
+
+  @override
+  String get safety_report => '举报';
+
+  @override
+  String get safety_report_message => '举报这条消息';
+
+  @override
+  String get safety_block => '屏蔽 TA';
+
+  @override
+  String get safety_unblock => '解除屏蔽';
+
+  @override
+  String safety_block_confirm_title(String name) {
+    return '屏蔽 $name？';
+  }
+
+  @override
+  String get safety_block_confirm_body => '你们将互相收不到消息，TA 不会知道。你们还在同一个小屋。';
+
+  @override
+  String get safety_blocked_toast => '已屏蔽';
+
+  @override
+  String get safety_unblocked_toast => '已解除屏蔽';
+
+  @override
+  String get safety_undo => '撤销';
+
+  @override
+  String safety_report_title(String name) {
+    return '举报 $name';
+  }
+
+  @override
+  String get safety_report_with_message => '（附带这条消息）';
+
+  @override
+  String get safety_someone => '这位用户';
+
+  @override
+  String get safety_reason_harassment => '骚扰';
+
+  @override
+  String get safety_reason_spam => '广告或诈骗';
+
+  @override
+  String get safety_reason_sexual => '色情';
+
+  @override
+  String get safety_reason_self_harm => '自伤';
+
+  @override
+  String get safety_reason_minor_safety => '未成年人安全';
+
+  @override
+  String get safety_reason_other => '其他';
+
+  @override
+  String get safety_note_hint => '补充说明（选填）';
+
+  @override
+  String get safety_submit => '提交';
+
+  @override
+  String get safety_report_done_title => '已收到举报';
+
+  @override
+  String get safety_report_done_ask =>
+      '我们会尽快处理。要不要同时屏蔽 TA？屏蔽后你们互相收不到消息，TA 不会知道。';
+
+  @override
+  String get safety_report_done_body => '我们会尽快处理。';
+
+  @override
+  String get safety_not_now => '先不用';
+
+  @override
+  String get safety_report_daily_limit => '今天的举报次数已用完，明天再试';
+
+  @override
+  String get safety_blocked_bar => '你已屏蔽 TA，互相收不到消息';
+
+  @override
+  String get safety_blocked_preview => '已屏蔽';
+
+  @override
+  String get settings_group_language => '语言';
+
+  @override
+  String get settings_ui_language => '界面语言';
+
+  @override
+  String get settings_native_language => '母语';
+
+  @override
+  String get settings_coming_soon => '即将开放';
+
+  @override
+  String get settings_group_safety => '安全与隐私';
+
+  @override
+  String get settings_blocked_list => '屏蔽列表';
+
+  @override
+  String get settings_privacy => '隐私政策';
+
+  @override
+  String get settings_terms => '用户协议';
+
+  @override
+  String get settings_group_account => '账号';
+
+  @override
+  String get settings_logout_confirm => '确定退出登录？';
+
+  @override
+  String get settings_delete_account => '删除账号';
+
+  @override
+  String get settings_link_failed => '无法打开链接';
+
+  @override
+  String get settings_blocked_empty => '你还没有屏蔽任何人';
+
+  @override
+  String get account_delete_title => '确定删除账号？';
+
+  @override
+  String get account_delete_body =>
+      '3 天内重新登录可以撤销；3 天后你的资料、宠物和小屋会被抹掉，无法恢复。你自己的小屋会解散。';
+
+  @override
+  String get account_delete_confirm => '删除';
+
+  @override
+  String get account_think_again => '再想想';
+
+  @override
+  String get account_too_often => '操作太频繁了，请稍后再试';
+
+  @override
+  String get account_deleted_notice => '账号已申请删除，3 天内重新登录可以撤销';
+
+  @override
+  String get account_gone_notice => '账号已停用或已申请删除';
+
+  @override
+  String get account_erased_notice => '账号已删除';
+
+  @override
+  String get account_comeback_title => '是否回心转意啦？';
+
+  @override
+  String account_comeback_left(int days, int hours) {
+    return '账号还剩 $days 天 $hours 小时 会被删除';
+  }
+
+  @override
+  String get account_comeback_under_hour => '账号不到 1 小时后会被删除';
+
+  @override
+  String get account_comeback_due => '已到删除时间';
+
+  @override
+  String get account_restore => '回心转意';
+
+  @override
+  String get account_leave => '真的要放手离开了吗？';
+
+  @override
+  String get account_leave_confirm => '确定离开吗？3 天期满后账号会被删除。';
+
+  @override
+  String get account_welcome_back => '欢迎回来';
+
+  @override
+  String get room_leaving => '即将离开';
+
+  @override
+  String get chat_sender_deleted => '已注销用户';
+
+  @override
+  String get share_card_expired => '这张码已失效';
+
+  @override
+  String get share_pals => '已经住进来的小伙伴';
+
+  @override
+  String share_slots_left(int n) {
+    return '还空着 $n 个位置';
+  }
+
+  @override
+  String share_room_count_left(int count, int capacity, int n) {
+    return '$count/$capacity · 还差 $n 个位置';
+  }
+
+  @override
+  String login_consent_both(String terms, String privacy) {
+    return '登录即表示同意$terms$privacy';
+  }
+
+  @override
+  String login_consent_one(String doc) {
+    return '登录即表示同意$doc';
+  }
+
+  @override
+  String get login_terms_link => '《用户协议》';
+
+  @override
+  String get login_privacy_link => '《隐私政策》';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -1505,6 +1722,223 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get decor_name_wind_chime => '风铃';
+
+  @override
+  String get err_BLOCK_LIMIT => '屏蔽人数已达上限，请先解除一些屏蔽';
+
+  @override
+  String get safety_report => '举报';
+
+  @override
+  String get safety_report_message => '举报这条消息';
+
+  @override
+  String get safety_block => '屏蔽 TA';
+
+  @override
+  String get safety_unblock => '解除屏蔽';
+
+  @override
+  String safety_block_confirm_title(String name) {
+    return '屏蔽 $name？';
+  }
+
+  @override
+  String get safety_block_confirm_body => '你们将互相收不到消息，TA 不会知道。你们还在同一个小屋。';
+
+  @override
+  String get safety_blocked_toast => '已屏蔽';
+
+  @override
+  String get safety_unblocked_toast => '已解除屏蔽';
+
+  @override
+  String get safety_undo => '撤销';
+
+  @override
+  String safety_report_title(String name) {
+    return '举报 $name';
+  }
+
+  @override
+  String get safety_report_with_message => '（附带这条消息）';
+
+  @override
+  String get safety_someone => '这位用户';
+
+  @override
+  String get safety_reason_harassment => '骚扰';
+
+  @override
+  String get safety_reason_spam => '广告或诈骗';
+
+  @override
+  String get safety_reason_sexual => '色情';
+
+  @override
+  String get safety_reason_self_harm => '自伤';
+
+  @override
+  String get safety_reason_minor_safety => '未成年人安全';
+
+  @override
+  String get safety_reason_other => '其他';
+
+  @override
+  String get safety_note_hint => '补充说明（选填）';
+
+  @override
+  String get safety_submit => '提交';
+
+  @override
+  String get safety_report_done_title => '已收到举报';
+
+  @override
+  String get safety_report_done_ask =>
+      '我们会尽快处理。要不要同时屏蔽 TA？屏蔽后你们互相收不到消息，TA 不会知道。';
+
+  @override
+  String get safety_report_done_body => '我们会尽快处理。';
+
+  @override
+  String get safety_not_now => '先不用';
+
+  @override
+  String get safety_report_daily_limit => '今天的举报次数已用完，明天再试';
+
+  @override
+  String get safety_blocked_bar => '你已屏蔽 TA，互相收不到消息';
+
+  @override
+  String get safety_blocked_preview => '已屏蔽';
+
+  @override
+  String get settings_group_language => '语言';
+
+  @override
+  String get settings_ui_language => '界面语言';
+
+  @override
+  String get settings_native_language => '母语';
+
+  @override
+  String get settings_coming_soon => '即将开放';
+
+  @override
+  String get settings_group_safety => '安全与隐私';
+
+  @override
+  String get settings_blocked_list => '屏蔽列表';
+
+  @override
+  String get settings_privacy => '隐私政策';
+
+  @override
+  String get settings_terms => '用户协议';
+
+  @override
+  String get settings_group_account => '账号';
+
+  @override
+  String get settings_logout_confirm => '确定退出登录？';
+
+  @override
+  String get settings_delete_account => '删除账号';
+
+  @override
+  String get settings_link_failed => '无法打开链接';
+
+  @override
+  String get settings_blocked_empty => '你还没有屏蔽任何人';
+
+  @override
+  String get account_delete_title => '确定删除账号？';
+
+  @override
+  String get account_delete_body =>
+      '3 天内重新登录可以撤销；3 天后你的资料、宠物和小屋会被抹掉，无法恢复。你自己的小屋会解散。';
+
+  @override
+  String get account_delete_confirm => '删除';
+
+  @override
+  String get account_think_again => '再想想';
+
+  @override
+  String get account_too_often => '操作太频繁了，请稍后再试';
+
+  @override
+  String get account_deleted_notice => '账号已申请删除，3 天内重新登录可以撤销';
+
+  @override
+  String get account_gone_notice => '账号已停用或已申请删除';
+
+  @override
+  String get account_erased_notice => '账号已删除';
+
+  @override
+  String get account_comeback_title => '是否回心转意啦？';
+
+  @override
+  String account_comeback_left(int days, int hours) {
+    return '账号还剩 $days 天 $hours 小时 会被删除';
+  }
+
+  @override
+  String get account_comeback_under_hour => '账号不到 1 小时后会被删除';
+
+  @override
+  String get account_comeback_due => '已到删除时间';
+
+  @override
+  String get account_restore => '回心转意';
+
+  @override
+  String get account_leave => '真的要放手离开了吗？';
+
+  @override
+  String get account_leave_confirm => '确定离开吗？3 天期满后账号会被删除。';
+
+  @override
+  String get account_welcome_back => '欢迎回来';
+
+  @override
+  String get room_leaving => '即将离开';
+
+  @override
+  String get chat_sender_deleted => '已注销用户';
+
+  @override
+  String get share_card_expired => '这张码已失效';
+
+  @override
+  String get share_pals => '已经住进来的小伙伴';
+
+  @override
+  String share_slots_left(int n) {
+    return '还空着 $n 个位置';
+  }
+
+  @override
+  String share_room_count_left(int count, int capacity, int n) {
+    return '$count/$capacity · 还差 $n 个位置';
+  }
+
+  @override
+  String login_consent_both(String terms, String privacy) {
+    return '登录即表示同意$terms$privacy';
+  }
+
+  @override
+  String login_consent_one(String doc) {
+    return '登录即表示同意$doc';
+  }
+
+  @override
+  String get login_terms_link => '《用户协议》';
+
+  @override
+  String get login_privacy_link => '《隐私政策》';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2256,4 +2690,220 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get decor_name_wind_chime => '風鈴';
+
+  @override
+  String get err_BLOCK_LIMIT => '封鎖人數已達上限，請先解除一些封鎖';
+
+  @override
+  String get safety_report => '檢舉';
+
+  @override
+  String get safety_report_message => '檢舉這則訊息';
+
+  @override
+  String get safety_block => '封鎖對方';
+
+  @override
+  String get safety_unblock => '解除封鎖';
+
+  @override
+  String safety_block_confirm_title(String name) {
+    return '封鎖 $name？';
+  }
+
+  @override
+  String get safety_block_confirm_body => '你們將互相收不到訊息，對方不會知道。你們還在同一個小屋。';
+
+  @override
+  String get safety_blocked_toast => '已封鎖';
+
+  @override
+  String get safety_unblocked_toast => '已解除封鎖';
+
+  @override
+  String get safety_undo => '復原';
+
+  @override
+  String safety_report_title(String name) {
+    return '檢舉 $name';
+  }
+
+  @override
+  String get safety_report_with_message => '（附上這則訊息）';
+
+  @override
+  String get safety_someone => '這位用戶';
+
+  @override
+  String get safety_reason_harassment => '騷擾';
+
+  @override
+  String get safety_reason_spam => '廣告或詐騙';
+
+  @override
+  String get safety_reason_sexual => '色情';
+
+  @override
+  String get safety_reason_self_harm => '自我傷害';
+
+  @override
+  String get safety_reason_minor_safety => '未成年人安全';
+
+  @override
+  String get safety_reason_other => '其他';
+
+  @override
+  String get safety_note_hint => '補充說明（選填）';
+
+  @override
+  String get safety_submit => '送出';
+
+  @override
+  String get safety_report_done_title => '已收到檢舉';
+
+  @override
+  String get safety_report_done_ask => '我們會盡快處理。要不要同時封鎖對方？封鎖後你們互相收不到訊息，對方不會知道。';
+
+  @override
+  String get safety_report_done_body => '我們會盡快處理。';
+
+  @override
+  String get safety_not_now => '先不用';
+
+  @override
+  String get safety_report_daily_limit => '今天的檢舉次數已用完，明天再試';
+
+  @override
+  String get safety_blocked_bar => '你已封鎖對方，互相收不到訊息';
+
+  @override
+  String get safety_blocked_preview => '已封鎖';
+
+  @override
+  String get settings_group_language => '語言';
+
+  @override
+  String get settings_ui_language => '介面語言';
+
+  @override
+  String get settings_native_language => '母語';
+
+  @override
+  String get settings_coming_soon => '即將開放';
+
+  @override
+  String get settings_group_safety => '安全與隱私';
+
+  @override
+  String get settings_blocked_list => '封鎖名單';
+
+  @override
+  String get settings_privacy => '隱私政策';
+
+  @override
+  String get settings_terms => '用戶協議';
+
+  @override
+  String get settings_group_account => '帳號';
+
+  @override
+  String get settings_logout_confirm => '確定登出？';
+
+  @override
+  String get settings_delete_account => '刪除帳號';
+
+  @override
+  String get settings_link_failed => '無法開啟連結';
+
+  @override
+  String get settings_blocked_empty => '你還沒有封鎖任何人';
+
+  @override
+  String get account_delete_title => '確定刪除帳號？';
+
+  @override
+  String get account_delete_body =>
+      '3 天內重新登入可以撤銷；3 天後你的資料、寵物和小屋會被抹除，無法恢復。你自己的小屋會解散。';
+
+  @override
+  String get account_delete_confirm => '刪除';
+
+  @override
+  String get account_think_again => '再想想';
+
+  @override
+  String get account_too_often => '操作太頻繁了，請稍後再試';
+
+  @override
+  String get account_deleted_notice => '帳號已申請刪除，3 天內重新登入可以撤銷';
+
+  @override
+  String get account_gone_notice => '帳號已停用或已申請刪除';
+
+  @override
+  String get account_erased_notice => '帳號已刪除';
+
+  @override
+  String get account_comeback_title => '是否回心轉意啦？';
+
+  @override
+  String account_comeback_left(int days, int hours) {
+    return '帳號還剩 $days 天 $hours 小時 會被刪除';
+  }
+
+  @override
+  String get account_comeback_under_hour => '帳號不到 1 小時後會被刪除';
+
+  @override
+  String get account_comeback_due => '已到刪除時間';
+
+  @override
+  String get account_restore => '回心轉意';
+
+  @override
+  String get account_leave => '真的要放手離開了嗎？';
+
+  @override
+  String get account_leave_confirm => '確定離開嗎？3 天期滿後帳號會被刪除。';
+
+  @override
+  String get account_welcome_back => '歡迎回來';
+
+  @override
+  String get room_leaving => '即將離開';
+
+  @override
+  String get chat_sender_deleted => '已註銷用戶';
+
+  @override
+  String get share_card_expired => '這張碼已失效';
+
+  @override
+  String get share_pals => '已經住進來的小夥伴';
+
+  @override
+  String share_slots_left(int n) {
+    return '還空著 $n 個位置';
+  }
+
+  @override
+  String share_room_count_left(int count, int capacity, int n) {
+    return '$count/$capacity · 還差 $n 個位置';
+  }
+
+  @override
+  String login_consent_both(String terms, String privacy) {
+    return '登入即表示同意$terms$privacy';
+  }
+
+  @override
+  String login_consent_one(String doc) {
+    return '登入即表示同意$doc';
+  }
+
+  @override
+  String get login_terms_link => '《用戶協議》';
+
+  @override
+  String get login_privacy_link => '《隱私政策》';
 }

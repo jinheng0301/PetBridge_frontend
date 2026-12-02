@@ -18,6 +18,7 @@ MemberInfo _$MemberInfoFromJson(Map<String, dynamic> json) {
     petType: json['pet_type'] as String?,
     seatNo: MemberInfo._read_seatNo(json['seat_no']),
     role: MemberInfo._read_role(json['role']),
+    leavingAt: MemberInfo._read_leavingAt(json['leaving_at']),
     additionalProperties:
         MemberInfo._extras(json, 'additionalProperties') == null
         ? const {}
@@ -34,4 +35,5 @@ Map<String, dynamic> _$MemberInfoToJson(MemberInfo instance) =>
       'pet_type': instance.petType,
       'seat_no': ?MemberInfo._write_seatNo(instance.seatNo),
       'role': ?MemberInfo._write_role(instance.role),
+      'leaving_at': ?MemberInfo._write_leavingAt(instance.leavingAt),
     };

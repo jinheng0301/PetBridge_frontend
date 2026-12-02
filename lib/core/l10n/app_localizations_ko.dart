@@ -758,4 +758,223 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get decor_name_wind_chime => '풍경';
+
+  @override
+  String get err_BLOCK_LIMIT => '차단할 수 있는 인원이 가득 찼어요. 먼저 일부 차단을 해제해 주세요.';
+
+  @override
+  String get safety_report => '신고';
+
+  @override
+  String get safety_report_message => '이 메시지 신고';
+
+  @override
+  String get safety_block => '차단';
+
+  @override
+  String get safety_unblock => '차단 해제';
+
+  @override
+  String safety_block_confirm_title(String name) {
+    return '$name님을 차단할까요?';
+  }
+
+  @override
+  String get safety_block_confirm_body =>
+      '서로의 메시지를 받지 않게 되고, 상대방에게는 알리지 않아요. 같은 오두막에는 그대로 있어요.';
+
+  @override
+  String get safety_blocked_toast => '차단했어요';
+
+  @override
+  String get safety_unblocked_toast => '차단을 해제했어요';
+
+  @override
+  String get safety_undo => '실행 취소';
+
+  @override
+  String safety_report_title(String name) {
+    return '$name님 신고';
+  }
+
+  @override
+  String get safety_report_with_message => '(이 메시지 첨부)';
+
+  @override
+  String get safety_someone => '이 사용자';
+
+  @override
+  String get safety_reason_harassment => '괴롭힘';
+
+  @override
+  String get safety_reason_spam => '광고 또는 사기';
+
+  @override
+  String get safety_reason_sexual => '음란물';
+
+  @override
+  String get safety_reason_self_harm => '자해';
+
+  @override
+  String get safety_reason_minor_safety => '미성년자 안전';
+
+  @override
+  String get safety_reason_other => '기타';
+
+  @override
+  String get safety_note_hint => '추가 설명 (선택)';
+
+  @override
+  String get safety_submit => '제출';
+
+  @override
+  String get safety_report_done_title => '신고가 접수되었어요';
+
+  @override
+  String get safety_report_done_ask =>
+      '빠르게 확인할게요. 함께 차단할까요? 차단하면 서로의 메시지를 받지 않게 되고, 상대방에게는 알리지 않아요.';
+
+  @override
+  String get safety_report_done_body => '빠르게 확인할게요.';
+
+  @override
+  String get safety_not_now => '나중에';
+
+  @override
+  String get safety_report_daily_limit =>
+      '오늘 신고할 수 있는 횟수를 모두 사용했어요. 내일 다시 시도해 주세요.';
+
+  @override
+  String get safety_blocked_bar => '차단한 상대예요. 서로의 메시지를 받지 않아요.';
+
+  @override
+  String get safety_blocked_preview => '차단됨';
+
+  @override
+  String get settings_group_language => '언어';
+
+  @override
+  String get settings_ui_language => '앱 언어';
+
+  @override
+  String get settings_native_language => '모국어';
+
+  @override
+  String get settings_coming_soon => '곧 열려요';
+
+  @override
+  String get settings_group_safety => '안전 및 개인정보';
+
+  @override
+  String get settings_blocked_list => '차단 목록';
+
+  @override
+  String get settings_privacy => '개인정보 처리방침';
+
+  @override
+  String get settings_terms => '이용약관';
+
+  @override
+  String get settings_group_account => '계정';
+
+  @override
+  String get settings_logout_confirm => '로그아웃할까요?';
+
+  @override
+  String get settings_delete_account => '계정 삭제';
+
+  @override
+  String get settings_link_failed => '링크를 열 수 없어요';
+
+  @override
+  String get settings_blocked_empty => '차단한 사람이 없어요';
+
+  @override
+  String get account_delete_title => '계정을 삭제할까요?';
+
+  @override
+  String get account_delete_body =>
+      '3일 안에 다시 로그인하면 취소할 수 있어요. 3일이 지나면 프로필, 펫, 오두막이 완전히 지워지고 되돌릴 수 없어요. 내 오두막은 해산돼요.';
+
+  @override
+  String get account_delete_confirm => '삭제';
+
+  @override
+  String get account_think_again => '다시 생각할게요';
+
+  @override
+  String get account_too_often => '너무 자주 시도했어요. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get account_deleted_notice => '계정 삭제를 신청했어요. 3일 안에 로그인하면 취소할 수 있어요.';
+
+  @override
+  String get account_gone_notice => '이 계정은 정지되었거나 삭제가 신청되었어요.';
+
+  @override
+  String get account_erased_notice => '계정이 삭제되었어요.';
+
+  @override
+  String get account_comeback_title => '마음이 바뀌었나요?';
+
+  @override
+  String account_comeback_left(int days, int hours) {
+    return '$days일 $hours시간 후에 계정이 삭제돼요';
+  }
+
+  @override
+  String get account_comeback_under_hour => '1시간 안에 계정이 삭제돼요';
+
+  @override
+  String get account_comeback_due => '삭제 시간이 지났어요';
+
+  @override
+  String get account_restore => '남을래요';
+
+  @override
+  String get account_leave => '정말 떠날 건가요?';
+
+  @override
+  String get account_leave_confirm => '정말 떠날까요? 3일이 지나면 계정이 삭제돼요.';
+
+  @override
+  String get account_welcome_back => '다시 오신 걸 환영해요';
+
+  @override
+  String get room_leaving => '곧 떠나요';
+
+  @override
+  String get chat_sender_deleted => '탈퇴한 사용자';
+
+  @override
+  String get share_card_expired => '이 코드는 더 이상 쓸 수 없어요';
+
+  @override
+  String get share_pals => '이미 들어온 친구들';
+
+  @override
+  String share_slots_left(int n) {
+    return '$n자리가 비어 있어요';
+  }
+
+  @override
+  String share_room_count_left(int count, int capacity, int n) {
+    return '$count/$capacity · $n자리 남음';
+  }
+
+  @override
+  String login_consent_both(String terms, String privacy) {
+    return '로그인하면 $terms 및 $privacy에 동의하게 돼요';
+  }
+
+  @override
+  String login_consent_one(String doc) {
+    return '로그인하면 $doc에 동의하게 돼요';
+  }
+
+  @override
+  String get login_terms_link => '이용약관';
+
+  @override
+  String get login_privacy_link => '개인정보 처리방침';
 }

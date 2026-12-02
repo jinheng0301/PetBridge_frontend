@@ -38,6 +38,15 @@ class const MemberInfo({
   )
   required final MemberInfoRole role,
 
+  /// Set while this member is in the deletion grace period: show "leaving soon".
+  @JsonKey(
+    name: "leaving_at",
+    includeIfNull: false,
+    fromJson: MemberInfo._read_leavingAt,
+    toJson: MemberInfo._write_leavingAt,
+  )
+  final DateTime? leavingAt,
+
   @JsonKey(
     readValue: MemberInfo._extras,
     fromJson: MemberInfo._readExtras,
@@ -51,6 +60,7 @@ class const MemberInfo({
     "pet_type",
     "seat_no",
     "role",
+    "leaving_at",
   };
 
   factory MemberInfo.fromJson(Map<String, Object?> json) =>
@@ -61,6 +71,10 @@ class const MemberInfo({
   static MemberInfoRole _read_role(Object? value) =>
       MemberInfoRole.fromJson(value);
   static Object? _write_role(MemberInfoRole value) => value.toJson();
+  static DateTime? _read_leavingAt(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
+  static Object? _write_leavingAt(DateTime? value) =>
+      value?.toUtc().toIso8601String();
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
       if (!_knownKeys.contains(entry.key)) entry.key as String: entry.value,

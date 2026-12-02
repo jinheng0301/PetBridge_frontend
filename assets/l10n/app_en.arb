@@ -1080,5 +1080,320 @@
   "decor_name_wind_chime": "Wind chime",
   "@decor_name_wind_chime": {
     "description": "Name of the wind_chime decoration."
+  },
+  "err_BLOCK_LIMIT": "You've blocked the maximum number of people. Unblock some first.",
+  "@err_BLOCK_LIMIT": {
+    "description": "409 BLOCK_LIMIT: 500 people already blocked."
+  },
+  "safety_report": "Report",
+  "@safety_report": {
+    "description": "Menu row: report this person."
+  },
+  "safety_report_message": "Report this message",
+  "@safety_report_message": {
+    "description": "Menu row: report the long-pressed message."
+  },
+  "safety_block": "Block",
+  "@safety_block": {
+    "description": "Menu row: block this person."
+  },
+  "safety_unblock": "Unblock",
+  "@safety_unblock": {
+    "description": "Menu row or button: unblock."
+  },
+  "safety_block_confirm_title": "Block {name}?",
+  "@safety_block_confirm_title": {
+    "description": "Confirm dialog title before blocking.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "safety_block_confirm_body": "You won't get each other's messages, and they won't be told. You stay in the same house.",
+  "@safety_block_confirm_body": {
+    "description": "Confirm dialog body before blocking."
+  },
+  "safety_blocked_toast": "Blocked",
+  "@safety_blocked_toast": {
+    "description": "Snack bar after blocking."
+  },
+  "safety_unblocked_toast": "Unblocked",
+  "@safety_unblocked_toast": {
+    "description": "Snack bar after unblocking."
+  },
+  "safety_undo": "Undo",
+  "@safety_undo": {
+    "description": "Snack bar action that undoes an unblock."
+  },
+  "safety_report_title": "Report {name}",
+  "@safety_report_title": {
+    "description": "Report page header.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "safety_report_with_message": "(with this message)",
+  "@safety_report_with_message": {
+    "description": "Shown under the report header when a message is attached."
+  },
+  "safety_someone": "this user",
+  "@safety_someone": {
+    "description": "Name used in the report header when the person is unknown."
+  },
+  "safety_reason_harassment": "Harassment",
+  "@safety_reason_harassment": {
+    "description": "Report reason harassment."
+  },
+  "safety_reason_spam": "Spam or scam",
+  "@safety_reason_spam": {
+    "description": "Report reason spam."
+  },
+  "safety_reason_sexual": "Sexual content",
+  "@safety_reason_sexual": {
+    "description": "Report reason sexual."
+  },
+  "safety_reason_self_harm": "Self-harm",
+  "@safety_reason_self_harm": {
+    "description": "Report reason self_harm."
+  },
+  "safety_reason_minor_safety": "Child safety",
+  "@safety_reason_minor_safety": {
+    "description": "Report reason minor_safety."
+  },
+  "safety_reason_other": "Other",
+  "@safety_reason_other": {
+    "description": "Report reason other."
+  },
+  "safety_note_hint": "Anything else? (optional)",
+  "@safety_note_hint": {
+    "description": "Hint of the optional report note."
+  },
+  "safety_submit": "Submit",
+  "@safety_submit": {
+    "description": "Report submit button."
+  },
+  "safety_report_done_title": "Report received",
+  "@safety_report_done_title": {
+    "description": "Dialog title after a report."
+  },
+  "safety_report_done_ask": "We'll look into it soon. Block them too? You won't get each other's messages, and they won't be told.",
+  "@safety_report_done_ask": {
+    "description": "Dialog body after a report, offering to block."
+  },
+  "safety_report_done_body": "We'll look into it soon.",
+  "@safety_report_done_body": {
+    "description": "Dialog body after reporting someone already blocked."
+  },
+  "safety_not_now": "Not now",
+  "@safety_not_now": {
+    "description": "Declines blocking after a report."
+  },
+  "safety_report_daily_limit": "You've reached today's report limit. Try again tomorrow.",
+  "@safety_report_daily_limit": {
+    "description": "429 on POST /reports."
+  },
+  "safety_blocked_bar": "You blocked them. Neither of you gets the other's messages.",
+  "@safety_blocked_bar": {
+    "description": "Replaces the DM input while the peer is blocked."
+  },
+  "safety_blocked_preview": "Blocked",
+  "@safety_blocked_preview": {
+    "description": "Conversation list preview for a blocked person."
+  },
+  "settings_group_language": "Language",
+  "@settings_group_language": {
+    "description": "Settings group."
+  },
+  "settings_ui_language": "App language",
+  "@settings_ui_language": {
+    "description": "Settings row."
+  },
+  "settings_native_language": "Native language",
+  "@settings_native_language": {
+    "description": "Settings row (read only for now)."
+  },
+  "settings_coming_soon": "Coming soon",
+  "@settings_coming_soon": {
+    "description": "Grey note on the native language row."
+  },
+  "settings_group_safety": "Safety & privacy",
+  "@settings_group_safety": {
+    "description": "Settings group."
+  },
+  "settings_blocked_list": "Blocked users",
+  "@settings_blocked_list": {
+    "description": "Settings row and page title."
+  },
+  "settings_privacy": "Privacy policy",
+  "@settings_privacy": {
+    "description": "Settings row."
+  },
+  "settings_terms": "Terms of service",
+  "@settings_terms": {
+    "description": "Settings row."
+  },
+  "settings_group_account": "Account",
+  "@settings_group_account": {
+    "description": "Settings group."
+  },
+  "settings_logout_confirm": "Log out?",
+  "@settings_logout_confirm": {
+    "description": "Logout confirm dialog title."
+  },
+  "settings_delete_account": "Delete account",
+  "@settings_delete_account": {
+    "description": "Settings row (red)."
+  },
+  "settings_link_failed": "Couldn't open the link",
+  "@settings_link_failed": {
+    "description": "Snack bar when an external link fails."
+  },
+  "settings_blocked_empty": "You haven't blocked anyone",
+  "@settings_blocked_empty": {
+    "description": "Empty block list."
+  },
+  "account_delete_title": "Delete your account?",
+  "@account_delete_title": {
+    "description": "Delete account dialog title."
+  },
+  "account_delete_body": "Log in again within 3 days to undo. After that your profile, pet and house are erased for good, and your own house is closed.",
+  "@account_delete_body": {
+    "description": "Delete account dialog body."
+  },
+  "account_delete_confirm": "Delete",
+  "@account_delete_confirm": {
+    "description": "Red confirm button."
+  },
+  "account_think_again": "Not yet",
+  "@account_think_again": {
+    "description": "Cancels account deletion."
+  },
+  "account_too_often": "Too many tries. Please try again later.",
+  "@account_too_often": {
+    "description": "429 on DELETE /me or POST /me/restore."
+  },
+  "account_deleted_notice": "Your account is set to be deleted. Log in within 3 days to undo.",
+  "@account_deleted_notice": {
+    "description": "Login page notice after deletion was requested."
+  },
+  "account_gone_notice": "This account is disabled or set to be deleted.",
+  "@account_gone_notice": {
+    "description": "Login page notice after a 4403 close."
+  },
+  "account_erased_notice": "Your account has been deleted.",
+  "@account_erased_notice": {
+    "description": "Login page notice when restore came too late."
+  },
+  "account_comeback_title": "Changed your mind?",
+  "@account_comeback_title": {
+    "description": "Come-back page title."
+  },
+  "account_comeback_left": "Your account will be deleted in {days} d {hours} h",
+  "@account_comeback_left": {
+    "description": "Come-back countdown.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "account_comeback_under_hour": "Your account will be deleted in under an hour",
+  "@account_comeback_under_hour": {
+    "description": "Come-back countdown under an hour."
+  },
+  "account_comeback_due": "The deletion time has passed",
+  "@account_comeback_due": {
+    "description": "Come-back countdown at zero."
+  },
+  "account_restore": "I'm staying",
+  "@account_restore": {
+    "description": "Come-back primary button."
+  },
+  "account_leave": "Really letting go?",
+  "@account_leave": {
+    "description": "Come-back secondary button."
+  },
+  "account_leave_confirm": "Leave now? The account is deleted when the 3 days are up.",
+  "@account_leave_confirm": {
+    "description": "Confirm before leaving the come-back page."
+  },
+  "account_welcome_back": "Welcome back",
+  "@account_welcome_back": {
+    "description": "Snack bar after a restore."
+  },
+  "room_leaving": "leaving soon",
+  "@room_leaving": {
+    "description": "Nameplate tag for a member in the deletion grace period."
+  },
+  "chat_sender_deleted": "Deleted user",
+  "@chat_sender_deleted": {
+    "description": "Name of a sender whose account was erased (TRD 11.7)."
+  },
+  "share_card_expired": "This code no longer works",
+  "@share_card_expired": {
+    "description": "Share page when the code is not usable."
+  },
+  "share_pals": "Already moved in",
+  "@share_pals": {
+    "description": "Poster caption under the roommates row."
+  },
+  "share_slots_left": "{n} spots still open",
+  "@share_slots_left": {
+    "description": "Poster caption when nobody else is in.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "share_room_count_left": "{count}/{capacity} · {n} spots left",
+  "@share_room_count_left": {
+    "description": "Poster room fill.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "login_consent_both": "By logging in you agree to the {terms} and {privacy}",
+  "@login_consent_both": {
+    "description": "Login consent line with both links; the placeholders are the link texts.",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "login_consent_one": "By logging in you agree to the {doc}",
+  "@login_consent_one": {
+    "description": "Login consent line with one link.",
+    "placeholders": {
+      "doc": {
+        "type": "String"
+      }
+    }
+  },
+  "login_terms_link": "Terms of Service",
+  "@login_terms_link": {
+    "description": "Link text in the consent line."
+  },
+  "login_privacy_link": "Privacy Policy",
+  "@login_privacy_link": {
+    "description": "Link text in the consent line."
   }
 }

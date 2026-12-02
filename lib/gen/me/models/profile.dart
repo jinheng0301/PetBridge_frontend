@@ -2,6 +2,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../auth/models/account_state.dart';
 import 'profile_age_band.dart';
 import 'profile_native_lang.dart';
 
@@ -44,6 +45,25 @@ class const Profile({
   @JsonKey(required: true, disallowNullValue: true)
   required final bool onboarded,
 
+  /// pending_deletion: the account asked to be deleted; only GET /me, DELETE /me, POST /me/restore, GET /me/export, refresh and logout work.
+  @JsonKey(
+    name: "account_state",
+    required: true,
+    disallowNullValue: true,
+    fromJson: Profile._read_accountState,
+    toJson: Profile._write_accountState,
+  )
+  required final AccountState accountState,
+
+  /// Set while pending_deletion.
+  @JsonKey(
+    name: "delete_after",
+    required: true,
+    fromJson: Profile._read_deleteAfter,
+    toJson: Profile._write_deleteAfter,
+  )
+  required final DateTime? deleteAfter,
+
   @JsonKey(
     readValue: Profile._extras,
     fromJson: Profile._readExtras,
@@ -60,6 +80,8 @@ class const Profile({
     "age_band",
     "tz",
     "onboarded",
+    "account_state",
+    "delete_after",
   };
 
   factory Profile.fromJson(Map<String, Object?> json) =>
@@ -71,6 +93,13 @@ class const Profile({
   static ProfileAgeBand? _read_ageBand(Object? value) =>
       value == null ? null : ProfileAgeBand.fromJson(value);
   static Object? _write_ageBand(ProfileAgeBand? value) => value?.toJson();
+  static AccountState _read_accountState(Object? value) =>
+      AccountState.fromJson(value);
+  static Object? _write_accountState(AccountState value) => value.toJson();
+  static DateTime? _read_deleteAfter(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
+  static Object? _write_deleteAfter(DateTime? value) =>
+      value?.toUtc().toIso8601String();
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
       if (!_knownKeys.contains(entry.key)) entry.key as String: entry.value,

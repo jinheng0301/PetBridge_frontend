@@ -6,6 +6,8 @@ void main() {
     final profile = Profile.fromJson(const {
       'id': '6f1c2a9e-3b7d-4c1e-9a2f-1d2e3f4a5b6c',
       'onboarded': true,
+      'account_state': 'active',
+      'delete_after': null,
       'nickname': 'Aki',
       'mbti': 'ENFP',
       'pet_type': 'happy_shiba',
@@ -28,6 +30,8 @@ void main() {
       'age_band': null,
       'tz': null,
       'onboarded': false,
+      'account_state': 'active',
+      'delete_after': null,
     });
 
     expect(profile.onboarded, isFalse);
@@ -129,5 +133,32 @@ void main() {
 
     expect(page.items, isEmpty);
     expect(page.hasMore, isFalse);
+  });
+  test('Profile decodes an account pending deletion', () {
+    final profile = Profile.fromJson(const {
+      'id': '6f1c2a9e-3b7d-4c1e-9a2f-1d2e3f4a5b6c',
+      'onboarded': true,
+      'account_state': 'pending_deletion',
+      'delete_after': '2026-12-05T00:00:00Z',
+    });
+
+    expect(profile.accountState, AccountState.pendingDeletion);
+    expect(profile.deleteAfter, DateTime.utc(2026, 12, 5));
+  });
+
+  test('ShareCard decodes the poster data', () {
+    final card = ShareCard.fromJson(const {
+      'code': '98NX5RW3',
+      'status': 'used',
+      'expires_at': '2026-12-09T00:00:00Z',
+      'pet_type': 'happy_shiba',
+      'member_count': 3,
+      'capacity': 5,
+      'member_pets': ['happy_shiba', 'lone_leopard'],
+    });
+
+    expect(card.status, ShareCardStatus.used);
+    expect(card.memberPets, ['happy_shiba', 'lone_leopard']);
+    expect(card.capacity, 5);
   });
 }

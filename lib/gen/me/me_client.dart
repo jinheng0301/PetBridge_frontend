@@ -10,6 +10,7 @@ import 'package:retrofit/retrofit.dart'
         Extras,
         CancelRequest,
         GET,
+        DELETE,
         POST,
         ParseErrorLogger,
         Body,
@@ -17,8 +18,11 @@ import 'package:retrofit/retrofit.dart'
 
 import 'models/complete_onboarding_response200.dart'
     show CompleteOnboardingResponse200;
+import 'models/delete_me_response200.dart' show DeleteMeResponse200;
+import 'models/export.dart' show Export;
 import 'models/get_me_response200.dart' show GetMeResponse200;
 import 'models/onboarding_request.dart' show OnboardingRequest;
+import 'models/restore_me_response200.dart' show RestoreMeResponse200;
 
 part 'me_client.g.dart';
 
@@ -62,9 +66,162 @@ abstract class MeClient {
 
   /// Current user
   ///
-  /// Use `onboarded` to decide whether to show the onboarding flow.
+  /// Use `onboarded` to decide whether to show the onboarding flow. An account in its deletion grace period also gets its profile here, with account_state = pending_deletion and delete_after: show the "come back?" page.
   @GET('/api/v1/me')
   Future<GetMeResponse200> getMe({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+  });
+  Future<DeleteMeResponse200> _deleteMeWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return DeleteMeResponse200.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Delete the account (3-day grace period)
+  ///
+  /// Starts a 72-hour grace period: every refresh token is revoked and every device registration removed at once, and the caller's roommates are told. Logging in again within the grace period lets the user restore the account (POST /me/restore); after it the account leaves every room, its own room is dissolved and closed, and the profile is erased. A repeat returns the same delete_after. Clear all local data and go back to the login page afterwards. DELETE /me and POST /me/restore together are limited to 5 an hour per user (429 RATE_LIMITED, no reason).
+  @DELETE('/api/v1/me')
+  Future<DeleteMeResponse200> deleteMe({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+  });
+  Future<RestoreMeResponse200> _restoreMeWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/restore",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return RestoreMeResponse200.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Cancel the account deletion
+  ///
+  /// Ends the grace period; rooms, seats, energy and decorations are as they were. Idempotent on an active account. After delete_after it is too late: 403 ACCOUNT_DISABLED (the account is finished on the spot; logging in again creates a new account). Register the device again (PUT /devices/current) afterwards. Shares DELETE /me's limit of 5 an hour per user (429 RATE_LIMITED, no reason).
+  @POST('/api/v1/me/restore')
+  Future<RestoreMeResponse200> restoreMe({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+  });
+  Future<Export> _exportMeWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/export",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return Export.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Download my data
+  ///
+  /// The user's own data as one JSON file (B8a): profile, rooms, past memberships, codes, check-ins, blocks, reports, devices, letters sent (also those in rooms left and those taken down by moderation, marked removed) and letters received as the app shows them (rooms the user still sits in only). Not wrapped in data. Works during the deletion grace period. 3 per user per hour (429 RATE_LIMITED, details.reason = export_hourly). At most 3 exports run at once across the service; beyond that 503 NOT_READY at once, which does not count toward the hourly limit. The file is streamed: if it fails part way the connection is cut: a transfer error, or a body that does not parse as one JSON value, means the export is incomplete and the client must retry (the last character proves nothing).
+  @GET('/api/v1/me/export')
+  Future<Export> exportMe({
     @Extras()
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -169,6 +326,96 @@ class _MeClientWithOptions extends _MeClient {
     return options == null
         ? super.getMe(extra: extra, cancelToken: cancelToken, options: options)
         : _getMeWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+          );
+  }
+
+  @override
+  Future<DeleteMeResponse200> deleteMe({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) {
+    return options == null
+        ? super.deleteMe(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+          )
+        : _deleteMeWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+          );
+  }
+
+  @override
+  Future<RestoreMeResponse200> restoreMe({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) {
+    return options == null
+        ? super.restoreMe(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+          )
+        : _restoreMeWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+          );
+  }
+
+  @override
+  Future<Export> exportMe({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) {
+    return options == null
+        ? super.exportMe(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+          )
+        : _exportMeWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

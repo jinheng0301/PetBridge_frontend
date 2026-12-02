@@ -756,4 +756,222 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get decor_name_wind_chime => '風鈴';
+
+  @override
+  String get err_BLOCK_LIMIT => 'ブロックできる人数の上限に達しました。先に一部のブロックを解除してください。';
+
+  @override
+  String get safety_report => '通報';
+
+  @override
+  String get safety_report_message => 'このメッセージを通報';
+
+  @override
+  String get safety_block => 'ブロック';
+
+  @override
+  String get safety_unblock => 'ブロック解除';
+
+  @override
+  String safety_block_confirm_title(String name) {
+    return '$nameさんをブロックしますか？';
+  }
+
+  @override
+  String get safety_block_confirm_body =>
+      'お互いのメッセージが届かなくなります。相手には通知されません。同じ小屋にはそのままいられます。';
+
+  @override
+  String get safety_blocked_toast => 'ブロックしました';
+
+  @override
+  String get safety_unblocked_toast => 'ブロックを解除しました';
+
+  @override
+  String get safety_undo => '元に戻す';
+
+  @override
+  String safety_report_title(String name) {
+    return '$nameさんを通報';
+  }
+
+  @override
+  String get safety_report_with_message => '（このメッセージを添付）';
+
+  @override
+  String get safety_someone => 'このユーザー';
+
+  @override
+  String get safety_reason_harassment => '嫌がらせ';
+
+  @override
+  String get safety_reason_spam => '宣伝・詐欺';
+
+  @override
+  String get safety_reason_sexual => '性的な内容';
+
+  @override
+  String get safety_reason_self_harm => '自傷行為';
+
+  @override
+  String get safety_reason_minor_safety => '未成年者の安全';
+
+  @override
+  String get safety_reason_other => 'その他';
+
+  @override
+  String get safety_note_hint => '補足説明（任意）';
+
+  @override
+  String get safety_submit => '送信';
+
+  @override
+  String get safety_report_done_title => '通報を受け付けました';
+
+  @override
+  String get safety_report_done_ask =>
+      'できるだけ早く対応します。あわせてブロックしますか？ブロックするとお互いのメッセージが届かなくなり、相手には通知されません。';
+
+  @override
+  String get safety_report_done_body => 'できるだけ早く対応します。';
+
+  @override
+  String get safety_not_now => '今はしない';
+
+  @override
+  String get safety_report_daily_limit => '今日の通報回数の上限に達しました。明日もう一度お試しください。';
+
+  @override
+  String get safety_blocked_bar => 'ブロック中のため、お互いのメッセージは届きません';
+
+  @override
+  String get safety_blocked_preview => 'ブロック中';
+
+  @override
+  String get settings_group_language => '言語';
+
+  @override
+  String get settings_ui_language => '表示言語';
+
+  @override
+  String get settings_native_language => '母語';
+
+  @override
+  String get settings_coming_soon => '近日公開';
+
+  @override
+  String get settings_group_safety => '安全とプライバシー';
+
+  @override
+  String get settings_blocked_list => 'ブロックリスト';
+
+  @override
+  String get settings_privacy => 'プライバシーポリシー';
+
+  @override
+  String get settings_terms => '利用規約';
+
+  @override
+  String get settings_group_account => 'アカウント';
+
+  @override
+  String get settings_logout_confirm => 'ログアウトしますか？';
+
+  @override
+  String get settings_delete_account => 'アカウントを削除';
+
+  @override
+  String get settings_link_failed => 'リンクを開けませんでした';
+
+  @override
+  String get settings_blocked_empty => 'ブロックしている人はいません';
+
+  @override
+  String get account_delete_title => 'アカウントを削除しますか？';
+
+  @override
+  String get account_delete_body =>
+      '3日以内にもう一度ログインすれば取り消せます。3日を過ぎるとプロフィール、ペット、小屋は完全に消去され、元に戻せません。あなたの小屋は解散します。';
+
+  @override
+  String get account_delete_confirm => '削除';
+
+  @override
+  String get account_think_again => 'やめておく';
+
+  @override
+  String get account_too_often => '操作が多すぎます。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get account_deleted_notice => 'アカウントの削除を申請しました。3日以内にログインすれば取り消せます。';
+
+  @override
+  String get account_gone_notice => 'このアカウントは無効になっているか、削除が申請されています。';
+
+  @override
+  String get account_erased_notice => 'アカウントは削除されました。';
+
+  @override
+  String get account_comeback_title => '考え直してくれた？';
+
+  @override
+  String account_comeback_left(int days, int hours) {
+    return 'アカウントはあと $days 日 $hours 時間で削除されます';
+  }
+
+  @override
+  String get account_comeback_under_hour => 'アカウントは1時間以内に削除されます';
+
+  @override
+  String get account_comeback_due => '削除の時刻を過ぎました';
+
+  @override
+  String get account_restore => 'やっぱり残る';
+
+  @override
+  String get account_leave => '本当にお別れする？';
+
+  @override
+  String get account_leave_confirm => '本当にログアウトしますか？3日が過ぎるとアカウントは削除されます。';
+
+  @override
+  String get account_welcome_back => 'おかえりなさい';
+
+  @override
+  String get room_leaving => 'まもなく退出';
+
+  @override
+  String get chat_sender_deleted => '退会したユーザー';
+
+  @override
+  String get share_card_expired => 'このコードはもう使えません';
+
+  @override
+  String get share_pals => 'もう住んでいるなかま';
+
+  @override
+  String share_slots_left(int n) {
+    return 'あと $n 人分空いています';
+  }
+
+  @override
+  String share_room_count_left(int count, int capacity, int n) {
+    return '$count/$capacity · あと $n 人';
+  }
+
+  @override
+  String login_consent_both(String terms, String privacy) {
+    return 'ログインすると$termsと$privacyに同意したものとみなされます';
+  }
+
+  @override
+  String login_consent_one(String doc) {
+    return 'ログインすると$docに同意したものとみなされます';
+  }
+
+  @override
+  String get login_terms_link => '利用規約';
+
+  @override
+  String get login_privacy_link => 'プライバシーポリシー';
 }
