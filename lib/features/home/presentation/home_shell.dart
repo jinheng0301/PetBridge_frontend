@@ -9,6 +9,7 @@ import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/chat/application/unread.dart';
 import 'package:petbridge/features/invite/application/codes_provider.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
+import 'package:petbridge/features/safety/application/blocks.dart';
 
 /// Bottom navigation for the four home tabs: room, chat, backpack, me.
 /// Also reloads the codes whenever the app comes back to the foreground;
@@ -31,7 +32,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _refreshCodes);
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
     // The coordinator is rebuilt per session: follow the current one.
     ref.listenManual(
       realtimeCoordinatorProvider,
@@ -65,6 +66,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _lifecycle.dispose();
     unawaited(_kicks?.cancel());
     super.dispose();
+  }
+
+  void _onResume() {
+    unawaited(_refreshCodes());
+    ref.read(blocksProvider.notifier).reloadIfFailed();
   }
 
   Future<void> _refreshCodes() async {

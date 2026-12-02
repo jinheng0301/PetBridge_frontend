@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:petbridge/app/app.dart';
 import 'package:petbridge/app/router/app_router.dart';
 import 'package:petbridge/app/router/routes.dart';
+import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
@@ -24,6 +25,8 @@ import 'package:petbridge/features/pet/presentation/pet_view.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
+import 'package:petbridge/features/safety/application/blocks.dart';
+import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -120,10 +123,9 @@ void main() {
 
     expect(find.byType(MeTab), findsOneWidget);
     expect(find.text('Aki'), findsOneWidget);
-    expect(find.text('ENFP'), findsOneWidget);
     expect(find.byType(PetView), findsOneWidget);
-    // The drawn pet has no text; the name is in the "Pet" row.
-    expect(find.text(en.pet_happy_shiba_name), findsOneWidget);
+    // The drawn pet has no text; MBTI and pet name share the header line.
+    expect(find.text('ENFP · ${en.pet_happy_shiba_name}'), findsOneWidget);
   });
 
   testWidgets('logout returns to login', (tester) async {
@@ -132,6 +134,14 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(en.common_logout));
+    await tester.pumpAndSettle();
+    // Settings ask before logging out.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(en.common_logout),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(session.calls, ['logout']);
@@ -153,6 +163,33 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => rooms.listMine()).called(1);
+  });
+
+  testWidgets('reloads a block list that failed to load on resume', (
+    tester,
+  ) async {
+    final safety = _FailingSafety();
+    await pumpHome(
+      tester,
+      overrides: [safetyRepositoryProvider.overrideWithValue(safety)],
+    );
+    final c = ProviderScope.containerOf(tester.element(find.byType(HomeShell)))
+      ..listen(blocksProvider, (_, _) {});
+    await tester.pumpAndSettle();
+    expect(c.read(blocksProvider).hasError, isTrue);
+
+    safety.fail = false;
+    const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+
+    expect(c.read(isBlockedProvider('a')), isTrue);
   });
 
   testWidgets('refreshes codes on resume', (tester) async {
@@ -263,3 +300,17 @@ void main() {
 }
 
 class MockCoordinator extends Mock implements RealtimeCoordinator;
+
+class _FailingSafety extends FakeSafetyRepository {
+  new() {
+    blocked.add(BlockedPerson(userId: 'a', blockedAt: DateTime.utc(2026, 12)));
+  }
+
+  bool fail = true;
+
+  @override
+  Future<List<BlockedPerson>> listBlocks() async {
+    if (fail) throw const AppFailure('NETWORK');
+    return await super.listBlocks();
+  }
+}
