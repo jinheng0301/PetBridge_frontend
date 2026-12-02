@@ -18,7 +18,12 @@ import 'package:petbridge/features/chat/presentation/widgets/polish_toggle.dart'
 import 'package:petbridge/features/chat/presentation/widgets/send_notices.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
+import 'package:petbridge/features/room/presentation/leaving_tag.dart';
 import 'package:petbridge/features/room/presentation/room_member_name.dart';
+import 'package:petbridge/features/safety/application/blocks.dart';
+import 'package:petbridge/features/safety/presentation/blocked_bar.dart';
+import 'package:petbridge/features/safety/presentation/person_sheet.dart';
+import 'package:petbridge/features/safety/presentation/safety_actions.dart';
 
 /// Direct messages with [peerId] in [roomId] (spec 6.4): their messages
 /// as courier cards on the left, the user's own as bubbles on the right.
@@ -51,6 +56,13 @@ class _DmView extends ConsumerStatefulWidget {
 }
 
 class _DmViewState extends ConsumerState<_DmView> {
+  @override
+  void initState() {
+    super.initState();
+    // A block list that failed to load is tried again when a DM opens.
+    ref.read(blocksProvider.notifier).reloadIfFailed();
+  }
+
   /// The peer as last seen, so the name stays once they have left.
   LiveMember? _lastPeer;
 
@@ -95,6 +107,11 @@ class _DmViewState extends ConsumerState<_DmView> {
           name: senderName(l, message, names),
           deliver: deliver,
           onPolish: sync == null ? null : () => sync.polish(message),
+          onLongPress: () => _safety(
+            context,
+            senderName(l, message, names),
+            messageId: message.id,
+          ),
         ),
         UnsentEntry(:final item) => OwnBubble(
           entry: entry,
@@ -103,6 +120,42 @@ class _DmViewState extends ConsumerState<_DmView> {
         ),
         SentEntry() => OwnBubble(entry: entry),
       },
+    );
+  }
+
+  /// Report or block the peer, about [messageId] when set.
+  Future<void> _safety(
+    BuildContext context,
+    String name, {
+    String? messageId,
+  }) async {
+    final c = widget.conversation;
+    final action = await showPersonSheet(
+      context,
+      title: name,
+      blocked: ref.read(isBlockedProvider(c.peerId)),
+      forMessage: messageId != null,
+    );
+    if (action == null || !context.mounted) return;
+    await _run(context, action, name, messageId: messageId);
+  }
+
+  Future<void> _run(
+    BuildContext context,
+    PersonAction action,
+    String name, {
+    String? messageId,
+  }) {
+    final c = widget.conversation;
+    return runPersonAction(
+      context,
+      ref,
+      action,
+      roomId: c.roomId,
+      userId: c.peerId,
+      name: name,
+      petType: (widget.peer ?? _lastPeer)?.petType,
+      messageId: messageId,
     );
   }
 
@@ -123,35 +176,76 @@ class _DmViewState extends ConsumerState<_DmView> {
       ).select((v) => v != null && !v.members.any((m) => m.userId == c.peerId)),
     );
     final name = _peerName(l, names);
+    final blocked = ref.watch(isBlockedProvider(c.peerId));
     final sender = ref.watch(chatSenderProvider);
     final sync = ref.watch(chatSyncProvider);
     // Not through ref later: the bar may call it after the page is gone.
     final draft = ref.read(draftProvider(c).notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            if ((widget.peer ?? _lastPeer)?.leavingAt != null)
+              const LeavingTag(),
+          ],
+        ),
+        actions: [
+          PopupMenuButton<PersonAction>(
+            key: const Key('dm-menu'),
+            onSelected: (a) => _run(context, a, name),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: PersonAction.report,
+                child: Text(l.safety_report),
+              ),
+              if (ref.read(isBlockedProvider(c.peerId)))
+                PopupMenuItem(
+                  value: PersonAction.unblock,
+                  child: Text(l.safety_unblock),
+                )
+              else
+                PopupMenuItem(
+                  value: PersonAction.block,
+                  child: Text(l.safety_block),
+                ),
+            ],
+          ),
+        ],
+      ),
       body: SendNotices(
         child: Column(
           children: [
             Expanded(child: _messages(l, names, sender, sync)),
-            PhraseBar(conversation: c, enabled: !peerLeft),
-            InputBar(
-              hint: l.chat_dm_hint(name),
-              enabled: !peerLeft,
-              disabledReason: l.chat_peer_left,
-              leading: PolishToggle(
-                value: _polish,
+            if (blocked)
+              BlockedBar(
+                onUnblock: () => _run(context, PersonAction.unblock, name),
+              )
+            else ...[
+              PhraseBar(conversation: c, enabled: !peerLeft),
+              InputBar(
+                hint: l.chat_dm_hint(name),
                 enabled: !peerLeft,
-                onChanged: (v) => setState(() => _polish = v),
+                disabledReason: l.chat_peer_left,
+                leading: PolishToggle(
+                  value: _polish,
+                  enabled: !peerLeft,
+                  onChanged: (v) => setState(() => _polish = v),
+                ),
+                initialText: ref.read(draftProvider(c)),
+                onChanged: draft.set,
+                onSend: (text) async {
+                  // Without a sender the text must come back.
+                  if (sender == null) {
+                    throw const AppFailure(AppFailure.unknown);
+                  }
+                  await sender.sendText(c, text, polish: _polish);
+                },
               ),
-              initialText: ref.read(draftProvider(c)),
-              onChanged: draft.set,
-              onSend: (text) async {
-                // Without a sender the text must come back.
-                if (sender == null) throw const AppFailure(AppFailure.unknown);
-                await sender.sendText(c, text, polish: _polish);
-              },
-            ),
+            ],
           ],
         ),
       ),

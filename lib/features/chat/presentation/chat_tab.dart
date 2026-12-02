@@ -24,6 +24,7 @@ import 'package:petbridge/features/room/presentation/room_top_bar.dart';
 import 'package:petbridge/features/room/presentation/rooms_load_failed.dart';
 import 'package:petbridge/features/room/presentation/solo_actions.dart';
 import 'package:petbridge/features/room/presentation/switch_room.dart';
+import 'package:petbridge/features/safety/application/blocks.dart';
 
 /// The chat tab: the room notices and one conversation per other member of
 /// the selected room (shared with the room tab).
@@ -133,9 +134,14 @@ class _ConversationTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final unread = ref.watch(unreadProvider(row.conversation));
+    final peer = row.member?.userId;
+    final blocked =
+        row.conversation is DmConversation &&
+        peer != null &&
+        ref.watch(isBlockedProvider(peer));
+    final unread = blocked ? 0 : ref.watch(unreadProvider(row.conversation));
     final name = _name(l);
-    final preview = _preview(l);
+    final preview = blocked ? l.safety_blocked_preview : _preview(l);
     final last = row.last;
     final time = last == null ? null : _formatTime(context, last, now);
 

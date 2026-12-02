@@ -25,6 +25,7 @@ import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
+import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -69,6 +70,7 @@ ChatMessage msg(
 
 void main() {
   late MockRoomRepository repo;
+  late FakeSafetyRepository safety;
   late ChatDatabase db;
   late ChatStore store;
   late GoRouter router;
@@ -76,6 +78,7 @@ void main() {
 
   setUp(() {
     repo = MockRoomRepository();
+    safety = FakeSafetyRepository();
     db = memoryDatabase();
     store = ChatStore(db);
     now = at(120).toLocal();
@@ -133,6 +136,7 @@ void main() {
           wsClientProvider.overrideWithValue(null),
           chatStoreProvider.overrideWithValue(store),
           clockProvider.overrideWithValue(() => now),
+          safetyRepositoryProvider.overrideWithValue(safety),
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -471,6 +475,23 @@ void main() {
     await tester.runAsync(() => store.deleteRoom(kRoom));
     await settle(tester);
     expect(find.byKey(const Key('chat-unread-a')), findsNothing);
+  });
+  testWidgets('a blocked peer shows "Blocked" and no unread count', (
+    tester,
+  ) async {
+    safety.blocked.add(
+      BlockedPerson(userId: 'a', blockedAt: DateTime.utc(2026, 12)),
+    );
+    listRooms([room(kRoom, duo)]);
+    await seed(tester, [msg('b', 1)]);
+    await pump(tester);
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('chat-preview-a'))).data,
+      en.safety_blocked_preview,
+    );
+    expect(find.byKey(const Key('chat-unread-a')), findsNothing);
+    expect(find.byKey(const Key('chat-unread-b')), findsOneWidget);
   });
 }
 

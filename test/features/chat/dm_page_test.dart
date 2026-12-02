@@ -5,11 +5,15 @@ import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/chat_sender.dart';
 import 'package:petbridge/features/chat/presentation/widgets/courier_card.dart';
+import 'package:petbridge/features/chat/presentation/widgets/input_bar.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_list.dart';
 import 'package:petbridge/features/chat/presentation/widgets/own_bubble.dart';
+import 'package:petbridge/features/chat/presentation/widgets/phrase_bar.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
+import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
+import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 import '../../helpers/pump_app.dart';
 import 'chat_fixtures.dart';
@@ -257,5 +261,125 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(identical(tester.widget(find.byType(MessageList)), list), isTrue);
+  });
+  group('report and block', () {
+    testWidgets('long press on their card opens the message menu', (
+      tester,
+    ) async {
+      h.of(kDm).current = [SentEntry(theirs(1)), SentEntry(mine(2))];
+      await open(tester);
+
+      await tester.longPress(find.byType(OwnBubble));
+      await tester.pumpAndSettle();
+      expect(find.text(en.safety_report_message), findsNothing);
+
+      await tester.longPress(find.byType(CourierCard));
+      await tester.pumpAndSettle();
+      expect(find.text(en.safety_report_message), findsOneWidget);
+
+      await tester.tap(find.text(en.safety_report_message));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('REPORT target=$kPeer&room=$kRoom&message=${idAt(1)}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the menu offers report and block', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.byKey(const Key('dm-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text(en.safety_report), findsOneWidget);
+
+      await tester.tap(find.text(en.safety_block));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(en.safety_block),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(h.safety.calls, ['block:$kPeer']);
+    });
+
+    testWidgets('report from the menu carries no message', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.byKey(const Key('dm-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.safety_report));
+      await tester.pumpAndSettle();
+
+      expect(find.text('REPORT target=$kPeer&room=$kRoom'), findsOneWidget);
+    });
+  });
+  group('blocked bar', () {
+    testWidgets('blocked: the bar replaces the input', (tester) async {
+      h.safety.blocked.add(
+        BlockedPerson(userId: kPeer, blockedAt: DateTime.utc(2026, 12)),
+      );
+      await open(tester);
+
+      expect(find.byKey(const Key('blocked-bar')), findsOneWidget);
+      expect(find.byType(InputBar), findsNothing);
+      expect(find.byType(PhraseBar), findsNothing);
+      expect(find.text(en.safety_blocked_bar), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('blocked-bar-unblock')));
+      await tester.pumpAndSettle();
+
+      expect(h.safety.calls, ['unblock:$kPeer']);
+      expect(find.byKey(const Key('blocked-bar')), findsNothing);
+      expect(find.byType(InputBar), findsOneWidget);
+    });
+
+    testWidgets('blocking with the page open swaps the input at once', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.byType(InputBar), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('dm-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.safety_block));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(en.safety_block),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('blocked-bar')), findsOneWidget);
+      expect(find.byType(InputBar), findsNothing);
+    });
+  });
+  testWidgets('a peer leaving soon is tagged in the title', (tester) async {
+    h.listRooms([
+      room([
+        seat(kMe, 1, nickname: 'Aki'),
+        RoomMember(
+          userId: kPeer,
+          seatNo: 2,
+          role: RoomRole.member,
+          nickname: 'Yuki',
+          petType: 'thinker_owl',
+          leavingAt: DateTime.utc(2026, 12, 5),
+        ),
+      ]),
+    ]);
+    await open(tester);
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byKey(const Key('leaving-tag')),
+      ),
+      findsOneWidget,
+    );
   });
 }

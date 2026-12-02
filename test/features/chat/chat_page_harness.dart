@@ -28,6 +28,8 @@ import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
+import 'package:petbridge/features/safety/application/blocks.dart';
+import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 import '../../helpers/fakes.dart';
 import 'chat_fixtures.dart';
@@ -113,6 +115,7 @@ class ChatPageHarness {
   new();
 
   final repo = MockRoomRepository();
+  final safety = FakeSafetyRepository();
   final sync = MockChatSync();
   final sender = MockChatSender();
   final entries = <Conversation, FakeEntries>{};
@@ -179,6 +182,10 @@ class ChatPageHarness {
       routes: [
         GoRoute(path: Routes.homeChat, builder: (_, _) => const Text('LIST')),
         GoRoute(
+          path: Routes.report,
+          builder: (_, s) => Text('REPORT ${s.uri.query}'),
+        ),
+        GoRoute(
           path: Routes.roomNotice,
           builder: (_, s) => NoticePage(roomId: s.pathParameters['id']!),
         ),
@@ -210,6 +217,11 @@ class ChatPageHarness {
             ),
           ),
           roomRepositoryProvider.overrideWithValue(repo),
+          safetyRepositoryProvider.overrideWithValue(safety),
+          blockEffectsProvider.overrideWithValue((
+            dropMessages: (_) async {},
+            restoreHistory: (_) async {},
+          )),
           wsClientProvider.overrideWithValue(null),
           chatStoreProvider.overrideWithValue(null),
           chatSyncProvider.overrideWithValue(sync),
