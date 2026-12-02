@@ -250,6 +250,29 @@ void main() {
     });
   });
 
+  group('forgetPeer', () {
+    test('brings back what an unblocked peer sent', () async {
+      repo.server.addAll([mine(1), theirs(2), theirs(3)]);
+      await store.upsert([mine(1)]);
+      await syncedUpTo(5);
+
+      await sync.forgetPeer(kRoom, kPeer);
+      await _settle();
+
+      expect(await storedIds(), [idAt(1), idAt(2), idAt(3)]);
+    });
+
+    test('keeps the unread baseline', () async {
+      repo.server.addAll([mine(1), theirs(2)]);
+      await syncedUpTo(5);
+
+      await sync.forgetPeer(kRoom, kPeer);
+      await _settle();
+
+      expect((await store.sync(kRoom)).baseline, idAt(5));
+    });
+  });
+
   group('catch-up', () {
     test('pages until has_more is false', () async {
       await syncedUpTo(0);

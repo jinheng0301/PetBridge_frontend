@@ -511,6 +511,43 @@ class ChatStore {
 
   // Cleaning up
 
+  /// Deletes every message [userId] sent, in every room (the user blocked
+  /// them). The user's own messages and the outbox stay.
+  Future<void> removeFromSender(String userId) => _run(
+    null,
+    () => _db.transaction(() async {
+      await (_db.delete(
+        _db.messages,
+      )..where((t) => t.senderId.equals(userId))).go();
+      _held.removeWhere((_, m) => m.senderId == userId);
+    }),
+  );
+
+  /// Forgets how far [roomId] was caught up, and the history of the DM with
+  /// [peerId] and of the room's notices, so the next catch-up and scrolling
+  /// back fetch them again without gaps (the user unblocked [peerId]). The
+  /// unread baseline and read marks stay, so nothing already read counts
+  /// as new; other DMs and the outbox stay too.
+  Future<void> resetPeerHistory(String roomId, String peerId) => _run(
+    null,
+    () => _db.transaction(() async {
+      final keys = [peerId, NoticeConversation.noticeKey];
+      await (_db.update(
+        _db.roomSyncs,
+      )..where((t) => t.roomId.equals(roomId))).write(
+        const RoomSyncsCompanion(synced: Value(false), cursor: Value(null)),
+      );
+      await (_db.update(_db.conversations)..where(
+            (t) => t.roomId.equals(roomId) & t.conversationKey.isIn(keys),
+          ))
+          .write(const ConversationsCompanion(reachedStart: Value(false)));
+      await (_db.delete(_db.messages)..where(
+            (t) => t.roomId.equals(roomId) & t.conversationKey.isIn(keys),
+          ))
+          .go();
+    }),
+  );
+
   /// Deletes everything about a room the user left.
   @visibleForTesting
   Future<void> deleteRoom(String roomId) => _run(

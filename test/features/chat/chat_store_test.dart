@@ -650,4 +650,80 @@ void main() {
       expect((await store.outboxItem('c1'))!.state, OutboxState.queued);
     });
   });
+
+  group('blocking', () {
+    ChatMessage from(String sender, int minute, Conversation c) => ChatMessage(
+      id: idAt(minute),
+      conversation: c,
+      senderId: sender,
+      senderNickname: 'N',
+      mine: false,
+      kind: MessageKind.text,
+      srcLang: 'ja',
+      text: 'hi',
+      polishRequested: false,
+      createdAt: at(minute),
+    );
+
+    test('removeFromSender deletes only that sender', () async {
+      await store.upsert([
+        theirs(1),
+        theirs(2, conversation: kNotice),
+        from('other', 3, kNotice),
+        mine(4),
+      ]);
+      await store.addOutbox(unsent('c1'));
+
+      await store.removeFromSender(kPeer);
+
+      expect(await entries(kDm), [idAt(4), 'c1']);
+      expect(await entries(kNotice), [idAt(3)]);
+    });
+
+    test('resetPeerHistory clears the room sync and that history', () async {
+      const otherDm = DmConversation(kRoom, 'other');
+      await store.upsert([
+        mine(1),
+        theirs(2, conversation: kNotice),
+        from('other', 3, otherDm),
+      ]);
+      await store.addOutbox(unsent('c1'));
+      await store.setReachedStart(kDm);
+      await store.setReachedStart(kNotice);
+      await store.setReachedStart(otherDm);
+      await store.saveSync(kRoom, RoomSync(synced: true, cursor: idAt(3)));
+
+      await store.resetPeerHistory(kRoom, kPeer);
+
+      expect(await entries(kDm), ['c1']);
+      expect(await entries(kNotice), isEmpty);
+      expect(await entries(otherDm), [idAt(3)]);
+      expect((await store.sync(kRoom)).synced, isFalse);
+      expect((await store.edge(kDm)).reachedStart, isFalse);
+      expect((await store.edge(kNotice)).reachedStart, isFalse);
+      expect((await store.edge(otherDm)).reachedStart, isTrue);
+    });
+
+    test('resetPeerHistory keeps the unread baseline and read marks', () async {
+      await store.upsert([theirs(1, conversation: kNotice)]);
+      await store.saveSync(
+        kRoom,
+        RoomSync(synced: true, cursor: idAt(9), baseline: idAt(5)),
+      );
+      await store.markRead(kNotice, idAt(7));
+
+      await store.resetPeerHistory(kRoom, kPeer);
+
+      final sync = await store.sync(kRoom);
+      expect(sync.synced, isFalse);
+      expect(sync.cursor, isNull);
+      expect(sync.baseline, idAt(5));
+      // Read marks stay, so notices read before do not count again.
+      await store.upsert([
+        theirs(6, conversation: kNotice),
+        theirs(8, conversation: kNotice),
+      ]);
+      expect((await store.watchUnread(kRoom).first)[kNotice.key], 1);
+    });
+  });
 }

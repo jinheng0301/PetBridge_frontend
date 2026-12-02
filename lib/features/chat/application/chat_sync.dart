@@ -117,6 +117,16 @@ class ChatSync {
     if (room != null) await _catchUp(room);
   }
 
+  /// The user unblocked [peerId]: forget the room's history with them and
+  /// catch up again, so what they sent before shows. Fails silently, like
+  /// [catchUp].
+  Future<void> forgetPeer(String roomId, String peerId) async {
+    final room = _rooms[roomId];
+    if (room == null) return;
+    await _store.resetPeerHistory(roomId, peerId);
+    await _catchUp(room);
+  }
+
   /// Fetches the newest messages of [c], after catching up if its room is
   /// stale. Throws [AppFailure]; what is in the store can still be shown.
   Future<void> openConversation(Conversation c) =>
@@ -328,7 +338,9 @@ class ChatSync {
     final done = RoomSync(
       synced: true,
       cursor: _max(sync.cursor, fetched.newest),
-      baseline: sync.synced ? sync.baseline : fetched.newest,
+      // A room reset after an unblock keeps its baseline: what was read
+      // before must not count as new.
+      baseline: sync.synced ? sync.baseline : sync.baseline ?? fetched.newest,
     );
     // At once, and only after every page: part of them would be a gap that
     // nothing fills, since the cursor and the unsettled messages are past it.

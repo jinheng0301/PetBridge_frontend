@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mocktail/mocktail.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
@@ -10,6 +12,8 @@ import 'package:petbridge/features/invite/data/invite_repository.dart';
 import 'package:petbridge/features/invite/data/poster_sink.dart';
 import 'package:petbridge/features/onboarding/data/onboarding_repository.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
+import 'package:petbridge/features/safety/application/report_reason.dart';
+import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository;
 
@@ -66,6 +70,30 @@ class FakeSessionController extends SessionController {
     state = const SessionUnauthenticated();
   }
 
+  /// Thrown by [restore] and [deleteAccount] when set.
+  AppFailure? accountError;
+
+  @override
+  Future<void> restore() async {
+    calls.add('restore');
+    final e = accountError;
+    if (e != null) throw e;
+  }
+
+  /// Holds [deleteAccount] open until completed, when set.
+  Completer<void>? deleteGate;
+
+  @override
+  Future<void> deleteAccount() async {
+    calls.add('deleteAccount');
+    await deleteGate?.future;
+    final e = accountError;
+    if (e != null) throw e;
+    state = const SessionUnauthenticated(
+      notice: SignOutNotice.deletionRequested,
+    );
+  }
+
   /// Lets tests move the session like the real controller would.
   Session get current => state;
   set current(Session s) => state = s;
@@ -101,4 +129,59 @@ MockPrefsStore stubPrefs([String? uiLocale]) {
   });
   when(prefs.clear).thenAnswer((_) async => stored = null);
   return prefs;
+}
+
+/// In-memory [SafetyRepository] that records every call.
+class FakeSafetyRepository implements SafetyRepository {
+  final List<BlockedPerson> blocked = [];
+  final List<String> calls = [];
+  final List<
+    ({
+      String targetUserId,
+      String roomId,
+      String? messageId,
+      ReportReason reason,
+      String? note,
+    })
+  >
+  reports = [];
+
+  /// Thrown by the next [block] / [report] call when set.
+  AppFailure? blockError;
+  AppFailure? reportError;
+
+  @override
+  Future<List<BlockedPerson>> listBlocks() async => List.of(blocked);
+
+  @override
+  Future<void> block(String userId) async {
+    calls.add('block:$userId');
+    final e = blockError;
+    if (e != null) throw e;
+  }
+
+  @override
+  Future<void> unblock(String userId) async {
+    calls.add('unblock:$userId');
+  }
+
+  @override
+  Future<void> report({
+    required String targetUserId,
+    required String roomId,
+    required ReportReason reason,
+    String? messageId,
+    String? note,
+  }) async {
+    calls.add('report:$targetUserId');
+    final e = reportError;
+    if (e != null) throw e;
+    reports.add((
+      targetUserId: targetUserId,
+      roomId: roomId,
+      messageId: messageId,
+      reason: reason,
+      note: note,
+    ));
+  }
 }
