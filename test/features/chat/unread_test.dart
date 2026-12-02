@@ -41,9 +41,13 @@ void main() {
   late ChatDatabase db;
   late ChatStore store;
 
+  /// What the store takes as now.
+  late DateTime now;
+
   setUp(() {
     db = memoryDatabase();
-    store = ChatStore(db);
+    now = at(60);
+    store = ChatStore(db, clock: () => now);
   });
   tearDown(() => db.close());
 
@@ -51,53 +55,49 @@ void main() {
       store.watchUnread(roomId).first;
 
   group('store', () {
-    test('history before the baseline is read', () async {
+    test('history fetched on a first sync counts when not answered', () async {
+      // Arrived while signed out: the first sync of the room brings it.
       await store.saveSync(
         kRoom,
-        RoomSync(synced: true, cursor: idAt(9), baseline: idAt(5)),
+        RoomSync(synced: true, cursor: idAt(9), baseline: idAt(9)),
       );
-      await store.upsert([theirs(3), theirs(5), theirs(7)]);
-      expect(await unread(), {kPeer: 1});
+      await store.upsert([theirs(3), theirs(5)]);
+      expect(await unread(), {kPeer: 2});
     });
 
-    test(
-      'without a baseline or a read mark everything of others counts',
-      () async {
-        await store.upsert([theirs(3), theirs(5)]);
-        expect(await unread(), {kPeer: 2});
-      },
-    );
+    test('only what came after my last message counts', () async {
+      await store.upsert([theirs(1), theirs(2), mine(3), theirs(4)]);
+      expect(await unread(), {kPeer: 1});
+      await store.upsert([mine(5)]);
+      expect(await unread(), isEmpty);
+    });
+
+    test('my last message counts per conversation', () async {
+      await store.upsert([
+        mine(5),
+        theirs(2, conversation: kNotice),
+        theirs(3, conversation: kNotice),
+      ]);
+      expect(await unread(), {'room': 2});
+    });
+
+    test('nothing older than 7 days counts', () async {
+      now = at(0).add(const Duration(days: 7, minutes: 5));
+      await store.upsert([theirs(1), theirs(4), theirs(6), theirs(9)]);
+      expect(await unread(), {kPeer: 2});
+    });
 
     test('own messages never count', () async {
       await store.upsert([mine(3), mine(4)]);
       expect(await unread(), isEmpty);
     });
 
-    test('a new conversation after the baseline counts', () async {
-      await store.saveSync(
-        kRoom,
-        RoomSync(synced: true, cursor: idAt(5), baseline: idAt(5)),
-      );
-      await store.upsert([
-        theirs(2, conversation: kNotice),
-        theirs(8, conversation: kNotice),
-        theirs(9, conversation: const DmConversation(kRoom, 'x')),
-      ]);
-      expect(await unread(), {'room': 1, 'x': 1});
-    });
-
-    test('the read mark and the baseline: the later one wins', () async {
-      await store.saveSync(
-        kRoom,
-        RoomSync(synced: true, cursor: idAt(9), baseline: idAt(5)),
-      );
-      await store.upsert([theirs(6), theirs(7), theirs(8)]);
+    test('the read mark and my last message: the later one wins', () async {
+      await store.upsert([theirs(6), theirs(7), mine(8), theirs(9)]);
       await store.markRead(kDm, idAt(7));
       expect(await unread(), {kPeer: 1});
-      // A mark under the baseline changes nothing.
-      await store.markRead(kNotice, idAt(1));
-      await store.upsert([theirs(9, conversation: kNotice)]);
-      expect(await unread(), {kPeer: 1, 'room': 1});
+      await store.markRead(kDm, idAt(9));
+      expect(await unread(), isEmpty);
     });
 
     test('markRead never goes back', () async {

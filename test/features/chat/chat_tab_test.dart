@@ -80,7 +80,7 @@ void main() {
     repo = MockRoomRepository();
     safety = FakeSafetyRepository();
     db = memoryDatabase();
-    store = ChatStore(db);
+    store = ChatStore(db, clock: () => now);
     now = at(120).toLocal();
   });
   tearDown(() => db.close());

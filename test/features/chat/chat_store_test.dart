@@ -41,7 +41,7 @@ void main() {
 
   setUp(() {
     db = memoryDatabase();
-    store = ChatStore(db);
+    store = ChatStore(db, clock: () => at(60));
   });
 
   tearDown(() => db.close());
@@ -704,7 +704,7 @@ void main() {
       expect((await store.edge(otherDm)).reachedStart, isTrue);
     });
 
-    test('resetPeerHistory keeps the unread baseline and read marks', () async {
+    test('resetPeerHistory keeps the baseline and read marks', () async {
       await store.upsert([theirs(1, conversation: kNotice)]);
       await store.saveSync(
         kRoom,

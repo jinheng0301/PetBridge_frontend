@@ -22,7 +22,9 @@ class RoomSync {
   /// Everything up to this id is local. `null` when the room was empty.
   final String? cursor;
 
-  /// The cursor of the first catch-up: what is older counts as read.
+  /// The cursor of the first catch-up. No longer read: unread does not
+  /// depend on it since spec 6.9 changed (2026-12-02); kept so the schema
+  /// stays as it is.
   final String? baseline;
 }
 
@@ -43,9 +45,12 @@ class ChatRange {
 /// do nothing and answer as if there were no data; the close waits for the
 /// ones made before it.
 class ChatStore {
-  new(this._db);
+  new(this._db, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final ChatDatabase _db;
+
+  /// Now, for how far back unread messages count.
+  final DateTime Function() _clock;
 
   /// Withdrawn message ids, kept so late events do not bring them back.
   final Set<String> _removed = {};
@@ -366,25 +371,32 @@ class ChatStore {
 
   // Unread
 
+  /// How far back an unread message counts (spec 6.9).
+  static const unreadWindow = Duration(days: 7);
+
   /// How many messages from others each conversation of [roomId] has that
-  /// are newer than what was read, by [Conversation.key]; conversations
-  /// without any are left out. What was read is the later of the
-  /// conversation's `last_read_id` and the room's baseline (the cursor of
-  /// its first catch-up). Own messages never count.
+  /// are unread, by [Conversation.key]; conversations without any are left
+  /// out (spec 6.9). A message is unread when it is newer than all of: the
+  /// conversation's `last_read_id`, the user's own newest message there, and
+  /// [unreadWindow] ago. So what came while signed out, or before this
+  /// install, counts until the user reads or answers it.
   Stream<Map<String, int>> watchUnread(String roomId) =>
-      _watch([_db.messages, _db.conversations, _db.roomSyncs], () async {
+      _watch([_db.messages, _db.conversations], () async {
+        final floor = uuidV7Floor(_clock().toUtc().subtract(unreadWindow));
         final rows = await _db
             .customSelect(
               'SELECT m.conversation_key AS k, COUNT(*) AS n FROM messages m '
               'LEFT JOIN conversations c ON c.room_id = m.room_id '
               'AND c.conversation_key = m.conversation_key '
-              'LEFT JOIN room_sync s ON s.room_id = m.room_id '
               'WHERE m.room_id = ?1 AND m.mine = 0 '
-              "AND m.id > MAX(COALESCE(c.last_read_id, ''), "
-              "COALESCE(s.baseline, '')) "
+              "AND m.id > MAX(?2, COALESCE(c.last_read_id, ''), "
+              'COALESCE((SELECT MAX(o.id) FROM messages o '
+              'WHERE o.room_id = m.room_id '
+              'AND o.conversation_key = m.conversation_key '
+              "AND o.mine = 1), '')) "
               'GROUP BY m.conversation_key',
-              variables: [Variable<String>(roomId)],
-              readsFrom: {_db.messages, _db.conversations, _db.roomSyncs},
+              variables: [Variable<String>(roomId), Variable<String>(floor)],
+              readsFrom: {_db.messages, _db.conversations},
             )
             .get();
         return {for (final r in rows) r.read<String>('k'): r.read<int>('n')};
@@ -764,5 +776,6 @@ final chatStoreProvider = Provider<ChatStore?>((ref) {
   final databases = ref.watch(chatDatabasesProvider);
   // Closing fails when opening did; there is nothing left to do about it.
   ref.onDispose(() => databases.close(userId).ignore());
-  return ChatStore(databases.open(userId))..open(ref.read(clockProvider)());
+  final clock = ref.read(clockProvider);
+  return ChatStore(databases.open(userId), clock: clock)..open(clock());
 });
