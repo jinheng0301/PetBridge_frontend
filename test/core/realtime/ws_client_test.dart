@@ -44,7 +44,7 @@ void main() {
         refreshCalls++;
         return const TokenPair(access: 'new', refresh: 'r-new');
       },
-      onSessionExpired: () => expiredCalls++,
+      onSessionExpired: (_) => expiredCalls++,
     ),
     clock: () => now,
     appVersion: appVersion,

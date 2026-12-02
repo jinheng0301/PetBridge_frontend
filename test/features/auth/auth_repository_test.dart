@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/network/interceptors/error_map_interceptor.dart';
 import 'package:petbridge/core/storage/secure_store.dart';
+import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/data/auth_repository.dart';
 import 'package:petbridge/gen/pet_bridge_api.dart';
 
@@ -14,7 +15,12 @@ Map<String, Object?> _login(String access, String refresh) => {
     'access_token': access,
     'refresh_token': refresh,
     'expires_in': 900,
-    'user': {'id': 'u1', 'onboarded': false},
+    'user': {
+      'id': 'u1',
+      'onboarded': false,
+      'account_state': 'active',
+      'delete_after': null,
+    },
   },
 };
 
@@ -46,6 +52,8 @@ void main() {
         'data': {
           'id': 'u1',
           'onboarded': true,
+          'account_state': 'active',
+          'delete_after': null,
           'nickname': 'Aki',
           'mbti': 'ENFP',
           'pet_type': 'happy_shiba',
@@ -88,5 +96,55 @@ void main() {
 
     expect(store.tokens, isNull);
     expect(adapter.seen.single.uri.path, '/api/v1/auth/logout');
+  });
+  test('me maps account_state and delete_after', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': {
+          'id': 'u1',
+          'onboarded': true,
+          'account_state': 'pending_deletion',
+          'delete_after': '2026-12-05T08:00:00Z',
+        },
+      }),
+    );
+
+    final me = await repo(adapter).me();
+
+    expect(me.accountStatus, AccountStatus.pendingDeletion);
+    expect(me.deleteAfter, DateTime.utc(2026, 12, 5, 8));
+  });
+
+  test('deleteMe returns delete_after', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': {
+          'account_state': 'pending_deletion',
+          'delete_after': '2026-12-05T08:00:00Z',
+        },
+      }),
+    );
+
+    expect(await repo(adapter).deleteMe(), DateTime.utc(2026, 12, 5, 8));
+    expect(adapter.seen.single.method, 'DELETE');
+    expect(adapter.seen.single.uri.path, '/api/v1/me');
+  });
+
+  test('restore maps the profile', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': {
+          'id': 'u1',
+          'onboarded': true,
+          'account_state': 'active',
+          'delete_after': null,
+        },
+      }),
+    );
+
+    final me = await repo(adapter).restore();
+
+    expect(me.accountStatus, AccountStatus.active);
+    expect(adapter.seen.single.uri.path, '/api/v1/me/restore');
   });
 }

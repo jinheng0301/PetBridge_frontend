@@ -55,7 +55,7 @@ void main() {
           refresher: TokenRefresher(
             store: store,
             refresh: refresh,
-            onSessionExpired: () => expired++,
+            onSessionExpired: (_) => expired++,
           ),
           retryDio: retryDio,
           store: store,

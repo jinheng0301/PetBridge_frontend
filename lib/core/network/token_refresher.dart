@@ -32,6 +32,19 @@ DateTime? jwtExpiry(String token) {
 /// (400/401/403: invalid, reused, account disabled) the tokens are cleared
 /// and `onSessionExpired` runs once. Any other refresh failure (no network,
 /// timeout, 5xx) keeps the tokens and is rethrown, so a retry refreshes again.
+/// Why a session ended without the user logging out.
+enum SessionEnd {
+  /// The server rejected the refresh token.
+  expired,
+
+  /// The account was banned or erased (realtime close 4403).
+  accountGone,
+
+  /// The account asked to be deleted, here or on another device
+  /// (403 `ACCOUNT_PENDING_DELETION`).
+  pendingDeletion,
+}
+
 class TokenRefresher {
   new({
     required this._store,
@@ -44,7 +57,7 @@ class TokenRefresher {
 
   final SecureStore _store;
   final RefreshFn _refresh;
-  final void Function() _onSessionExpired;
+  final void Function(SessionEnd reason) _onSessionExpired;
 
   Future<TokenPair>? _inflight;
 
@@ -80,11 +93,11 @@ class TokenRefresher {
   }
 
   /// Ends the session as a rejected refresh does: tokens cleared, then
-  /// `onSessionExpired`. For a server that says the account is gone some
-  /// other way (realtime close 4403).
-  Future<void> endSession() async {
+  /// `onSessionExpired` with [reason]. For a server that says the account
+  /// is gone some other way (realtime close 4403, a pending deletion).
+  Future<void> endSession([SessionEnd reason = SessionEnd.accountGone]) async {
     await _store.clear();
-    _onSessionExpired();
+    _onSessionExpired(reason);
   }
 
   Future<TokenPair> _runRefresh(String refreshToken) async {
@@ -95,7 +108,7 @@ class TokenRefresher {
     } on Object catch (e) {
       if (endsSession(e)) {
         await _store.clear();
-        _onSessionExpired();
+        _onSessionExpired(SessionEnd.expired);
       }
       rethrow;
     } finally {
@@ -125,6 +138,6 @@ final tokenRefresherProvider = Provider<TokenRefresher>(
   (ref) => TokenRefresher(
     store: ref.watch(secureStoreProvider),
     refresh: (rt) => ref.read(refreshFnProvider)(rt),
-    onSessionExpired: () => ref.read(onSessionExpiredProvider)(),
+    onSessionExpired: (reason) => ref.read(onSessionExpiredProvider)(reason),
   ),
 );

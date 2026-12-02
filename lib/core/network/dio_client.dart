@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:petbridge/config/env.dart';
 import 'package:petbridge/core/network/app_failure.dart';
+import 'package:petbridge/core/network/interceptors/account_state_interceptor.dart';
 import 'package:petbridge/core/network/interceptors/auth_interceptor.dart';
 import 'package:petbridge/core/network/interceptors/error_map_interceptor.dart';
 import 'package:petbridge/core/network/token_refresher.dart';
@@ -23,6 +24,7 @@ Dio buildDio({required SecureStore store, required TokenRefresher refresher}) {
   dio.interceptors.addAll([
     AuthInterceptor(refresher: refresher, retryDio: dio, store: store),
     ErrorMapInterceptor(),
+    AccountStateInterceptor(refresher: refresher),
     // Bodies stay out of logs (requestBody/responseBody default to false).
     if (kDebugMode) LogInterceptor(),
   ]);
@@ -37,7 +39,9 @@ final refreshFnProvider = Provider<RefreshFn>(
 );
 
 /// Called once when a refresh fails. The auth feature overrides this.
-final onSessionExpiredProvider = Provider<void Function()>((ref) => () {});
+final onSessionExpiredProvider = Provider<void Function(SessionEnd reason)>(
+  (ref) => (_) {},
+);
 
 final dioProvider = Provider<Dio>((ref) {
   final dio = buildDio(

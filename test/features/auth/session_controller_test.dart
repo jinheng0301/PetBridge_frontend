@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/network/app_failure.dart';
+import 'package:petbridge/core/network/token_refresher.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/core/storage/secure_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -12,6 +16,7 @@ import 'package:petbridge/features/auth/data/google_auth.dart';
 import '../../helpers/fakes.dart';
 
 const _tokens = TokenPair(access: 'a1', refresh: 'r1');
+final _now = DateTime.utc(2026, 12, 2, 8);
 
 void main() {
   late MockAuthRepository repo;
@@ -36,6 +41,7 @@ void main() {
       googleAuthProvider.overrideWithValue(google),
       secureStoreProvider.overrideWithValue(store),
       prefsStoreProvider.overrideWithValue(prefs),
+      clockProvider.overrideWithValue(() => _now),
       onLogoutProvider.overrideWithValue((userId) async {
         loggedOut.add(userId);
         await onLogout?.call();
@@ -231,6 +237,224 @@ void main() {
       c.read(sessionControllerProvider.notifier).expire();
       await pumpEventQueue();
       expect(loggedOut, isEmpty);
+    });
+  });
+  group('account deletion', () {
+    final deleteAfter = DateTime.utc(2026, 12, 5, 8);
+
+    Future<ProviderContainer> signedIn() {
+      store.tokens = _tokens;
+      when(repo.me)
+          .thenAnswer((_) async => const Me(id: 'u1', onboarded: true));
+      when(google.signOut).thenAnswer((_) async {});
+      return started();
+    }
+
+    test('me pending_deletion -> PendingDeletion with deleteAfter', () async {
+      store.tokens = _tokens;
+      when(repo.me).thenAnswer(
+        (_) async => Me(
+          id: 'u1',
+          onboarded: true,
+          accountStatus: AccountStatus.pendingDeletion,
+          deleteAfter: deleteAfter,
+        ),
+      );
+
+      final c = await started();
+
+      final s = c.read(sessionControllerProvider);
+      expect(s, isA<SessionPendingDeletion>());
+      expect((s as SessionPendingDeletion).deleteAfter, deleteAfter);
+    });
+
+    test('pending without deleteAfter uses now + 72h', () async {
+      store.tokens = _tokens;
+      when(repo.me).thenAnswer(
+        (_) async => const Me(
+          id: 'u1',
+          onboarded: true,
+          accountStatus: AccountStatus.pendingDeletion,
+        ),
+      );
+
+      final c = await started();
+
+      final s = c.read(sessionControllerProvider) as SessionPendingDeletion;
+      expect(s.deleteAfter, _now.add(const Duration(hours: 72)));
+    });
+
+    test(
+      'expire(pendingDeletion) keeps chat data and gives a notice',
+      () async {
+        final c = await signedIn();
+
+        c
+            .read(sessionControllerProvider.notifier)
+            .expire(SessionEnd.pendingDeletion);
+        await pumpEventQueue();
+
+        final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+        expect(s.notice, SignOutNotice.pendingDeletion);
+        expect(loggedOut, isEmpty);
+      },
+    );
+
+    test('expire(accountGone) -> notice accountGone', () async {
+      final c = await signedIn();
+      c.read(sessionControllerProvider.notifier).expire(SessionEnd.accountGone);
+      final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+      expect(s.notice, SignOutNotice.accountGone);
+    });
+
+    test('expire(expired) -> no notice', () async {
+      final c = await signedIn();
+      c.read(sessionControllerProvider.notifier).expire();
+      final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+      expect(s.notice, isNull);
+    });
+
+    test('deleteAccount wipes local data without server logout', () async {
+      final c = await signedIn();
+      when(repo.deleteMe).thenAnswer((_) async => deleteAfter);
+
+      await c.read(sessionControllerProvider.notifier).deleteAccount();
+
+      verify(repo.deleteMe).called(1);
+      verifyNever(repo.logout);
+      verify(google.signOut).called(1);
+      verify(prefs.clear).called(1);
+      expect(store.tokens, isNull);
+      expect(loggedOut, ['u1']);
+      final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+      expect(s.notice, SignOutNotice.deletionRequested);
+    });
+
+    test('expire during deleteAccount is ignored', () async {
+      final c = await signedIn();
+      final controller = c.read(sessionControllerProvider.notifier);
+      when(repo.deleteMe).thenAnswer((_) async {
+        controller.expire(SessionEnd.pendingDeletion);
+        return deleteAfter;
+      });
+
+      await controller.deleteAccount();
+
+      final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+      expect(s.notice, SignOutNotice.deletionRequested);
+    });
+
+    test('expire after signing out keeps the first notice', () async {
+      final c = await signedIn();
+      when(repo.deleteMe).thenAnswer((_) async => deleteAfter);
+      final controller = c.read(sessionControllerProvider.notifier);
+      await controller.deleteAccount();
+
+      // A request still in flight comes back 403 after the cleanup.
+      controller.expire(SessionEnd.pendingDeletion);
+
+      final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+      expect(s.notice, SignOutNotice.deletionRequested);
+    });
+
+    test('a second deleteAccount while one runs does nothing', () async {
+      final c = await signedIn();
+      final gate = Completer<DateTime>();
+      when(repo.deleteMe).thenAnswer((_) => gate.future);
+      final controller = c.read(sessionControllerProvider.notifier);
+
+      final first = controller.deleteAccount();
+      await controller.deleteAccount();
+      gate.complete(deleteAfter);
+      await first;
+
+      verify(repo.deleteMe).called(1);
+      final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+      expect(s.notice, SignOutNotice.deletionRequested);
+    });
+
+    test('deleteAccount failure keeps the session', () async {
+      final c = await signedIn();
+      when(repo.deleteMe)
+          .thenThrow(const AppFailure('RATE_LIMITED', status: 429));
+
+      await expectLater(
+        c.read(sessionControllerProvider.notifier).deleteAccount(),
+        throwsA(isA<AppFailure>()),
+      );
+
+      expect(c.read(sessionControllerProvider), isA<SessionReady>());
+      expect(loggedOut, isEmpty);
+    });
+
+    group('restore', () {
+      Future<ProviderContainer> pending() {
+        store.tokens = _tokens;
+        when(repo.me).thenAnswer(
+          (_) async => Me(
+            id: 'u1',
+            onboarded: true,
+            accountStatus: AccountStatus.pendingDeletion,
+            deleteAfter: deleteAfter,
+          ),
+        );
+        when(google.signOut).thenAnswer((_) async {});
+        return started();
+      }
+
+      test('restore -> Ready', () async {
+        final c = await pending();
+        when(repo.restore)
+            .thenAnswer((_) async => const Me(id: 'u1', onboarded: true));
+
+        await c.read(sessionControllerProvider.notifier).restore();
+
+        expect(c.read(sessionControllerProvider), isA<SessionReady>());
+      });
+
+      test('restore ACCOUNT_DISABLED wipes and signs out', () async {
+        final c = await pending();
+        when(repo.restore)
+            .thenThrow(const AppFailure('ACCOUNT_DISABLED', status: 403));
+
+        await expectLater(
+          c.read(sessionControllerProvider.notifier).restore(),
+          throwsA(isA<AppFailure>()),
+        );
+
+        verifyNever(repo.logout);
+        expect(loggedOut, ['u1']);
+        expect(store.tokens, isNull);
+        final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+        expect(s.notice, SignOutNotice.accountErased);
+      });
+
+      test('a rejected refresh while pending wipes this device', () async {
+        final c = await pending();
+
+        c.read(sessionControllerProvider.notifier).expire();
+        await pumpEventQueue();
+
+        expect(loggedOut, ['u1']);
+        final s = c.read(sessionControllerProvider) as SessionUnauthenticated;
+        expect(s.notice, SignOutNotice.accountErased);
+      });
+
+      test('restore 429 stays on the come-back page', () async {
+        final c = await pending();
+        when(repo.restore)
+            .thenThrow(const AppFailure('RATE_LIMITED', status: 429));
+
+        await expectLater(
+          c.read(sessionControllerProvider.notifier).restore(),
+          throwsA(isA<AppFailure>()),
+        );
+
+        expect(
+          c.read(sessionControllerProvider),
+          isA<SessionPendingDeletion>(),
+        );
+      });
     });
   });
 }

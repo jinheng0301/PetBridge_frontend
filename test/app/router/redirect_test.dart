@@ -85,4 +85,17 @@ void main() {
       Routes.onbLang,
     );
   });
+  test('pendingDeletion only allows /come-back', () {
+    final s = SessionPendingDeletion(
+      const Me(id: 'u1', onboarded: true),
+      DateTime.utc(2026, 12, 5),
+    );
+    expect(redirectFor(s, Routes.home), Routes.comeBack);
+    expect(redirectFor(s, Routes.login), Routes.comeBack);
+    expect(redirectFor(s, Routes.comeBack), isNull);
+  });
+  test('ready may open /report', () {
+    const s = SessionReady(Me(id: 'u1', onboarded: true));
+    expect(redirectFor(s, Routes.report), isNull);
+  });
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/network/token_refresher.dart';
 import 'package:petbridge/core/storage/secure_store.dart';
 
@@ -40,7 +41,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 10));
         return const TokenPair(access: 'new', refresh: 'r-new');
       },
-      onSessionExpired: () {},
+      onSessionExpired: (_) {},
     );
 
     TokenPair pairExpiringIn(int seconds) => TokenPair(
@@ -82,6 +83,37 @@ void main() {
 
       expect(refreshCalls, 1);
       expect(results.map((t) => t.access), ['new', 'new']);
+    });
+  });
+  group('session end reasons', () {
+    test('a rejected refresh ends the session as expired', () async {
+      final reasons = <SessionEnd>[];
+      final r = TokenRefresher(
+        store: FakeSecureStore(const TokenPair(access: 'a', refresh: 'r')),
+        refresh: (_) async =>
+            throw const AppFailure('REFRESH_INVALID', status: 401),
+        onSessionExpired: reasons.add,
+      );
+
+      await expectLater(r.fresh(), throwsA(isA<AppFailure>()));
+
+      expect(reasons, [SessionEnd.expired]);
+    });
+
+    test('endSession defaults to accountGone and clears tokens', () async {
+      final reasons = <SessionEnd>[];
+      final store = FakeSecureStore(const TokenPair(access: 'a', refresh: 'r'));
+      final r = TokenRefresher(
+        store: store,
+        refresh: (_) async => const TokenPair(access: 'a', refresh: 'r'),
+        onSessionExpired: reasons.add,
+      );
+
+      await r.endSession();
+      await r.endSession(SessionEnd.pendingDeletion);
+
+      expect(store.tokens, isNull);
+      expect(reasons, [SessionEnd.accountGone, SessionEnd.pendingDeletion]);
     });
   });
 }

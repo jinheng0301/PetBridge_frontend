@@ -19,6 +19,13 @@ abstract interface class AuthRepository {
 
   Future<Me> me();
 
+  /// `DELETE /me`: starts the 3-day grace period and revokes every token
+  /// on the server. Returns `delete_after`. Leaves the local tokens alone.
+  Future<DateTime> deleteMe();
+
+  /// `POST /me/restore`: ends the grace period.
+  Future<Me> restore();
+
   /// Exchanges [refreshToken] for a new pair. Does not store it; the
   /// `AuthInterceptor` does.
   Future<TokenPair> refresh(String refreshToken);
@@ -54,18 +61,28 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Me> me() async {
-    final p = (await _guard(_api.me.getMe)).data;
-    return Me(
-      id: p.id,
-      onboarded: p.onboarded,
-      nickname: p.nickname,
-      mbti: p.mbti,
-      petType: p.petType,
-      nativeLang: p.nativeLang?.value as String?,
-      ageBand: p.ageBand?.value as String?,
-    );
-  }
+  Future<Me> me() async => _me((await _guard(_api.me.getMe)).data);
+
+  @override
+  Future<DateTime> deleteMe() async =>
+      (await _guard(_api.me.deleteMe)).data.deleteAfter;
+
+  @override
+  Future<Me> restore() async => _me((await _guard(_api.me.restoreMe)).data);
+
+  static Me _me(Profile p) => Me(
+    id: p.id,
+    onboarded: p.onboarded,
+    nickname: p.nickname,
+    mbti: p.mbti,
+    petType: p.petType,
+    nativeLang: p.nativeLang?.value as String?,
+    ageBand: p.ageBand?.value as String?,
+    accountStatus: p.accountState == AccountState.pendingDeletion
+        ? AccountStatus.pendingDeletion
+        : AccountStatus.active,
+    deleteAfter: p.deleteAfter,
+  );
 
   @override
   Future<TokenPair> refresh(String refreshToken) async {
