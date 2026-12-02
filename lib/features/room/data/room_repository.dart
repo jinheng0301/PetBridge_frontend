@@ -128,6 +128,7 @@ List<RoomMember> membersFrom(List<MemberInfo> members) => [
       petType: m.petType,
       seatNo: m.seatNo,
       role: m.role == MemberInfoRole.owner ? RoomRole.owner : RoomRole.member,
+      leavingAt: m.leavingAt,
     ),
 ]..sort((a, b) => a.seatNo.compareTo(b.seatNo));
 

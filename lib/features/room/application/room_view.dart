@@ -70,6 +70,7 @@ RoomView? _roomView(Ref ref, String roomId) {
           seatNo: m.seatNo,
           role: m.role,
           presence: Presence.unknown,
+          leavingAt: m.leavingAt,
         ),
     ],
   );

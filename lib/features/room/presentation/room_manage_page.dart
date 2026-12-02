@@ -10,6 +10,7 @@ import 'package:petbridge/features/room/application/room_admin.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
+import 'package:petbridge/features/room/presentation/leaving_tag.dart';
 import 'package:petbridge/features/room/presentation/member_sheet.dart';
 import 'package:petbridge/features/room/presentation/room_member_name.dart';
 
@@ -172,10 +173,17 @@ class _MemberRow extends StatelessWidget {
             ? null
             : PetView(petType: pet, size: 40, animate: false),
       ),
-      title: Text(
-        memberDisplayName(l, member),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              memberDisplayName(l, member),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (member.leavingAt != null) const LeavingTag(),
+        ],
       ),
       trailing: isOwner
           ? Chip(

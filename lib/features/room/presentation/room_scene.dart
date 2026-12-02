@@ -11,6 +11,7 @@ import 'package:petbridge/features/room/application/room_view.dart';
 import 'package:petbridge/features/room/presentation/checkin_clock.dart';
 import 'package:petbridge/features/room/presentation/decor/confetti_burst.dart';
 import 'package:petbridge/features/room/presentation/decor/decor_layer.dart';
+import 'package:petbridge/features/room/presentation/leaving_tag.dart';
 import 'package:petbridge/features/room/presentation/room_backdrop.dart';
 import 'package:petbridge/features/room/presentation/room_member_name.dart';
 
@@ -363,6 +364,7 @@ class _NamePlate extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: _ink, fontSize: 11, height: 1.3);
+    final leaving = member.leavingAt != null;
     return Positioned(
       left: foot.dx - maxWidth / 2,
       top: foot.dy - _overlap,
@@ -373,10 +375,14 @@ class _NamePlate extends StatelessWidget {
           opacity: member.presence == Presence.offline ? .75 : 1,
           child: DecoratedBox(
             key: Key('room-nameplate-${member.userId}'),
-            decoration: const ShapeDecoration(
-              color: Color(0xEBFFFFFF),
-              shape: StadiumBorder(),
-              shadows: [
+            decoration: ShapeDecoration(
+              color: const Color(0xEBFFFFFF),
+              shape: leaving
+                  ? RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    )
+                  : const StadiumBorder(),
+              shadows: const [
                 BoxShadow(
                   color: Color(0x1F000000),
                   blurRadius: 2,
@@ -386,21 +392,28 @@ class _NamePlate extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-              child: Row(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (member.role == RoomRole.owner) ...[
-                    Text('👑', style: style),
-                    const SizedBox(width: 3),
-                  ],
-                  Flexible(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (member.role == RoomRole.owner) ...[
+                        Text('👑', style: style),
+                        const SizedBox(width: 3),
+                      ],
+                      Flexible(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        ),
+                      ),
+                    ],
                   ),
+                  // Its own line: the plate is too narrow to share one.
+                  if (leaving) LeavingTag(style: style, separate: false),
                 ],
               ),
             ),

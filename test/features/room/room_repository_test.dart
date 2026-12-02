@@ -258,4 +258,30 @@ void main() {
       ),
     );
   });
+  test('listMine maps leaving_at', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': [
+          {
+            'id': 'r1',
+            'is_owner': true,
+            'status': 'open',
+            'member_count': 1,
+            'capacity': 5,
+            'regen_remaining_today': 3,
+            'members': [
+              {
+                ..._member('u1', 1, role: 'owner'),
+                'leaving_at': '2026-12-05T08:00:00Z',
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    final m = (await _repo(adapter).listMine()).single.members.single;
+
+    expect(m.leavingAt, DateTime.utc(2026, 12, 5, 8));
+  });
 }

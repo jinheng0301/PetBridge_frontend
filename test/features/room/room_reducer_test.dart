@@ -314,4 +314,62 @@ void main() {
       expect(s.decor.keys, ['string_lights']);
     });
   });
+  group('member.leaving', () {
+    final t = DateTime.utc(2026, 12, 5, 8);
+    WsFrame leaving(String id, String? at) => WsFrame(
+      'member.leaving',
+      d: {'room_id': 'r1', 'user_id': id, 'leaving_at': at},
+    );
+
+    test('a snapshot member carries leaving_at', () {
+      final s = reduceRoom(
+        null,
+        _snapshot(
+          1,
+          members: [
+            {
+              ..._member('a', 1, role: 'owner'),
+              'leaving_at': '2026-12-05T08:00:00Z',
+            },
+          ],
+        ),
+      ).state!;
+      expect(s.members.single.leavingAt, t);
+    });
+
+    test('sets and clears leavingAt without effects', () {
+      final set = reduceRoom(_live(), leaving('a', '2026-12-05T08:00:00Z'));
+      expect(set.state!.members.single.leavingAt, t);
+      expect(set.effects, isEmpty);
+
+      final cleared = reduceRoom(set.state, leaving('a', null));
+      expect(cleared.state!.members.single.leavingAt, isNull);
+    });
+
+    test('an unknown member or no state is ignored', () {
+      final s = _live();
+      expect(
+        reduceRoom(s, leaving('zz', '2026-12-05T08:00:00Z')).state!.members,
+        s.members,
+      );
+      expect(reduceRoom(null, leaving('a', null)).state, isNull);
+    });
+
+    test('member.joined carries leaving_at', () {
+      final r = reduceRoom(
+        _live(),
+        WsFrame(
+          'member.joined',
+          seq: 6,
+          d: {
+            'member': {
+              ..._member('b', 2),
+              'leaving_at': '2026-12-05T08:00:00Z',
+            },
+          },
+        ),
+      );
+      expect(r.state!.members.firstWhere((m) => m.userId == 'b').leavingAt, t);
+    });
+  });
 }

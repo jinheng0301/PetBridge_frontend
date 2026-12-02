@@ -276,4 +276,22 @@ void main() {
     expect(find.text('ROOM-TAB'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
+  testWidgets('a member leaving soon is tagged', (tester) async {
+    final leaving = RoomMember(
+      userId: 'u2',
+      seatNo: 2,
+      role: RoomRole.member,
+      nickname: 'Bo',
+      petType: 'thinker_owl',
+      leavingAt: DateTime.utc(2026, 12, 5),
+    );
+    when(() => repo.listMine()).thenAnswer(
+      (_) async => [
+        room([aki, leaving]),
+      ],
+    );
+    await pump(tester);
+
+    expect(find.byKey(const Key('leaving-tag')), findsOneWidget);
+  });
 }

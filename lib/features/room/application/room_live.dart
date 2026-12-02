@@ -13,6 +13,7 @@ class LiveMember {
     this.nickname,
     this.petType,
     this.checkinExpiresAt,
+    this.leavingAt,
   });
 
   final String userId;
@@ -26,16 +27,24 @@ class LiveMember {
   /// midnight); `null` when not checked in today.
   final DateTime? checkinExpiresAt;
 
-  LiveMember copyWith({Presence? presence, DateTime? checkinExpiresAt}) =>
-      LiveMember(
-        userId: userId,
-        nickname: nickname,
-        petType: petType,
-        seatNo: seatNo,
-        role: role,
-        presence: presence ?? this.presence,
-        checkinExpiresAt: checkinExpiresAt ?? this.checkinExpiresAt,
-      );
+  /// Set while the member's account waits out its deletion grace period.
+  final DateTime? leavingAt;
+
+  /// [leavingAt] is a function so it can also be set back to `null`.
+  LiveMember copyWith({
+    Presence? presence,
+    DateTime? checkinExpiresAt,
+    DateTime? Function()? leavingAt,
+  }) => LiveMember(
+    userId: userId,
+    nickname: nickname,
+    petType: petType,
+    seatNo: seatNo,
+    role: role,
+    presence: presence ?? this.presence,
+    checkinExpiresAt: checkinExpiresAt ?? this.checkinExpiresAt,
+    leavingAt: leavingAt == null ? this.leavingAt : leavingAt(),
+  );
 }
 
 /// The room's energy and the energy that unlocks its next decoration

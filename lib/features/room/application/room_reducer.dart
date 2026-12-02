@@ -38,6 +38,7 @@ const _maxBufferedGap = 20;
 const _handled = {
   'member.joined',
   'member.left',
+  'member.leaving',
   'presence.update',
   'checkin.updated',
   'decor.unlocked',
@@ -167,6 +168,20 @@ _Applied _apply(RoomLive state, WsFrame frame) {
         state: _withMembers(state, members),
         effects: [MembershipChanged(state.roomId)],
       );
+    case 'member.leaving':
+      final id = d['user_id'];
+      if (id is! String) return (state: state, effects: const []);
+      if (!state.members.any((m) => m.userId == id)) {
+        return (state: state, effects: const []);
+      }
+      final at = _time(d['leaving_at']);
+      return (
+        state: _withMembers(state, [
+          for (final m in state.members)
+            if (m.userId == id) m.copyWith(leavingAt: () => at) else m,
+        ]),
+        effects: const [],
+      );
     case 'presence.update':
       final id = d['user_id'];
       final presence = _presence(d['status']);
@@ -287,6 +302,7 @@ LiveMember? _parseMember(Map<String, Object?> m) {
     role: m['role'] == 'owner' ? RoomRole.owner : RoomRole.member,
     presence: _presence(m['presence']),
     checkinExpiresAt: _time(m['checkin_expires_at']),
+    leavingAt: _time(m['leaving_at']),
   );
 }
 

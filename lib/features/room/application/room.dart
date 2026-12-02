@@ -13,6 +13,7 @@ class RoomMember {
     required this.role,
     this.nickname,
     this.petType,
+    this.leavingAt,
   });
 
   final String userId;
@@ -20,6 +21,9 @@ class RoomMember {
   final String? petType;
   final int seatNo;
   final RoomRole role;
+
+  /// Set while the member's account waits out its deletion grace period.
+  final DateTime? leavingAt;
 }
 
 /// The owner among [members], if listed.

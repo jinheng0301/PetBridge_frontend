@@ -539,6 +539,7 @@ class RealtimeCoordinator {
       case 'room.snapshot' ||
           'member.joined' ||
           'member.left' ||
+          'member.leaving' ||
           'presence.update':
         _reduce(roomId, (live) => reduceRoom(live, frame));
         // A snapshot that outlived its connection promises nothing.

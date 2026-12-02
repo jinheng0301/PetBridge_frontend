@@ -414,4 +414,41 @@ void main() {
       expect(scaleOf('u2'), 1);
     });
   });
+  testWidgets('a member leaving soon has the tag, even with a long name', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      view([
+        live('u1', 1),
+        LiveMember(
+          userId: 'u2',
+          seatNo: 2,
+          role: RoomRole.member,
+          presence: Presence.online,
+          nickname: 'H' * 40,
+          petType: 'thinker_owl',
+          leavingAt: DateTime.utc(2026, 12, 5),
+        ),
+      ]),
+    );
+
+    final plate = find.byKey(const Key('room-nameplate-u2'));
+    final tag = find.descendant(
+      of: plate,
+      matching: find.byKey(const Key('leaving-tag')),
+    );
+    expect(tag, findsOneWidget);
+    final plateRect = tester.getRect(plate);
+    final tagRect = tester.getRect(tag);
+    expect(plateRect.left <= tagRect.left, isTrue);
+    expect(tagRect.right <= plateRect.right + 0.5, isTrue);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('room-nameplate-u1')),
+        matching: find.byKey(const Key('leaving-tag')),
+      ),
+      findsNothing,
+    );
+  });
 }
