@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/config/env.dart';
+import 'package:petbridge/config/legal_links.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
+import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
+import 'package:petbridge/features/auth/presentation/consent_line.dart';
 import 'package:petbridge/shared/widgets/app_button.dart';
 import 'package:petbridge/shared/widgets/error_text.dart';
 
@@ -32,6 +35,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _email = TextEditingController(text: defaultDevEmail);
   bool _busy = false;
   AppFailure? _failure;
+
+  @override
+  void initState() {
+    super.initState();
+    // The reason the user was signed out, shown once when the page opens.
+    final s = ref.read(sessionControllerProvider);
+    if (s case SessionUnauthenticated(notice: final notice?)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showNotice(notice);
+      });
+    }
+  }
+
+  void _showNotice(SignOutNotice notice) {
+    final l = AppLocalizations.of(context);
+    final text = switch (notice) {
+      SignOutNotice.pendingDeletion ||
+      SignOutNotice.deletionRequested => l.account_deleted_notice,
+      SignOutNotice.accountGone => l.account_gone_notice,
+      SignOutNotice.accountErased => l.account_erased_notice,
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
 
   @override
   void dispose() {
@@ -153,6 +179,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ],
                 const SizedBox(height: 16),
                 ErrorText(_failure),
+                const SizedBox(height: 16),
+                ConsentLine(
+                  terms: ref.watch(legalLinksProvider).terms,
+                  privacy: ref.watch(legalLinksProvider).privacy,
+                ),
               ],
             ),
           ),
