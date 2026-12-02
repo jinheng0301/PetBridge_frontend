@@ -2,8 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/network/dio_client.dart';
 import 'package:petbridge/features/invite/application/codes.dart';
+import 'package:petbridge/features/invite/application/share_card.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
-import 'package:petbridge/gen/pet_bridge_api.dart';
+import 'package:petbridge/gen/pet_bridge_api.dart' hide ShareCard;
 
 /// Joining with a code, the backpack list and owner regeneration. Every
 /// method throws [AppFailure] only.
@@ -16,6 +17,10 @@ abstract interface class InviteRepository {
 
   /// `POST /rooms/{roomId}/codes` (owner only).
   Future<IssuedCode> regen(String roomId);
+
+  /// `GET /codes/{code}/share-card`: poster data for one of the user's
+  /// codes. A code that is not theirs is `CODE_NOT_FOUND`.
+  Future<ShareCard> shareCard(String code);
 }
 
 class ApiInviteRepository implements InviteRepository {
@@ -60,6 +65,25 @@ class ApiInviteRepository implements InviteRepository {
   Future<IssuedCode> regen(String roomId) => _guard(
     () async => _issued((await _api.rooms.regenCode(id: roomId)).data),
   );
+
+  @override
+  Future<ShareCard> shareCard(String code) => _guard(() async {
+    final c = (await _api.codes.getShareCard(code: code)).data;
+    return ShareCard(
+      code: c.code,
+      status: switch (c.status) {
+        ShareCardStatus.unused => CodeStatus.unused,
+        ShareCardStatus.used => CodeStatus.used,
+        ShareCardStatus.expired => CodeStatus.expired,
+        ShareCardStatus.void2 => CodeStatus.voided,
+      },
+      expiresAt: c.expiresAt,
+      petType: c.petType,
+      memberCount: c.memberCount,
+      capacity: c.capacity,
+      memberPets: c.memberPets,
+    );
+  });
 
   static IssuedCode _issued(CodeInfo c) =>
       IssuedCode(code: c.code, expiresAt: c.expiresAt);

@@ -145,4 +145,28 @@ void main() {
       ),
     );
   });
+
+  test('shareCard maps the poster data', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': {
+          'code': 'ABCD2345',
+          'status': 'void',
+          'expires_at': '2026-12-09T00:00:00Z',
+          'pet_type': 'happy_shiba',
+          'member_count': 3,
+          'capacity': 5,
+          'member_pets': ['happy_shiba', 'lone_leopard'],
+        },
+      }),
+    );
+
+    final c = await _repo(adapter).shareCard('ABCD2345');
+
+    expect(adapter.seen.single.uri.path, '/api/v1/codes/ABCD2345/share-card');
+    expect(c.status, CodeStatus.voided);
+    expect(c.memberPets, ['happy_shiba', 'lone_leopard']);
+    expect(c.petType, 'happy_shiba');
+    expect(c.capacity, 5);
+  });
 }

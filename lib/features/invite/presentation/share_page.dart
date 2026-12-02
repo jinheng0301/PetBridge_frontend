@@ -11,8 +11,9 @@ import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/invite/application/codes.dart';
-import 'package:petbridge/features/invite/application/codes_provider.dart';
 import 'package:petbridge/features/invite/application/invite_code.dart';
+import 'package:petbridge/features/invite/application/share_card.dart';
+import 'package:petbridge/features/invite/application/share_card_provider.dart';
 import 'package:petbridge/features/invite/data/poster_sink.dart';
 import 'package:petbridge/features/invite/presentation/widgets/poster_canvas.dart';
 
@@ -28,18 +29,25 @@ class SharePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final valid = validCodeParam(code);
-    final codes = ref.watch(codesProvider);
 
     final Widget body;
-    if (valid != null && !codes.hasValue && codes.isLoading) {
-      body = const Center(child: CircularProgressIndicator());
-    } else if (valid != null && !codes.hasValue && codes.hasError) {
-      body = _LoadFailed(failure: AppFailure.from(codes.error!));
+    if (valid == null) {
+      body = _Unavailable(text: l.share_unavailable);
     } else {
-      final match = (codes.value ?? const <InviteCode>[])
-          .where((c) => c.code == valid && c.status == CodeStatus.unused)
-          .firstOrNull;
-      body = match == null ? const _Unavailable() : _Poster(code: match);
+      final card = ref.watch(shareCardProvider(valid));
+      body = switch (card) {
+        AsyncData(:final value) when value.status == CodeStatus.unused =>
+          _Poster(card: value),
+        AsyncData() => _Unavailable(text: l.share_card_expired),
+        AsyncError(:final error)
+            when AppFailure.from(error).code == 'CODE_NOT_FOUND' =>
+          _Unavailable(text: l.share_card_expired),
+        AsyncError(:final error) => _LoadFailed(
+          code: valid,
+          failure: AppFailure.from(error),
+        ),
+        _ => const Center(child: CircularProgressIndicator()),
+      };
     }
 
     return Scaffold(
@@ -52,8 +60,9 @@ class SharePage extends ConsumerWidget {
 /// The codes could not be loaded, so whether [SharePage.code] can be
 /// shared is unknown.
 class _LoadFailed extends ConsumerWidget {
-  const new({required this.failure});
+  const new({required this.code, required this.failure});
 
+  final String code;
   final AppFailure failure;
 
   @override
@@ -68,13 +77,7 @@ class _LoadFailed extends ConsumerWidget {
             Text(localizedError(l, failure), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: () async {
-                try {
-                  await ref.read(codesProvider.notifier).refresh();
-                } on AppFailure {
-                  // Still failing; the error stays on screen.
-                }
-              },
+              onPressed: () => ref.invalidate(shareCardProvider(code)),
               child: Text(l.common_retry),
             ),
           ],
@@ -85,18 +88,19 @@ class _LoadFailed extends ConsumerWidget {
 }
 
 class _Unavailable extends StatelessWidget {
-  const new();
+  const new({required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.share_unavailable, textAlign: TextAlign.center),
+            Text(text, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: () =>
@@ -111,9 +115,9 @@ class _Unavailable extends StatelessWidget {
 }
 
 class _Poster extends ConsumerStatefulWidget {
-  const new({required this.code});
+  const new({required this.card});
 
-  final InviteCode code;
+  final ShareCard card;
 
   @override
   ConsumerState<_Poster> createState() => _PosterState();
@@ -123,7 +127,7 @@ class _PosterState extends ConsumerState<_Poster> {
   final GlobalKey _boundary = GlobalKey();
   var _busy = false;
 
-  String get _link => shareLink(Env.shareBaseUrl, widget.code.code);
+  String get _link => shareLink(Env.shareBaseUrl, widget.card.code);
 
   /// Captures the poster and hands it to [use]; any failure is reported.
   Future<void> _withPng(
@@ -154,7 +158,7 @@ class _PosterState extends ConsumerState<_Poster> {
   });
 
   Future<void> _share() => _withPng((png, l) async {
-    final text = l.share_text(formatCode(widget.code.code), _link);
+    final text = l.share_text(formatCode(widget.card.code), _link);
     await ref.read(posterSinkProvider).share(png, text);
     return null;
   });
@@ -163,8 +167,14 @@ class _PosterState extends ConsumerState<_Poster> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final session = ref.watch(sessionControllerProvider);
-    final petType = session is SessionReady ? session.me.petType : null;
-    final c = widget.code;
+    final c = widget.card;
+    final petType =
+        c.petType ?? (session is SessionReady ? session.me.petType : null);
+    final slots = posterSlots(
+      ownPet: petType,
+      memberPets: c.memberPets,
+      capacity: c.capacity,
+    );
 
     return Column(
       children: [
@@ -182,8 +192,10 @@ class _PosterState extends ConsumerState<_Poster> {
                     child: PosterCanvas(
                       petType: petType ?? '',
                       code: c.code,
-                      memberCount: c.roomMemberCount,
-                      capacity: c.roomCapacity,
+                      memberCount: c.memberCount,
+                      capacity: c.capacity,
+                      others: slots.others,
+                      empty: slots.empty,
                       link: _link,
                     ),
                   ),
