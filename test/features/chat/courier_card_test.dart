@@ -169,7 +169,7 @@ void main() {
       await pumpLocalized(tester, card(msg(delivery: done())));
       expect(find.text('hello'), findsOneWidget);
       expect(find.text('konnichiwa'), findsNothing);
-      await tester.tap(find.text(en.chat_view_original));
+      await tester.tap(find.text(en.chat_view_original_lang(en.lang_name_ja)));
       await tester.pumpAndSettle();
       expect(find.text('konnichiwa'), findsOneWidget);
       await tester.tap(find.text(en.chat_view_translated));
@@ -204,7 +204,7 @@ void main() {
 
     testWidgets('keeps the chosen view across updates', (tester) async {
       await pumpLocalized(tester, card(msg(delivery: done())));
-      await tester.tap(find.text(en.chat_view_original));
+      await tester.tap(find.text(en.chat_view_original_lang(en.lang_name_ja)));
       await tester.pumpAndSettle();
       await pumpLocalized(
         tester,
@@ -326,6 +326,87 @@ void main() {
     });
   });
 
+  group('original label', () {
+    testWidgets('names the original language when it is not mine', (
+      tester,
+    ) async {
+      await pumpLocalized(
+        tester,
+        card(msg(srcLang: 'en', delivery: done()).withTarget('ja')),
+      );
+      expect(
+        find.text(en.chat_view_original_lang(en.lang_name_en)),
+        findsOneWidget,
+      );
+      expect(find.text(en.chat_view_original), findsNothing);
+    });
+
+    testWidgets('uses the UI language for the name', (tester) async {
+      final zh = lookupAppLocalizations(const Locale('zh', 'Hans'));
+      await pumpLocalized(
+        tester,
+        card(msg(srcLang: 'en', delivery: done()).withTarget('ja')),
+        locale: const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+        ),
+      );
+      expect(
+        find.text(zh.chat_view_original_lang(zh.lang_name_en)),
+        findsOneWidget,
+      );
+      expect(zh.lang_name_en, '英语');
+    });
+
+    testWidgets('plain when the original is in my language', (tester) async {
+      await pumpLocalized(
+        tester,
+        card(
+          msg(
+            srcLang: 'en',
+            delivery: done(polish: PolishStatus.done, polished: 'Nicer'),
+          ),
+        ),
+      );
+      expect(find.text(en.chat_view_original), findsOneWidget);
+    });
+
+    testWidgets('no switch, no language name', (tester) async {
+      await pumpLocalized(
+        tester,
+        card(msg(kind: MessageKind.phrase, delivery: done())),
+      );
+      expect(find.textContaining(en.lang_name_ja), findsNothing);
+      await pumpLocalized(tester, card(msg(srcLang: 'en', delivery: done())));
+      expect(find.textContaining(en.lang_name_en), findsNothing);
+    });
+
+    testWidgets('original label does not overflow in any locale', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      for (final locale in AppLocalizations.supportedLocales) {
+        for (final src in ['zh-Hant', 'zh-Hans', 'en']) {
+          await pumpLocalized(
+            tester,
+            Scaffold(
+              body: CourierCard(
+                message: msg(
+                  srcLang: src,
+                  delivery: done(polish: PolishStatus.done, polished: 'p'),
+                ).withTarget('ko'),
+                name: 'Yuki',
+              ),
+            ),
+            locale: locale,
+          );
+          expect(tester.takeException(), isNull, reason: '$locale $src');
+        }
+      }
+    });
+  });
+
   testWidgets('long press calls onLongPress', (tester) async {
     var pressed = 0;
     await pumpLocalized(
@@ -361,4 +442,32 @@ Future<void> _pumpRaw(
     ),
   );
   await tester.pump();
+}
+
+extension on ChatMessage {
+  /// This message as received by someone whose native language is [lang].
+  ChatMessage withTarget(String lang) {
+    final d = this.delivery!;
+    return ChatMessage(
+      id: id,
+      conversation: conversation,
+      senderId: senderId,
+      senderNickname: senderNickname,
+      senderPet: senderPet,
+      mine: this.mine,
+      kind: kind,
+      srcLang: srcLang,
+      text: text,
+      polishRequested: polishRequested,
+      createdAt: createdAt,
+      delivery: ChatDelivery(
+        id: d.id,
+        targetLang: lang,
+        translation: d.translation,
+        polish: d.polish,
+        baseText: d.baseText,
+        polishedText: d.polishedText,
+      ),
+    );
+  }
 }

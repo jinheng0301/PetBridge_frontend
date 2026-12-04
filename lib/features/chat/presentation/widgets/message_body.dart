@@ -134,7 +134,7 @@ class _MessageBodyState extends State<MessageBody> {
                 ButtonSegment(
                   value: v,
                   label: Text(
-                    _label(l, v),
+                    _label(l, v, m),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -149,9 +149,15 @@ class _MessageBodyState extends State<MessageBody> {
   }
 }
 
-String _label(AppLocalizations l, CardView v) => switch (v) {
+/// "Original" names its language when it is not the reader's (language
+/// detection spec 7.2), e.g. `Original · English`.
+String _label(AppLocalizations l, CardView v, ChatMessage m) => switch (v) {
   CardView.polished => l.chat_view_polished,
   CardView.translated => l.chat_view_translated,
+  CardView.original
+      when m.delivery != null &&
+          m.delivery!.targetLang.toLowerCase() != m.srcLang.toLowerCase() =>
+    l.chat_view_original_lang(localizedLanguageName(l, m.srcLang)),
   CardView.original => l.chat_view_original,
 };
 
@@ -207,3 +213,13 @@ class MessageText extends StatelessWidget {
     child: Text(text, style: style ?? Theme.of(context).textTheme.bodyLarge),
   );
 }
+
+/// [tag]'s name in the UI language (`英语` in Chinese); an unknown tag as is.
+String localizedLanguageName(AppLocalizations l, String tag) => switch (tag) {
+  'en' => l.lang_name_en,
+  'ja' => l.lang_name_ja,
+  'ko' => l.lang_name_ko,
+  'zh-Hans' => l.lang_name_zh_Hans,
+  'zh-Hant' => l.lang_name_zh_Hant,
+  _ => tag,
+};

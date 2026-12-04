@@ -37,7 +37,7 @@ void main() {
     expect(find.text('Yuki'), findsOneWidget);
     expect(find.byIcon(Icons.campaign_outlined), findsOneWidget);
     expect(find.text('hello'), findsOneWidget);
-    await tester.tap(find.text(en.chat_view_original));
+    await tester.tap(find.text(en.chat_view_original_lang(en.lang_name_ja)));
     await tester.pumpAndSettle();
     expect(find.text('hi'), findsOneWidget);
     final screen =
