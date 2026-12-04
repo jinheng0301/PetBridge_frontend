@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
+import 'package:petbridge/config/error_codes.dart';
 import 'package:petbridge/config/legal_links.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/platform/open_link.dart';
@@ -120,10 +121,17 @@ class MeTab extends ConsumerWidget {
           ),
           ListTile(
             title: Text(l.settings_native_language),
-            trailing: Text(
-              '${languageName(me?.nativeLang)} · ${l.settings_coming_soon}',
-              style: muted,
-            ),
+            // The cooldown sentence is long: it goes under the title, so
+            // the trailing name fits a phone in every language.
+            subtitle: switch (me?.nativeLangNextChangeAt) {
+              final next? => Text(
+                l.settings_native_language_next(formatDay(l, next)),
+                style: muted,
+              ),
+              null => null,
+            },
+            trailing: Text('${languageName(me?.nativeLang)} ›', style: muted),
+            onTap: () => context.push(Routes.nativeLanguage),
           ),
           group(l.settings_group_safety),
           ListTile(

@@ -54,8 +54,10 @@ void main() {
     WidgetTester tester, {
     String privacy = 'https://p',
     String terms = 'https://t',
+    double width = 1080,
+    Locale locale = const Locale('en'),
   }) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.physicalSize = Size(width, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final router = GoRouter(
@@ -63,6 +65,10 @@ void main() {
       routes: [
         GoRoute(path: Routes.homeMe, builder: (_, _) => const MeTab()),
         GoRoute(path: Routes.blocks, builder: (_, _) => const Text('BLOCKS')),
+        GoRoute(
+          path: Routes.nativeLanguage,
+          builder: (_, _) => const Text('NATIVE'),
+        ),
       ],
     );
     await tester.pumpWidget(
@@ -84,7 +90,7 @@ void main() {
           routerConfig: router,
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
+          locale: locale,
         ),
       ),
     );
@@ -97,16 +103,58 @@ void main() {
     expect(find.text('ENFP · ${petName(en, 'happy_shiba')}'), findsOneWidget);
   });
 
-  testWidgets('native language is shown and cannot be changed', (tester) async {
+  testWidgets('native language row opens its page', (tester) async {
     await pump(tester);
-    expect(find.text('日本語 · ${en.settings_coming_soon}'), findsOneWidget);
-    final tile = tester.widget<ListTile>(
-      find.ancestor(
-        of: find.text(en.settings_native_language),
-        matching: find.byType(ListTile),
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(en.settings_native_language),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.text('日本語 ›'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining(en.settings_coming_soon), findsNothing);
+    await tester.tap(find.text(en.settings_native_language));
+    await tester.pumpAndSettle();
+    expect(find.text('NATIVE'), findsOneWidget);
+  });
+
+  testWidgets('native language row shows the cooldown date', (tester) async {
+    session = FakeSessionController(
+      SessionReady(
+        Me(
+          id: 'me',
+          onboarded: true,
+          nativeLang: 'zh-Hant',
+          nativeLangNextChangeAt: DateTime.utc(2027, 12, 13, 12),
+        ),
       ),
     );
-    expect(tile.onTap, isNull);
+    await pump(tester);
+    expect(
+      find.text(en.settings_native_language_next('Dec 13, 2027')),
+      findsOneWidget,
+    );
+    expect(find.text('繁體中文 ›'), findsWidgets);
+  });
+
+  testWidgets('cooldown row fits a phone in every locale', (tester) async {
+    session = FakeSessionController(
+      SessionReady(
+        Me(
+          id: 'me',
+          onboarded: true,
+          nativeLang: 'zh-Hant',
+          nativeLangNextChangeAt: DateTime.utc(2027, 12, 13, 12),
+        ),
+      ),
+    );
+    for (final locale in AppLocalizations.supportedLocales) {
+      await pump(tester, width: 360, locale: locale);
+      expect(tester.takeException(), isNull, reason: '$locale');
+    }
   });
 
   testWidgets('the block list row shows how many', (tester) async {

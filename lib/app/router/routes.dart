@@ -18,6 +18,7 @@ abstract final class Routes {
   static const homeBag = '/home/bag';
   static const homeMe = '/home/me';
   static const blocks = '/home/me/blocks';
+  static const nativeLanguage = '/home/me/native-language';
 
   static const join = '/join';
   static const share = '/share';

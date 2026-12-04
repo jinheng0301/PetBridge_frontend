@@ -70,6 +70,30 @@ class FakeSessionController extends SessionController {
     state = const SessionUnauthenticated();
   }
 
+  /// Thrown by [changeNativeLang] when set.
+  AppFailure? nativeLangError;
+
+  @override
+  Future<void> changeNativeLang(String tag) async {
+    calls.add('changeNativeLang:$tag');
+    final e = nativeLangError;
+    if (e != null) throw e;
+    if (state case SessionReady(:final me)) {
+      state = SessionReady(
+        Me(
+          id: me.id,
+          onboarded: me.onboarded,
+          nickname: me.nickname,
+          mbti: me.mbti,
+          petType: me.petType,
+          nativeLang: tag,
+          ageBand: me.ageBand,
+          nativeLangNextChangeAt: DateTime.utc(2099),
+        ),
+      );
+    }
+  }
+
   /// Thrown by [restore] and [deleteAccount] when set.
   AppFailure? accountError;
 
