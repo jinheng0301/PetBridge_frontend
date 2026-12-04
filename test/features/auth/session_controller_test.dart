@@ -178,6 +178,50 @@ void main() {
     expect(c.read(sessionControllerProvider), isA<SessionUnauthenticated>());
   });
 
+  group('changeNativeLang', () {
+    Future<ProviderContainer> ready() {
+      store.tokens = _tokens;
+      when(repo.me).thenAnswer(
+        (_) async => const Me(id: 'u1', onboarded: true, nativeLang: 'zh-Hans'),
+      );
+      return started();
+    }
+
+    test('success puts the new profile in the session', () async {
+      final c = await ready();
+      when(() => repo.updateNativeLang('ko')).thenAnswer(
+        (_) async => Me(
+          id: 'u1',
+          onboarded: true,
+          nativeLang: 'ko',
+          nativeLangNextChangeAt: DateTime.utc(2027, 1, 3),
+        ),
+      );
+
+      await c.read(sessionControllerProvider.notifier).changeNativeLang('ko');
+
+      final s = c.read(sessionControllerProvider) as SessionReady;
+      expect(s.me.nativeLang, 'ko');
+      expect(s.me.nativeLangNextChangeAt, DateTime.utc(2027, 1, 3));
+    });
+
+    test('cooldown rethrows and keeps the session', () async {
+      final c = await ready();
+      when(() => repo.updateNativeLang('en')).thenAnswer(
+        (_) async =>
+            throw const AppFailure('NATIVE_LANG_COOLDOWN', status: 409),
+      );
+
+      await expectLater(
+        c.read(sessionControllerProvider.notifier).changeNativeLang('en'),
+        throwsA(isA<AppFailure>()),
+      );
+
+      final s = c.read(sessionControllerProvider) as SessionReady;
+      expect(s.me.nativeLang, 'zh-Hans');
+    });
+  });
+
   group('logout hook', () {
     Future<ProviderContainer> signedIn({bool onboarded = true}) {
       store.tokens = _tokens;

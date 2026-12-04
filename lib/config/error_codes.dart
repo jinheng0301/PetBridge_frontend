@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 
@@ -29,6 +30,7 @@ String localizedError(AppLocalizations l, AppFailure f) => switch (f.code) {
   'CODE_NOT_FOUND' => l.share_card_expired,
   'BLOCK_LIMIT' => l.err_BLOCK_LIMIT,
   'CONTENT_BLOCKED' => _contentBlocked(l, f),
+  'NATIVE_LANG_COOLDOWN' => _nativeLangCooldown(l, f),
   'QUOTA_EXCEEDED' => switch (f.details['reason']) {
     'daily_quota' => l.err_QUOTA_daily,
     'minute_limit' => l.err_QUOTA_minute,
@@ -36,6 +38,23 @@ String localizedError(AppLocalizations l, AppFailure f) => switch (f.code) {
   },
   _ => l.err_UNKNOWN,
 };
+
+/// Names the day `details.next_change_at` falls on, in local time.
+String _nativeLangCooldown(AppLocalizations l, AppFailure f) {
+  final raw = f.details['next_change_at'];
+  final at = raw is String ? DateTime.tryParse(raw) : null;
+  return at == null
+      ? l.err_NATIVE_LANG_COOLDOWN_soon
+      : l.err_NATIVE_LANG_COOLDOWN(formatDay(l, at));
+}
+
+/// [at] as a local date in the UI language, e.g. `Jan 3, 2027`.
+String formatDay(AppLocalizations l, DateTime at) {
+  final tag = l.localeName;
+  return DateFormat.yMMMd(
+    DateFormat.localeExists(tag) ? tag : tag.split('_').first,
+  ).format(at.toLocal());
+}
 
 /// Without `fields` a message was refused; onboarding names `nickname`.
 String _contentBlocked(AppLocalizations l, AppFailure f) {

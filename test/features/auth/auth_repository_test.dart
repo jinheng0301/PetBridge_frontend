@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:petbridge/core/network/app_failure.dart';
@@ -70,6 +72,74 @@ void main() {
     expect(me.nativeLang, 'zh-Hant');
     expect(me.ageBand, '13_17');
     expect(me.petType, 'happy_shiba');
+  });
+
+  test('me maps native_lang_next_change_at', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': {
+          'id': 'u1',
+          'onboarded': true,
+          'account_state': 'active',
+          'delete_after': null,
+          'native_lang': 'ko',
+          'native_lang_next_change_at': '2027-01-03T06:48:55Z',
+        },
+      }),
+    );
+
+    final me = await repo(adapter).me();
+
+    expect(me.nativeLangNextChangeAt, DateTime.utc(2027, 1, 3, 6, 48, 55));
+  });
+
+  test('updateNativeLang sends PATCH /me with only native_lang', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(200, {
+        'data': {
+          'id': 'u1',
+          'onboarded': true,
+          'account_state': 'active',
+          'delete_after': null,
+          'native_lang': 'ko',
+          'native_lang_next_change_at': '2027-01-03T06:48:55Z',
+        },
+      }),
+    );
+
+    final me = await repo(adapter).updateNativeLang('ko');
+
+    final req = adapter.seen.single;
+    expect(req.method, 'PATCH');
+    expect(req.uri.path, '/api/v1/me');
+    expect(jsonDecode(jsonEncode(req.data)), {'native_lang': 'ko'});
+    expect(me.nativeLang, 'ko');
+    expect(me.nativeLangNextChangeAt, isNotNull);
+  });
+
+  test('updateNativeLang cooldown becomes AppFailure with details', () async {
+    final adapter = FakeAdapter(
+      (_) async => jsonBody(409, {
+        'error': {
+          'code': 'NATIVE_LANG_COOLDOWN',
+          'message': 'x',
+          'details': {'next_change_at': '2027-01-03T06:48:55Z'},
+        },
+      }),
+    );
+
+    await expectLater(
+      repo(adapter).updateNativeLang('en'),
+      throwsA(
+        isA<AppFailure>()
+            .having((f) => f.code, 'code', 'NATIVE_LANG_COOLDOWN')
+            .having(
+              (f) => f.details['next_change_at'],
+              'next_change_at',
+              '2027-01-03T06:48:55Z',
+            ),
+      ),
+    );
   });
 
   test('server errors become AppFailure', () async {

@@ -26,6 +26,10 @@ abstract interface class AuthRepository {
   /// `POST /me/restore`: ends the grace period.
   Future<Me> restore();
 
+  /// `PATCH /me` with [tag] as the new native language. A change within
+  /// the cooldown throws `NATIVE_LANG_COOLDOWN` (details.next_change_at).
+  Future<Me> updateNativeLang(String tag);
+
   /// Exchanges [refreshToken] for a new pair. Does not store it; the
   /// `AuthInterceptor` does.
   Future<TokenPair> refresh(String refreshToken);
@@ -70,6 +74,18 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<Me> restore() async => _me((await _guard(_api.me.restoreMe)).data);
 
+  @override
+  Future<Me> updateNativeLang(String tag) async {
+    final lang = UpdateMeRequestNativeLang.values.firstWhere(
+      (v) => v.value == tag,
+      orElse: () => throw const AppFailure('VALIDATION_FAILED'),
+    );
+    final res = await _guard(
+      () => _api.me.updateMe(body: UpdateMeRequest(nativeLang: lang)),
+    );
+    return _me(res.data);
+  }
+
   static Me _me(Profile p) => Me(
     id: p.id,
     onboarded: p.onboarded,
@@ -82,6 +98,7 @@ class ApiAuthRepository implements AuthRepository {
         ? AccountStatus.pendingDeletion
         : AccountStatus.active,
     deleteAfter: p.deleteAfter,
+    nativeLangNextChangeAt: p.nativeLangNextChangeAt,
   );
 
   @override

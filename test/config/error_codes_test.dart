@@ -1,12 +1,16 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:petbridge/config/error_codes.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 
 void main() {
   final l = lookupAppLocalizations(const Locale('en'));
+
+  // The app gets date symbols from the Material localizations delegate.
+  setUpAll(() => initializeDateFormatting('en'));
 
   test('error key is err_<CODE>', () {
     expect(errorL10nKey('ROOM_LIMIT'), 'err_ROOM_LIMIT');
@@ -134,5 +138,23 @@ void main() {
       ),
       l.err_UNKNOWN,
     );
+  });
+
+  test('native language cooldown names the date', () {
+    final text = localizedError(
+      l,
+      const AppFailure(
+        'NATIVE_LANG_COOLDOWN',
+        details: {'next_change_at': '2027-01-03T06:48:55Z'},
+      ),
+    );
+    expect(text, isNot(l.err_UNKNOWN));
+    expect(text, contains('2027'));
+    expect(text, contains('Jan'));
+  });
+
+  test('native language cooldown without a date still has its text', () {
+    final text = localizedError(l, const AppFailure('NATIVE_LANG_COOLDOWN'));
+    expect(text, isNot(l.err_UNKNOWN));
   });
 }

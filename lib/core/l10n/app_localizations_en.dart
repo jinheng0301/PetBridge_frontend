@@ -1038,4 +1038,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get login_privacy_link => 'Privacy Policy';
+
+  @override
+  String err_NATIVE_LANG_COOLDOWN(String date) {
+    return 'You changed your native language recently. You can change it again after $date.';
+  }
+
+  @override
+  String get err_NATIVE_LANG_COOLDOWN_soon =>
+      'You changed your native language recently. Please try again later.';
+
+  @override
+  String get settings_native_language_hint =>
+      'Messages to you are translated into this language. You can change it once every 30 days.';
+
+  @override
+  String settings_native_language_next(String date) {
+    return 'Can change again after $date';
+  }
+
+  @override
+  String native_language_confirm_title(String lang) {
+    return 'Change to $lang?';
+  }
+
+  @override
+  String native_language_confirm_body(String lang) {
+    return 'Messages you receive from now on will be translated into $lang. Earlier messages stay as they are. You can change it again in 30 days.';
+  }
+
+  @override
+  String get native_language_confirm_ok => 'Change';
+
+  @override
+  String chat_view_original_lang(String lang) {
+    return 'Original · $lang';
+  }
+
+  @override
+  String get lang_name_en => 'English';
+
+  @override
+  String get lang_name_ja => 'Japanese';
+
+  @override
+  String get lang_name_ko => 'Korean';
+
+  @override
+  String get lang_name_zh_Hans => 'Simplified Chinese';
+
+  @override
+  String get lang_name_zh_Hant => 'Traditional Chinese';
 }

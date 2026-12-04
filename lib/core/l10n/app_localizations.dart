@@ -1891,6 +1891,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy Policy'**
   String get login_privacy_link;
+
+  /// Native language changed within the last 30 days; date is when it may change again.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your native language recently. You can change it again after {date}.'**
+  String err_NATIVE_LANG_COOLDOWN(String date);
+
+  /// Native language cooldown when the server gave no date.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed your native language recently. Please try again later.'**
+  String get err_NATIVE_LANG_COOLDOWN_soon;
+
+  /// Footnote on the native language page.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages to you are translated into this language. You can change it once every 30 days.'**
+  String get settings_native_language_hint;
+
+  /// Native language is in its 30-day cooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Can change again after {date}'**
+  String settings_native_language_next(String date);
+
+  /// Confirm changing the native language.
+  ///
+  /// In en, this message translates to:
+  /// **'Change to {lang}?'**
+  String native_language_confirm_title(String lang);
+
+  /// Body of the native language confirm dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages you receive from now on will be translated into {lang}. Earlier messages stay as they are. You can change it again in 30 days.'**
+  String native_language_confirm_body(String lang);
+
+  /// Confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get native_language_confirm_ok;
+
+  /// Card view switch: the original, naming its language.
+  ///
+  /// In en, this message translates to:
+  /// **'Original · {lang}'**
+  String chat_view_original_lang(String lang);
+
+  /// Name of a language, written in the UI language.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get lang_name_en;
+
+  /// Name of a language, written in the UI language.
+  ///
+  /// In en, this message translates to:
+  /// **'Japanese'**
+  String get lang_name_ja;
+
+  /// Name of a language, written in the UI language.
+  ///
+  /// In en, this message translates to:
+  /// **'Korean'**
+  String get lang_name_ko;
+
+  /// Name of a language, written in the UI language.
+  ///
+  /// In en, this message translates to:
+  /// **'Simplified Chinese'**
+  String get lang_name_zh_Hans;
+
+  /// Name of a language, written in the UI language.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional Chinese'**
+  String get lang_name_zh_Hant;
 }
 
 class _AppLocalizationsDelegate

@@ -391,5 +391,18 @@
     "description": "needs human review (TRD 13)"
   },
   "login_terms_link": "利用規約",
-  "login_privacy_link": "プライバシーポリシー"
+  "login_privacy_link": "プライバシーポリシー",
+  "err_NATIVE_LANG_COOLDOWN": "母語は最近変更されました。{date} 以降にもう一度変更できます。",
+  "err_NATIVE_LANG_COOLDOWN_soon": "母語は最近変更されました。しばらくしてからお試しください。",
+  "settings_native_language_hint": "あなたへのメッセージはこの言語に翻訳されます。30 日に 1 回変更できます。",
+  "settings_native_language_next": "{date} 以降に変更できます",
+  "native_language_confirm_title": "{lang} に変更しますか？",
+  "native_language_confirm_body": "これから届くメッセージは {lang} に翻訳されます。これまでのメッセージはそのままです。次に変更できるのは 30 日後です。",
+  "native_language_confirm_ok": "変更",
+  "chat_view_original_lang": "原文 · {lang}",
+  "lang_name_en": "英語",
+  "lang_name_ja": "日本語",
+  "lang_name_ko": "韓国語",
+  "lang_name_zh_Hans": "簡体字中国語",
+  "lang_name_zh_Hant": "繁体字中国語"
 }

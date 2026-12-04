@@ -1395,5 +1395,82 @@
   "login_privacy_link": "Privacy Policy",
   "@login_privacy_link": {
     "description": "Link text in the consent line."
+  },
+  "err_NATIVE_LANG_COOLDOWN": "You changed your native language recently. You can change it again after {date}.",
+  "@err_NATIVE_LANG_COOLDOWN": {
+    "description": "Native language changed within the last 30 days; date is when it may change again.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "err_NATIVE_LANG_COOLDOWN_soon": "You changed your native language recently. Please try again later.",
+  "@err_NATIVE_LANG_COOLDOWN_soon": {
+    "description": "Native language cooldown when the server gave no date."
+  },
+  "settings_native_language_hint": "Messages to you are translated into this language. You can change it once every 30 days.",
+  "@settings_native_language_hint": {
+    "description": "Footnote on the native language page."
+  },
+  "settings_native_language_next": "Can change again after {date}",
+  "@settings_native_language_next": {
+    "description": "Native language is in its 30-day cooldown.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "native_language_confirm_title": "Change to {lang}?",
+  "@native_language_confirm_title": {
+    "description": "Confirm changing the native language.",
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "native_language_confirm_body": "Messages you receive from now on will be translated into {lang}. Earlier messages stay as they are. You can change it again in 30 days.",
+  "@native_language_confirm_body": {
+    "description": "Body of the native language confirm dialog.",
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "native_language_confirm_ok": "Change",
+  "@native_language_confirm_ok": {
+    "description": "Confirm button."
+  },
+  "chat_view_original_lang": "Original · {lang}",
+  "@chat_view_original_lang": {
+    "description": "Card view switch: the original, naming its language.",
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "lang_name_en": "English",
+  "@lang_name_en": {
+    "description": "Name of a language, written in the UI language."
+  },
+  "lang_name_ja": "Japanese",
+  "@lang_name_ja": {
+    "description": "Name of a language, written in the UI language."
+  },
+  "lang_name_ko": "Korean",
+  "@lang_name_ko": {
+    "description": "Name of a language, written in the UI language."
+  },
+  "lang_name_zh_Hans": "Simplified Chinese",
+  "@lang_name_zh_Hans": {
+    "description": "Name of a language, written in the UI language."
+  },
+  "lang_name_zh_Hant": "Traditional Chinese",
+  "@lang_name_zh_Hant": {
+    "description": "Name of a language, written in the UI language."
   }
 }

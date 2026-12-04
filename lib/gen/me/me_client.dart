@@ -11,6 +11,7 @@ import 'package:retrofit/retrofit.dart'
         CancelRequest,
         GET,
         DELETE,
+        PATCH,
         POST,
         ParseErrorLogger,
         Body,
@@ -23,6 +24,8 @@ import 'models/export.dart' show Export;
 import 'models/get_me_response200.dart' show GetMeResponse200;
 import 'models/onboarding_request.dart' show OnboardingRequest;
 import 'models/restore_me_response200.dart' show RestoreMeResponse200;
+import 'models/update_me_request.dart' show UpdateMeRequest;
+import 'models/update_me_response200.dart' show UpdateMeResponse200;
 
 part 'me_client.g.dart';
 
@@ -135,6 +138,67 @@ abstract class MeClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+  });
+  Future<UpdateMeResponse200> _updateMeWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required UpdateMeRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return UpdateMeResponse200.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Change the native language
+  ///
+  /// Only native_lang may change for now (a body with any other or missing field is 400 VALIDATION_FAILED with fields [native_lang]). The same language returns 200 and does not count as a change. A different one within NATIVE_LANG_CHANGE_DAYS (default 30) of the last change is 409 NATIVE_LANG_COOLDOWN with details.next_change_at; the onboarding choice does not count, so the first change is always allowed. Only messages received afterwards are translated into the new language; earlier ones stay as they are.
+  @PATCH('/api/v1/me')
+  @Headers({'Content-Type': 'application/json'})
+  Future<UpdateMeResponse200> updateMe({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required UpdateMeRequest body,
   });
   Future<RestoreMeResponse200> _restoreMeWithOptions({
     Map<String, Object?> extra = const {
@@ -359,6 +423,39 @@ class _MeClientWithOptions extends _MeClient {
             extra: extra,
             cancelToken: cancelToken,
             options: options,
+          );
+  }
+
+  @override
+  Future<UpdateMeResponse200> updateMe({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required UpdateMeRequest body,
+  }) {
+    return options == null
+        ? super.updateMe(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          )
+        : _updateMeWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
           );
   }
 

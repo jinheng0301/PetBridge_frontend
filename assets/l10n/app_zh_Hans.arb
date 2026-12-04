@@ -297,5 +297,18 @@
   "login_consent_both": "登录即表示同意{terms}{privacy}",
   "login_consent_one": "登录即表示同意{doc}",
   "login_terms_link": "《用户协议》",
-  "login_privacy_link": "《隐私政策》"
+  "login_privacy_link": "《隐私政策》",
+  "err_NATIVE_LANG_COOLDOWN": "你最近改过母语，{date} 之后才能再改。",
+  "err_NATIVE_LANG_COOLDOWN_soon": "你最近改过母语，请稍后再试。",
+  "settings_native_language_hint": "别人发给你的消息会翻译成这种语言。30 天可以改一次。",
+  "settings_native_language_next": "{date} 之后可再改",
+  "native_language_confirm_title": "改成{lang}？",
+  "native_language_confirm_body": "之后收到的消息会翻译成{lang}，之前的消息不变。30 天后才能再改。",
+  "native_language_confirm_ok": "更改",
+  "chat_view_original_lang": "原文 · {lang}",
+  "lang_name_en": "英语",
+  "lang_name_ja": "日语",
+  "lang_name_ko": "韩语",
+  "lang_name_zh_Hans": "简体中文",
+  "lang_name_zh_Hant": "繁体中文"
 }

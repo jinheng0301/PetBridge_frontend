@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'error2_error_details.freezed.dart';
 part 'error2_error_details.g.dart';
 
-/// fields on VALIDATION_FAILED from onboarding, messages, blocks and reports, and on CONTENT_BLOCKED from onboarding (nickname); room_id on ALREADY_MEMBER; retry_after_seconds on CODE_COOLDOWN; reason on CODE_ISSUE_LIMIT and QUOTA_EXCEEDED; delete_after on ACCOUNT_PENDING_DELETION.
+/// fields on VALIDATION_FAILED from onboarding, messages, blocks and reports, and on CONTENT_BLOCKED from onboarding (nickname); room_id on ALREADY_MEMBER; retry_after_seconds on CODE_COOLDOWN; reason on CODE_ISSUE_LIMIT and QUOTA_EXCEEDED; delete_after on ACCOUNT_PENDING_DELETION; next_change_at on NATIVE_LANG_COOLDOWN.
 @Freezed(fromJson: false, toJson: false)
 @JsonSerializable(
   explicitToJson: true,
@@ -27,6 +27,15 @@ class const Error2ErrorDetails({
     toJson: Error2ErrorDetails._write_deleteAfter,
   )
   final DateTime? deleteAfter,
+
+  @JsonKey(
+    name: "next_change_at",
+    disallowNullValue: true,
+    includeIfNull: false,
+    fromJson: Error2ErrorDetails._read_nextChangeAt,
+    toJson: Error2ErrorDetails._write_nextChangeAt,
+  )
+  final DateTime? nextChangeAt,
 
   @JsonKey(
     name: "retry_after_seconds",
@@ -51,6 +60,7 @@ class const Error2ErrorDetails({
     "fields",
     "room_id",
     "delete_after",
+    "next_change_at",
     "retry_after_seconds",
     "reason",
   };
@@ -61,6 +71,10 @@ class const Error2ErrorDetails({
   static DateTime? _read_deleteAfter(Object? value) =>
       value == null ? null : DateTime.parse(value as String).toUtc();
   static Object? _write_deleteAfter(DateTime? value) =>
+      value?.toUtc().toIso8601String();
+  static DateTime? _read_nextChangeAt(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
+  static Object? _write_nextChangeAt(DateTime? value) =>
       value?.toUtc().toIso8601String();
   static int? _read_retryAfterSeconds(Object? value) =>
       value == null ? null : value as int;

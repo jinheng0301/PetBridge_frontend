@@ -103,6 +103,12 @@ class SessionController extends Notifier<Session> {
   /// Reloads `/me`, e.g. after onboarding completes. Throws [AppFailure].
   Future<void> refreshMe() => _loadMe();
 
+  /// `PATCH /me` with a new native language; the session then holds the
+  /// returned profile. Throws [AppFailure] and leaves the session as it was.
+  /// The UI language is not touched (language detection spec 7.1).
+  Future<void> changeNativeLang(String tag) async =>
+      _enter(await _repo.updateNativeLang(tag));
+
   /// Ends the session: server logout (best effort), local tokens and
   /// preferences cleared, Google signed out. Then [onLogoutProvider] runs
   /// for the user who was signed in.

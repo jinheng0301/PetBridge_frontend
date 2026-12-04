@@ -23,6 +23,9 @@ Profile _$ProfileFromJson(Map<String, dynamic> json) {
     onboarded: json['onboarded'] as bool,
     accountState: Profile._read_accountState(json['account_state']),
     deleteAfter: Profile._read_deleteAfter(json['delete_after']),
+    nativeLangNextChangeAt: Profile._read_nativeLangNextChangeAt(
+      json['native_lang_next_change_at'],
+    ),
     additionalProperties: Profile._extras(json, 'additionalProperties') == null
         ? const {}
         : Profile._readExtras(Profile._extras(json, 'additionalProperties')),
@@ -40,4 +43,7 @@ Map<String, dynamic> _$ProfileToJson(Profile instance) => <String, dynamic>{
   'onboarded': instance.onboarded,
   'account_state': ?Profile._write_accountState(instance.accountState),
   'delete_after': Profile._write_deleteAfter(instance.deleteAfter),
+  'native_lang_next_change_at': ?Profile._write_nativeLangNextChangeAt(
+    instance.nativeLangNextChangeAt,
+  ),
 };

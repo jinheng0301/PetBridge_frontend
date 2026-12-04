@@ -16,6 +16,7 @@ class Me {
     this.ageBand,
     this.accountStatus = AccountStatus.active,
     this.deleteAfter,
+    this.nativeLangNextChangeAt,
   });
 
   final String id;
@@ -34,6 +35,10 @@ class Me {
 
   /// When a pending deletion becomes final; set only while pending.
   final DateTime? deleteAfter;
+
+  /// When the native language may change again (UTC); `null` when it may
+  /// change now.
+  final DateTime? nativeLangNextChangeAt;
 }
 
 /// Where the user is in the app's lifecycle. The router only reads this.

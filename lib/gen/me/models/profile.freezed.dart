@@ -27,20 +27,20 @@ $ProfileCopyWith<Profile> get copyWith => _$ProfileCopyWithImpl<Profile>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Profile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.nickname, _this.nickname) || other.nickname == _this.nickname)&&(identical(other.nativeLang, _this.nativeLang) || other.nativeLang == _this.nativeLang)&&(identical(other.mbti, _this.mbti) || other.mbti == _this.mbti)&&(identical(other.petType, _this.petType) || other.petType == _this.petType)&&(identical(other.ageBand, _this.ageBand) || other.ageBand == _this.ageBand)&&(identical(other.tz, _this.tz) || other.tz == _this.tz)&&(identical(other.onboarded, _this.onboarded) || other.onboarded == _this.onboarded)&&(identical(other.accountState, _this.accountState) || other.accountState == _this.accountState)&&(identical(other.deleteAfter, _this.deleteAfter) || other.deleteAfter == _this.deleteAfter)&&const DeepCollectionEquality().equals(other.additionalProperties, _this.additionalProperties));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Profile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.nickname, _this.nickname) || other.nickname == _this.nickname)&&(identical(other.nativeLang, _this.nativeLang) || other.nativeLang == _this.nativeLang)&&(identical(other.mbti, _this.mbti) || other.mbti == _this.mbti)&&(identical(other.petType, _this.petType) || other.petType == _this.petType)&&(identical(other.ageBand, _this.ageBand) || other.ageBand == _this.ageBand)&&(identical(other.tz, _this.tz) || other.tz == _this.tz)&&(identical(other.onboarded, _this.onboarded) || other.onboarded == _this.onboarded)&&(identical(other.accountState, _this.accountState) || other.accountState == _this.accountState)&&(identical(other.deleteAfter, _this.deleteAfter) || other.deleteAfter == _this.deleteAfter)&&(identical(other.nativeLangNextChangeAt, _this.nativeLangNextChangeAt) || other.nativeLangNextChangeAt == _this.nativeLangNextChangeAt)&&const DeepCollectionEquality().equals(other.additionalProperties, _this.additionalProperties));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Profile;
-  return Object.hash(runtimeType,_this.id,_this.nickname,_this.nativeLang,_this.mbti,_this.petType,_this.ageBand,_this.tz,_this.onboarded,_this.accountState,_this.deleteAfter,const DeepCollectionEquality().hash(_this.additionalProperties));
+  return Object.hash(runtimeType,_this.id,_this.nickname,_this.nativeLang,_this.mbti,_this.petType,_this.ageBand,_this.tz,_this.onboarded,_this.accountState,_this.deleteAfter,_this.nativeLangNextChangeAt,const DeepCollectionEquality().hash(_this.additionalProperties));
 }
 
 @override
 String toString() {
   final _this = this as Profile;
-  return 'Profile(id: ${_this.id}, nickname: ${_this.nickname}, nativeLang: ${_this.nativeLang}, mbti: ${_this.mbti}, petType: ${_this.petType}, ageBand: ${_this.ageBand}, tz: ${_this.tz}, onboarded: ${_this.onboarded}, accountState: ${_this.accountState}, deleteAfter: ${_this.deleteAfter}, additionalProperties: ${_this.additionalProperties})';
+  return 'Profile(id: ${_this.id}, nickname: ${_this.nickname}, nativeLang: ${_this.nativeLang}, mbti: ${_this.mbti}, petType: ${_this.petType}, ageBand: ${_this.ageBand}, tz: ${_this.tz}, onboarded: ${_this.onboarded}, accountState: ${_this.accountState}, deleteAfter: ${_this.deleteAfter}, nativeLangNextChangeAt: ${_this.nativeLangNextChangeAt}, additionalProperties: ${_this.additionalProperties})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ProfileCopyWith<$Res>  {
   factory $ProfileCopyWith(Profile value, $Res Function(Profile) _then) = _$ProfileCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(required: true, disallowNullValue: true) String id,@JsonKey(includeIfNull: false) String? nickname,@JsonKey(name: "native_lang", includeIfNull: false, fromJson: Profile._read_nativeLang, toJson: Profile._write_nativeLang) ProfileNativeLang? nativeLang,@JsonKey(includeIfNull: false) String? mbti,@JsonKey(name: "pet_type", includeIfNull: false) String? petType,@JsonKey(name: "age_band", includeIfNull: false, fromJson: Profile._read_ageBand, toJson: Profile._write_ageBand) ProfileAgeBand? ageBand,@JsonKey(includeIfNull: false) String? tz,@JsonKey(required: true, disallowNullValue: true) bool onboarded,@JsonKey(name: "account_state", required: true, disallowNullValue: true, fromJson: Profile._read_accountState, toJson: Profile._write_accountState) AccountState accountState,@JsonKey(name: "delete_after", required: true, fromJson: Profile._read_deleteAfter, toJson: Profile._write_deleteAfter) DateTime? deleteAfter,@JsonKey(readValue: Profile._extras, fromJson: Profile._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
+@JsonKey(required: true, disallowNullValue: true) String id,@JsonKey(includeIfNull: false) String? nickname,@JsonKey(name: "native_lang", includeIfNull: false, fromJson: Profile._read_nativeLang, toJson: Profile._write_nativeLang) ProfileNativeLang? nativeLang,@JsonKey(includeIfNull: false) String? mbti,@JsonKey(name: "pet_type", includeIfNull: false) String? petType,@JsonKey(name: "age_band", includeIfNull: false, fromJson: Profile._read_ageBand, toJson: Profile._write_ageBand) ProfileAgeBand? ageBand,@JsonKey(includeIfNull: false) String? tz,@JsonKey(required: true, disallowNullValue: true) bool onboarded,@JsonKey(name: "account_state", required: true, disallowNullValue: true, fromJson: Profile._read_accountState, toJson: Profile._write_accountState) AccountState accountState,@JsonKey(name: "delete_after", required: true, fromJson: Profile._read_deleteAfter, toJson: Profile._write_deleteAfter) DateTime? deleteAfter,@JsonKey(name: "native_lang_next_change_at", includeIfNull: false, fromJson: Profile._read_nativeLangNextChangeAt, toJson: Profile._write_nativeLangNextChangeAt) DateTime? nativeLangNextChangeAt,@JsonKey(readValue: Profile._extras, fromJson: Profile._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
 });
 
 
@@ -68,7 +68,7 @@ class _$ProfileCopyWithImpl<$Res>
 
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nickname = freezed,Object? nativeLang = freezed,Object? mbti = freezed,Object? petType = freezed,Object? ageBand = freezed,Object? tz = freezed,Object? onboarded = null,Object? accountState = null,Object? deleteAfter = freezed,Object? additionalProperties = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nickname = freezed,Object? nativeLang = freezed,Object? mbti = freezed,Object? petType = freezed,Object? ageBand = freezed,Object? tz = freezed,Object? onboarded = null,Object? accountState = null,Object? deleteAfter = freezed,Object? nativeLangNextChangeAt = freezed,Object? additionalProperties = null,}) {
   return _then(Profile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nickname: freezed == nickname ? _self.nickname : nickname // ignore: cast_nullable_to_non_nullable
@@ -80,6 +80,7 @@ as ProfileAgeBand?,tz: freezed == tz ? _self.tz : tz // ignore: cast_nullable_to
 as String?,onboarded: null == onboarded ? _self.onboarded : onboarded // ignore: cast_nullable_to_non_nullable
 as bool,accountState: null == accountState ? _self.accountState : accountState // ignore: cast_nullable_to_non_nullable
 as AccountState,deleteAfter: freezed == deleteAfter ? _self.deleteAfter : deleteAfter // ignore: cast_nullable_to_non_nullable
+as DateTime?,nativeLangNextChangeAt: freezed == nativeLangNextChangeAt ? _self.nativeLangNextChangeAt : nativeLangNextChangeAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,additionalProperties: null == additionalProperties ? _self.additionalProperties : additionalProperties // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,
   ));

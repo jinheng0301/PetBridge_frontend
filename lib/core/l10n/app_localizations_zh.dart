@@ -971,6 +971,55 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get login_privacy_link => '《隐私政策》';
+
+  @override
+  String err_NATIVE_LANG_COOLDOWN(String date) {
+    return '你最近改过母语，$date 之后才能再改。';
+  }
+
+  @override
+  String get err_NATIVE_LANG_COOLDOWN_soon => '你最近改过母语，请稍后再试。';
+
+  @override
+  String get settings_native_language_hint => '别人发给你的消息会翻译成这种语言。30 天可以改一次。';
+
+  @override
+  String settings_native_language_next(String date) {
+    return '$date 之后可再改';
+  }
+
+  @override
+  String native_language_confirm_title(String lang) {
+    return '改成$lang？';
+  }
+
+  @override
+  String native_language_confirm_body(String lang) {
+    return '之后收到的消息会翻译成$lang，之前的消息不变。30 天后才能再改。';
+  }
+
+  @override
+  String get native_language_confirm_ok => '更改';
+
+  @override
+  String chat_view_original_lang(String lang) {
+    return '原文 · $lang';
+  }
+
+  @override
+  String get lang_name_en => '英语';
+
+  @override
+  String get lang_name_ja => '日语';
+
+  @override
+  String get lang_name_ko => '韩语';
+
+  @override
+  String get lang_name_zh_Hans => '简体中文';
+
+  @override
+  String get lang_name_zh_Hant => '繁体中文';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -1939,6 +1988,55 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get login_privacy_link => '《隐私政策》';
+
+  @override
+  String err_NATIVE_LANG_COOLDOWN(String date) {
+    return '你最近改过母语，$date 之后才能再改。';
+  }
+
+  @override
+  String get err_NATIVE_LANG_COOLDOWN_soon => '你最近改过母语，请稍后再试。';
+
+  @override
+  String get settings_native_language_hint => '别人发给你的消息会翻译成这种语言。30 天可以改一次。';
+
+  @override
+  String settings_native_language_next(String date) {
+    return '$date 之后可再改';
+  }
+
+  @override
+  String native_language_confirm_title(String lang) {
+    return '改成$lang？';
+  }
+
+  @override
+  String native_language_confirm_body(String lang) {
+    return '之后收到的消息会翻译成$lang，之前的消息不变。30 天后才能再改。';
+  }
+
+  @override
+  String get native_language_confirm_ok => '更改';
+
+  @override
+  String chat_view_original_lang(String lang) {
+    return '原文 · $lang';
+  }
+
+  @override
+  String get lang_name_en => '英语';
+
+  @override
+  String get lang_name_ja => '日语';
+
+  @override
+  String get lang_name_ko => '韩语';
+
+  @override
+  String get lang_name_zh_Hans => '简体中文';
+
+  @override
+  String get lang_name_zh_Hant => '繁体中文';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2906,4 +3004,53 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get login_privacy_link => '《隱私政策》';
+
+  @override
+  String err_NATIVE_LANG_COOLDOWN(String date) {
+    return '你最近改過母語，$date 之後才能再改。';
+  }
+
+  @override
+  String get err_NATIVE_LANG_COOLDOWN_soon => '你最近改過母語，請稍後再試。';
+
+  @override
+  String get settings_native_language_hint => '別人傳給你的訊息會翻譯成這種語言。30 天可以改一次。';
+
+  @override
+  String settings_native_language_next(String date) {
+    return '$date 之後可再改';
+  }
+
+  @override
+  String native_language_confirm_title(String lang) {
+    return '改成$lang？';
+  }
+
+  @override
+  String native_language_confirm_body(String lang) {
+    return '之後收到的訊息會翻譯成$lang，之前的訊息不變。30 天後才能再改。';
+  }
+
+  @override
+  String get native_language_confirm_ok => '更改';
+
+  @override
+  String chat_view_original_lang(String lang) {
+    return '原文 · $lang';
+  }
+
+  @override
+  String get lang_name_en => '英語';
+
+  @override
+  String get lang_name_ja => '日語';
+
+  @override
+  String get lang_name_ko => '韓語';
+
+  @override
+  String get lang_name_zh_Hans => '簡體中文';
+
+  @override
+  String get lang_name_zh_Hant => '繁體中文';
 }

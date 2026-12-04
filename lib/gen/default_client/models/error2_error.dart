@@ -14,7 +14,7 @@ part 'error2_error.g.dart';
   disallowUnrecognizedKeys: false,
 )
 class const Error2Error({
-  /// One of NOT_READY, INTERNAL, UNAUTHORIZED, VALIDATION_FAILED, ACCOUNT_DISABLED, REFRESH_INVALID, REFRESH_REUSED, PROVIDER_NOT_CONFIGURED, ONBOARDING_REQUIRED, CODE_INVALID, ROOM_FULL, ALREADY_MEMBER, ROOM_LIMIT, AGE_RESTRICTED, CODE_COOLDOWN, RATE_LIMITED, DELIVERY_NOT_FOUND, POLISH_NOT_READY, QUOTA_EXCEEDED, CONTENT_BLOCKED, BLOCK_LIMIT, ACCOUNT_PENDING_DELETION.
+  /// One of NOT_READY, INTERNAL, UNAUTHORIZED, VALIDATION_FAILED, ACCOUNT_DISABLED, REFRESH_INVALID, REFRESH_REUSED, PROVIDER_NOT_CONFIGURED, ONBOARDING_REQUIRED, CODE_INVALID, ROOM_FULL, ALREADY_MEMBER, ROOM_LIMIT, AGE_RESTRICTED, CODE_COOLDOWN, RATE_LIMITED, DELIVERY_NOT_FOUND, POLISH_NOT_READY, QUOTA_EXCEEDED, CONTENT_BLOCKED, BLOCK_LIMIT, ACCOUNT_PENDING_DELETION, NATIVE_LANG_COOLDOWN.
   @JsonKey(required: true, disallowNullValue: true) required final String code,
 
   /// For debugging only; localise by code.
@@ -24,7 +24,7 @@ class const Error2Error({
   @JsonKey(name: "request_id", required: true, disallowNullValue: true)
   required final String requestId,
 
-  /// fields on VALIDATION_FAILED from onboarding, messages, blocks and reports, and on CONTENT_BLOCKED from onboarding (nickname); room_id on ALREADY_MEMBER; retry_after_seconds on CODE_COOLDOWN; reason on CODE_ISSUE_LIMIT and QUOTA_EXCEEDED; delete_after on ACCOUNT_PENDING_DELETION.
+  /// fields on VALIDATION_FAILED from onboarding, messages, blocks and reports, and on CONTENT_BLOCKED from onboarding (nickname); room_id on ALREADY_MEMBER; retry_after_seconds on CODE_COOLDOWN; reason on CODE_ISSUE_LIMIT and QUOTA_EXCEEDED; delete_after on ACCOUNT_PENDING_DELETION; next_change_at on NATIVE_LANG_COOLDOWN.
   @JsonKey(disallowNullValue: true, includeIfNull: false)
   final Error2ErrorDetails? details,
 

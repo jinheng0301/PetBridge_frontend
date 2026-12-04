@@ -974,4 +974,54 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get login_privacy_link => 'プライバシーポリシー';
+
+  @override
+  String err_NATIVE_LANG_COOLDOWN(String date) {
+    return '母語は最近変更されました。$date 以降にもう一度変更できます。';
+  }
+
+  @override
+  String get err_NATIVE_LANG_COOLDOWN_soon => '母語は最近変更されました。しばらくしてからお試しください。';
+
+  @override
+  String get settings_native_language_hint =>
+      'あなたへのメッセージはこの言語に翻訳されます。30 日に 1 回変更できます。';
+
+  @override
+  String settings_native_language_next(String date) {
+    return '$date 以降に変更できます';
+  }
+
+  @override
+  String native_language_confirm_title(String lang) {
+    return '$lang に変更しますか？';
+  }
+
+  @override
+  String native_language_confirm_body(String lang) {
+    return 'これから届くメッセージは $lang に翻訳されます。これまでのメッセージはそのままです。次に変更できるのは 30 日後です。';
+  }
+
+  @override
+  String get native_language_confirm_ok => '変更';
+
+  @override
+  String chat_view_original_lang(String lang) {
+    return '原文 · $lang';
+  }
+
+  @override
+  String get lang_name_en => '英語';
+
+  @override
+  String get lang_name_ja => '日本語';
+
+  @override
+  String get lang_name_ko => '韓国語';
+
+  @override
+  String get lang_name_zh_Hans => '簡体字中国語';
+
+  @override
+  String get lang_name_zh_Hant => '繁体字中国語';
 }

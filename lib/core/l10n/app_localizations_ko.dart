@@ -977,4 +977,54 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get login_privacy_link => '개인정보 처리방침';
+
+  @override
+  String err_NATIVE_LANG_COOLDOWN(String date) {
+    return '최근에 모국어를 바꿨어요. $date 이후에 다시 바꿀 수 있어요.';
+  }
+
+  @override
+  String get err_NATIVE_LANG_COOLDOWN_soon => '최근에 모국어를 바꿨어요. 나중에 다시 시도해 주세요.';
+
+  @override
+  String get settings_native_language_hint =>
+      '받는 메시지는 이 언어로 번역돼요. 30일에 한 번 바꿀 수 있어요.';
+
+  @override
+  String settings_native_language_next(String date) {
+    return '$date 이후에 바꿀 수 있어요';
+  }
+
+  @override
+  String native_language_confirm_title(String lang) {
+    return '$lang(으)로 바꿀까요?';
+  }
+
+  @override
+  String native_language_confirm_body(String lang) {
+    return '앞으로 받는 메시지는 $lang(으)로 번역돼요. 이전 메시지는 그대로예요. 30일 후에 다시 바꿀 수 있어요.';
+  }
+
+  @override
+  String get native_language_confirm_ok => '바꾸기';
+
+  @override
+  String chat_view_original_lang(String lang) {
+    return '원문 · $lang';
+  }
+
+  @override
+  String get lang_name_en => '영어';
+
+  @override
+  String get lang_name_ja => '일본어';
+
+  @override
+  String get lang_name_ko => '한국어';
+
+  @override
+  String get lang_name_zh_Hans => '중국어(간체)';
+
+  @override
+  String get lang_name_zh_Hant => '중국어(번체)';
 }

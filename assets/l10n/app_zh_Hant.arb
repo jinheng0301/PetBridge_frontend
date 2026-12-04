@@ -391,5 +391,18 @@
     "description": "needs human review (TRD 13)"
   },
   "login_terms_link": "《用戶協議》",
-  "login_privacy_link": "《隱私政策》"
+  "login_privacy_link": "《隱私政策》",
+  "err_NATIVE_LANG_COOLDOWN": "你最近改過母語，{date} 之後才能再改。",
+  "err_NATIVE_LANG_COOLDOWN_soon": "你最近改過母語，請稍後再試。",
+  "settings_native_language_hint": "別人傳給你的訊息會翻譯成這種語言。30 天可以改一次。",
+  "settings_native_language_next": "{date} 之後可再改",
+  "native_language_confirm_title": "改成{lang}？",
+  "native_language_confirm_body": "之後收到的訊息會翻譯成{lang}，之前的訊息不變。30 天後才能再改。",
+  "native_language_confirm_ok": "更改",
+  "chat_view_original_lang": "原文 · {lang}",
+  "lang_name_en": "英語",
+  "lang_name_ja": "日語",
+  "lang_name_ko": "韓語",
+  "lang_name_zh_Hans": "簡體中文",
+  "lang_name_zh_Hant": "繁體中文"
 }

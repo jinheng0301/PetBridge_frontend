@@ -64,6 +64,15 @@ class const Profile({
   )
   required final DateTime? deleteAfter,
 
+  /// When native_lang may change again (PATCH /me); null when it may change now.
+  @JsonKey(
+    name: "native_lang_next_change_at",
+    includeIfNull: false,
+    fromJson: Profile._read_nativeLangNextChangeAt,
+    toJson: Profile._write_nativeLangNextChangeAt,
+  )
+  final DateTime? nativeLangNextChangeAt,
+
   @JsonKey(
     readValue: Profile._extras,
     fromJson: Profile._readExtras,
@@ -82,6 +91,7 @@ class const Profile({
     "onboarded",
     "account_state",
     "delete_after",
+    "native_lang_next_change_at",
   };
 
   factory Profile.fromJson(Map<String, Object?> json) =>
@@ -99,6 +109,10 @@ class const Profile({
   static DateTime? _read_deleteAfter(Object? value) =>
       value == null ? null : DateTime.parse(value as String).toUtc();
   static Object? _write_deleteAfter(DateTime? value) =>
+      value?.toUtc().toIso8601String();
+  static DateTime? _read_nativeLangNextChangeAt(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
+  static Object? _write_nativeLangNextChangeAt(DateTime? value) =>
       value?.toUtc().toIso8601String();
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
