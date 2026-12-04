@@ -5,15 +5,30 @@ import 'package:petbridge/features/chat/application/chat_message.dart';
 /// What a card can show (spec 6.5).
 enum CardView { polished, translated, original }
 
+/// Whether [m] has a polish that reads differently from its translation (or,
+/// with no translation step, from the original). A text too short to polish
+/// comes back from the server equal to the translation (backend TRD 10.3.1);
+/// offering it as a view would only look like a polish that failed.
+bool _hasDistinctPolish(ChatMessage m) {
+  final d = m.delivery;
+  if (d == null || d.polish != PolishStatus.done) return false;
+  final polished = d.polishedText;
+  if (polished == null) return false;
+  final sameLang = d.targetLang.toLowerCase() == m.srcLang.toLowerCase();
+  final shown = sameLang ? m.text : (d.baseText ?? m.text);
+  return polished != shown;
+}
+
 /// The views the user may switch between; empty when there is nothing to
 /// switch (translation not done, a phrase, no polish and the same language
-/// or a translation that equals the original).
+/// or a translation that equals the original). A polish equal to the text
+/// already shown is not a view.
 List<CardView> availableViews(ChatMessage m) {
   final d = m.delivery;
   if (d == null || m.kind == MessageKind.phrase) return const [];
   if (d.translation != TranslationStatus.done) return const [];
   final base = d.baseText;
-  final polished = d.polish == PolishStatus.done && d.polishedText != null;
+  final polished = _hasDistinctPolish(m);
   final sameLang = d.targetLang.toLowerCase() == m.srcLang.toLowerCase();
   if (sameLang || base == null || base == m.text) {
     return polished ? const [CardView.polished, CardView.original] : const [];
@@ -30,9 +45,7 @@ List<CardView> availableViews(ChatMessage m) {
 CardView? defaultView(ChatMessage m) {
   final d = m.delivery;
   if (d == null) return null;
-  if (d.polish == PolishStatus.done && d.polishedText != null) {
-    return CardView.polished;
-  }
+  if (_hasDistinctPolish(m)) return CardView.polished;
   final sameLang = d.targetLang.toLowerCase() == m.srcLang.toLowerCase();
   if ((m.kind == MessageKind.phrase || !sameLang) &&
       d.translation == TranslationStatus.done &&

@@ -5,6 +5,7 @@ import 'package:petbridge/app/app.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/presentation/widgets/courier_card.dart';
+import 'package:petbridge/features/chat/presentation/widgets/message_body.dart';
 
 import '../../helpers/pump_app.dart';
 import 'chat_fixtures.dart';
@@ -83,6 +84,37 @@ void main() {
         defaultView(msg(delivery: done(), srcLang: 'en')),
         CardView.original,
       );
+    });
+
+    test('a polish equal to what is already shown is not offered', () {
+      // Too short to polish: the server copies the translation over.
+      final same = msg(
+        text: 'eat shit',
+        delivery: done(base: '吃屎', polish: PolishStatus.done, polished: '吃屎'),
+      );
+      expect(availableViews(same), [CardView.translated, CardView.original]);
+      expect(defaultView(same), CardView.translated);
+
+      // Translation equals the original too: nothing to switch.
+      final echo = msg(
+        text: 'weiweiwei',
+        delivery: done(
+          base: 'weiweiwei',
+          polish: PolishStatus.done,
+          polished: 'weiweiwei',
+        ),
+      );
+      expect(availableViews(echo), isEmpty);
+      expect(defaultView(echo), CardView.translated);
+      expect(viewText(echo, defaultView(echo)), 'weiweiwei');
+
+      final sameLang = msg(
+        text: 'hi',
+        srcLang: 'en',
+        delivery: done(base: 'hi', polish: PolishStatus.done, polished: 'hi'),
+      );
+      expect(availableViews(sameLang), isEmpty);
+      expect(defaultView(sameLang), CardView.original);
     });
 
     test('same language or equal translation with polish -> two', () {

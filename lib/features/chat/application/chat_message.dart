@@ -36,14 +36,39 @@ class ChatDelivery {
 }
 
 /// Whether the user may ask for [m] to be polished: someone else's text,
-/// translated, and not polished (or being polished) yet.
+/// translated, long enough to rewrite, and not polished (or being polished)
+/// yet.
 bool canPolish(ChatMessage m) {
   final d = m.delivery;
+  final base = d?.baseText;
   return !m.mine &&
       m.kind == MessageKind.text &&
       d != null &&
       d.translation == TranslationStatus.done &&
-      d.polish == PolishStatus.none;
+      d.polish == PolishStatus.none &&
+      base != null &&
+      !tooShortToPolish(base);
+}
+
+final _polishNoise = RegExp(r'[\p{P}\p{S}\p{Cf}\p{Mn}\p{Me}]', unicode: true);
+final _polishCjk = RegExp(
+  r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]',
+  unicode: true,
+);
+final _polishSpace = RegExp(r'\s+', unicode: true);
+
+/// The server's "too short to polish" rule (backend TRD 10.3.1, Go
+/// `llm.TooShortToPolish`): after dropping punctuation, symbols (emoji) and
+/// marks, at most three characters when the text has any Han, kana or
+/// Hangul, otherwise at most two words. The server then copies the
+/// translation over without calling the model, so the button would change
+/// nothing. Keep the two in step.
+bool tooShortToPolish(String s) {
+  final kept = s.replaceAll(_polishNoise, ' ');
+  if (!_polishCjk.hasMatch(kept)) {
+    return kept.split(_polishSpace).where((w) => w.isNotEmpty).length <= 2;
+  }
+  return kept.replaceAll(_polishSpace, '').runes.length <= 3;
 }
 
 /// A message the server has accepted.

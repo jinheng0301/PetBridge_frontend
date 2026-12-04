@@ -84,11 +84,45 @@ class _Repository implements ChatRepository {
 ChatMessage needsPolish({Conversation conversation = kDm}) => theirs(
   1,
   conversation: conversation,
-  delivery: delivery(baseText: 'hello'),
+  delivery: delivery(baseText: 'see you at the station'),
 );
 
 void main() {
+  group('tooShortToPolish', () {
+    test('matches the backend rule (TRD 10.3.1)', () {
+      for (final s in ['好', 'OK', '谢谢！', '👍👍', 'ok thanks', '네!', '吃屎']) {
+        expect(tooShortToPolish(s), isTrue, reason: s);
+      }
+      for (final s in ['hi', 'weiweiwei', '']) {
+        expect(tooShortToPolish(s), isTrue, reason: s);
+      }
+      for (final s in [
+        '明天见吧',
+        'see you soon',
+        'ありがとう',
+        'Ken说Maria 6点会来跟我们会合',
+      ]) {
+        expect(tooShortToPolish(s), isFalse, reason: s);
+      }
+    });
+  });
+
   group('canPolish', () {
+    test('not offered when the translation is too short to polish', () {
+      for (final base in ['hi', '吃屎', 'weiweiwei']) {
+        expect(
+          canPolish(theirs(1, delivery: delivery(baseText: base))),
+          isFalse,
+          reason: base,
+        );
+      }
+      expect(
+        canPolish(theirs(1, delivery: delivery())),
+        isFalse,
+        reason: 'no translation text yet',
+      );
+    });
+
     test('only their text, translated, not polished yet', () {
       expect(canPolish(needsPolish()), isTrue);
       expect(canPolish(mine(1)), isFalse);
@@ -369,7 +403,11 @@ void main() {
         testWidgets('the card button polishes through the sync', (
           tester,
         ) async {
-          final m = theirs(1, conversation: c, delivery: delivery());
+          final m = theirs(
+            1,
+            conversation: c,
+            delivery: delivery(baseText: 'see you at the station'),
+          );
           h.of(c).current = [SentEntry(m)];
           await h.pump(tester, path);
 
@@ -387,7 +425,13 @@ void main() {
             ),
           );
           h.of(c).current = [
-            SentEntry(theirs(1, conversation: c, delivery: delivery())),
+            SentEntry(
+              theirs(
+                1,
+                conversation: c,
+                delivery: delivery(baseText: 'see you at the station'),
+              ),
+            ),
           ];
           await h.pump(tester, path);
 
