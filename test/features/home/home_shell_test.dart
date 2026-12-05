@@ -125,13 +125,17 @@ void main() {
     expect(find.byType(MeTab), findsOneWidget);
     expect(find.text('Aki'), findsOneWidget);
     expect(find.byType(PetView), findsOneWidget);
-    // The drawn pet has no text; MBTI and pet name share the header line.
-    expect(find.text('ENFP · ${en.pet_happy_shiba_name}'), findsOneWidget);
+    // The drawn pet has no text; MBTI and pet name are chips on the card.
+    expect(find.text('ENFP'), findsOneWidget);
+    expect(find.text(en.pet_happy_shiba_name), findsOneWidget);
   });
 
   testWidgets('logout returns to login', (tester) async {
     await pumpHome(tester);
     await tester.tap(find.text(en.home_tab_me).last);
+    await tester.pumpAndSettle();
+    // Logging out lives in settings, behind the gear.
+    await tester.tap(find.byTooltip(en.settings_title));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(en.common_logout));

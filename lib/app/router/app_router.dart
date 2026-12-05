@@ -28,6 +28,7 @@ import 'package:petbridge/features/room/presentation/room_tab.dart';
 import 'package:petbridge/features/safety/presentation/report_page.dart';
 import 'package:petbridge/features/settings/presentation/blocked_list_page.dart';
 import 'package:petbridge/features/settings/presentation/native_language_page.dart';
+import 'package:petbridge/features/settings/presentation/settings_page.dart';
 
 /// The app's router. Its redirect reads only the [Session]; every session
 /// change re-runs it.
@@ -49,6 +50,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       page(Routes.splash, const SplashPage()),
       page(Routes.login, const LoginPage()),
       page(Routes.comeBack, const ComeBackPage()),
+      page(Routes.settings, const SettingsPage()),
       page(Routes.blocks, const BlockedListPage()),
       page(Routes.nativeLanguage, const NativeLanguagePage()),
       page(Routes.onbLang, const LangPage()),

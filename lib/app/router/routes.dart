@@ -17,6 +17,7 @@ abstract final class Routes {
   static const homeChat = '/home/chat';
   static const homeBag = '/home/bag';
   static const homeMe = '/home/me';
+  static const settings = '/home/me/settings';
   static const blocks = '/home/me/blocks';
   static const nativeLanguage = '/home/me/native-language';
 

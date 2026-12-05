@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/core/clock.dart';
@@ -9,14 +11,19 @@ import 'package:petbridge/features/pet/presentation/pet_view.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
+import '../settings/fake_export.dart';
 
 void main() {
   final now = DateTime.utc(2026, 12, 2, 8);
   late FakeSessionController session;
   late DateTime clock;
+  late FakeExportRepository export;
+  late List<File> exported;
 
   setUp(() {
     clock = now;
+    export = FakeExportRepository();
+    exported = [];
     session = FakeSessionController(
       SessionPendingDeletion(
         const Me(id: 'u1', onboarded: true, petType: 'happy_shiba'),
@@ -32,6 +39,7 @@ void main() {
       overrides: [
         sessionControllerProvider.overrideWith(() => session),
         clockProvider.overrideWithValue(() => clock),
+        ...exportOverrides(export, exported),
       ],
     );
   }
@@ -126,5 +134,15 @@ void main() {
     await tester.tap(find.byKey(const Key('come-back-leave-confirm')));
     await tester.pumpAndSettle();
     expect(session.calls, ['logout']);
+  });
+
+  testWidgets('the page offers to export the data', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text(en.settings_export));
+    await tester.pump();
+    final file = File('x.json');
+    export.gate.complete(file);
+    await tester.pumpAndSettle();
+    expect(exported, [file]);
   });
 }

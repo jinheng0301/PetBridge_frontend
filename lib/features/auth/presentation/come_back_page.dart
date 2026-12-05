@@ -10,6 +10,8 @@ import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/pet/presentation/pet_catalog.dart';
 import 'package:petbridge/features/pet/presentation/pet_view.dart';
+import 'package:petbridge/features/settings/application/export_controller.dart';
+import 'package:petbridge/features/settings/presentation/export_data.dart';
 
 /// What is left of the grace period, for the come-back page.
 String comeBackRemaining(AppLocalizations l, Duration left) {
@@ -156,6 +158,18 @@ class _ComeBackPageState extends ConsumerState<ComeBackPage> {
                     onPressed: _busy ? null : _leave,
                     child: Text(l.account_leave),
                   ),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: ref.watch(exportControllerProvider)
+                      ? const Padding(
+                          padding: EdgeInsets.all(15),
+                          child: exportProgress,
+                        )
+                      : TextButton(
+                          onPressed: () => exportMyData(context, ref),
+                          child: Text(l.settings_export),
+                        ),
                 ),
                 if (_error case final error?) ...[
                   const SizedBox(height: 16),
