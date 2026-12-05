@@ -94,6 +94,7 @@ class ApiAuthRepository implements AuthRepository {
     petType: p.petType,
     nativeLang: p.nativeLang?.value as String?,
     ageBand: p.ageBand?.value as String?,
+    tz: p.tz,
     accountStatus: p.accountState == AccountState.pendingDeletion
         ? AccountStatus.pendingDeletion
         : AccountStatus.active,

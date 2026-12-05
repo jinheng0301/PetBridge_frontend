@@ -14,6 +14,7 @@ class Me {
     this.petType,
     this.nativeLang,
     this.ageBand,
+    this.tz,
     this.accountStatus = AccountStatus.active,
     this.deleteAfter,
     this.nativeLangNextChangeAt,
@@ -30,6 +31,9 @@ class Me {
 
   /// `13_17` or `18_plus`.
   final String? ageBand;
+
+  /// IANA time zone, e.g. `Asia/Tokyo`.
+  final String? tz;
 
   final AccountStatus accountStatus;
 

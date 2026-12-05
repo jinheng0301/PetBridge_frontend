@@ -72,6 +72,7 @@ void main() {
     expect(me.nativeLang, 'zh-Hant');
     expect(me.ageBand, '13_17');
     expect(me.petType, 'happy_shiba');
+    expect(me.tz, 'Asia/Taipei');
   });
 
   test('me maps native_lang_next_change_at', () async {
