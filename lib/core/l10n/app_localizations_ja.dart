@@ -1024,4 +1024,84 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lang_name_zh_Hant => '繁体字中国語';
+
+  @override
+  String get push_channel_name => 'メッセージ';
+
+  @override
+  String get push_prompt_title => '友だちから手紙が来たら知らせる？';
+
+  @override
+  String get push_prompt_body =>
+      '手紙が届いたとき、誰かが小屋に来たときやチェックインしたときにお知らせします。誰が何をしたかだけで、手紙の内容は表示しません。';
+
+  @override
+  String get push_prompt_ok => 'OK';
+
+  @override
+  String get push_prompt_later => 'あとで';
+
+  @override
+  String banner_message(String name) {
+    return '$nameさんから手紙が届いたよ ✉️';
+  }
+
+  @override
+  String banner_member_joined(String name) {
+    return '$nameさんが小屋に来たよ 🏠';
+  }
+
+  @override
+  String banner_checkin(String name) {
+    return '$nameさんがチェックインしたよ。一緒にしよう ✨';
+  }
+
+  @override
+  String banner_member_leaving(String name) {
+    return '$nameさんがアカウント削除を申請しました。3日後に小屋を離れます';
+  }
+
+  @override
+  String banner_member_returned(String name) {
+    return '$nameさんが考え直して、小屋に戻ってきたよ 🏠';
+  }
+
+  @override
+  String get banner_someone => 'なかま';
+
+  @override
+  String get settings_title => '設定';
+
+  @override
+  String get settings_group_notifications => '通知';
+
+  @override
+  String get settings_push => 'プッシュ通知';
+
+  @override
+  String get settings_push_blocked => 'システム設定で PetBridge の通知がオフになっています';
+
+  @override
+  String get settings_push_open_system => 'システム設定でオンにする ›';
+
+  @override
+  String get me_group_profile => 'プロフィール';
+
+  @override
+  String get me_age_band => '年齢';
+
+  @override
+  String get me_time_zone => 'タイムゾーン';
+
+  @override
+  String get settings_export => 'データをエクスポート';
+
+  @override
+  String get export_failed => 'エクスポートが完了しませんでした。しばらくしてからもう一度お試しください';
+
+  @override
+  String get export_hourly => 'エクスポートが多すぎます。1時間後にもう一度お試しください';
+
+  @override
+  String get export_busy => 'エクスポート中の人が多いようです。しばらくしてからもう一度お試しください';
 }

@@ -1472,5 +1472,122 @@
   "lang_name_zh_Hant": "Traditional Chinese",
   "@lang_name_zh_Hant": {
     "description": "Name of a language, written in the UI language."
+  },
+  "push_channel_name": "Messages",
+  "@push_channel_name": {
+    "description": "Name of the Android notification channel for all pushes."
+  },
+  "push_prompt_title": "Wake you when friends write?",
+  "@push_prompt_title": {
+    "description": "Title of the in-app explainer shown before the system notification prompt."
+  },
+  "push_prompt_body": "We'll tell you when someone sends a letter, joins or checks in. Only who did what — never what the letter says.",
+  "@push_prompt_body": {
+    "description": "Body of the push explainer: what notifications say and that letters are never shown."
+  },
+  "push_prompt_ok": "Sure",
+  "@push_prompt_ok": {
+    "description": "Accept button of the push explainer; then the system prompt shows."
+  },
+  "push_prompt_later": "Not now",
+  "@push_prompt_later": {
+    "description": "Decline button of the push explainer."
+  },
+  "banner_message": "{name} sent you a letter ✉️",
+  "@banner_message": {
+    "description": "In-app banner: someone sent the user a letter. Same text as the backend push (backend TRD 7.7).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "banner_member_joined": "{name} joined your cabin 🏠",
+  "@banner_member_joined": {
+    "description": "In-app banner: someone joined the room. Same text as the backend push.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "banner_checkin": "{name} checked in. Come join them ✨",
+  "@banner_checkin": {
+    "description": "In-app banner: someone checked in and the user has not today. Same text as the backend push.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "banner_member_leaving": "{name} asked to delete their account and will leave the cabin in 3 days",
+  "@banner_member_leaving": {
+    "description": "In-app banner: a member asked to delete their account. Same text as the backend push.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "banner_member_returned": "{name} changed their mind and is back in the cabin 🏠",
+  "@banner_member_returned": {
+    "description": "In-app banner: a member cancelled their account deletion. Same text as the backend push.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "banner_someone": "A friend",
+  "@banner_someone": {
+    "description": "Name used in a banner when the person's nickname is missing."
+  },
+  "settings_title": "Settings",
+  "@settings_title": {
+    "description": "Title of the settings page, and tooltip of the gear on the Me tab."
+  },
+  "settings_group_notifications": "Notifications",
+  "@settings_group_notifications": {
+    "description": "Settings group heading for notifications."
+  },
+  "settings_push": "Push notifications",
+  "@settings_push": {
+    "description": "Switch row: receive push notifications on this phone."
+  },
+  "settings_push_blocked": "Notifications for PetBridge are off in system settings",
+  "@settings_push_blocked": {
+    "description": "Under the push switch when the system blocks the app's notifications."
+  },
+  "settings_push_open_system": "Turn on in system settings ›",
+  "@settings_push_open_system": {
+    "description": "Link under the push switch that opens the system settings."
+  },
+  "me_group_profile": "Profile",
+  "@me_group_profile": {
+    "description": "Me tab group heading for the user's profile rows."
+  },
+  "me_age_band": "Age",
+  "@me_age_band": {
+    "description": "Me tab row: the user's age band (read only)."
+  },
+  "me_time_zone": "Time zone",
+  "@me_time_zone": {
+    "description": "Me tab row: the user's time zone (read only, IANA name)."
+  },
+  "settings_export": "Export my data",
+  "@settings_export": {
+    "description": "Settings row (and come-back page link): download the user's data as a file."
+  },
+  "export_failed": "The export didn't finish. Please try again later",
+  "@export_failed": {
+    "description": "Snackbar: the export download failed or was cut off."
+  },
+  "export_hourly": "Too many exports. Please try again in an hour",
+  "@export_hourly": {
+    "description": "Snackbar: more than 3 exports in an hour (429 export_hourly)."
+  },
+  "export_busy": "Lots of people are exporting. Please try again later",
+  "@export_busy": {
+    "description": "Snackbar: too many exports running across the service (503 NOT_READY)."
   }
 }

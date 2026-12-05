@@ -1020,6 +1020,85 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lang_name_zh_Hant => '繁体中文';
+
+  @override
+  String get push_channel_name => '消息';
+
+  @override
+  String get push_prompt_title => '朋友来信时叫醒你？';
+
+  @override
+  String get push_prompt_body => '有人寄信、进小屋或打卡时提醒你。只写谁做了什么，不显示信的内容。';
+
+  @override
+  String get push_prompt_ok => '好的';
+
+  @override
+  String get push_prompt_later => '以后再说';
+
+  @override
+  String banner_message(String name) {
+    return '$name 给你寄来一封信 ✉️';
+  }
+
+  @override
+  String banner_member_joined(String name) {
+    return '$name 进了小屋 🏠';
+  }
+
+  @override
+  String banner_checkin(String name) {
+    return '$name 打卡了，一起来吧 ✨';
+  }
+
+  @override
+  String banner_member_leaving(String name) {
+    return '$name 申请注销账号，3 天后将离开小屋';
+  }
+
+  @override
+  String banner_member_returned(String name) {
+    return '$name 回心转意，回到小屋啦 🏠';
+  }
+
+  @override
+  String get banner_someone => '搭子';
+
+  @override
+  String get settings_title => '设置';
+
+  @override
+  String get settings_group_notifications => '通知';
+
+  @override
+  String get settings_push => '推送通知';
+
+  @override
+  String get settings_push_blocked => '系统里关掉了 PetBridge 的通知';
+
+  @override
+  String get settings_push_open_system => '去系统设置打开 ›';
+
+  @override
+  String get me_group_profile => '资料';
+
+  @override
+  String get me_age_band => '年龄段';
+
+  @override
+  String get me_time_zone => '时区';
+
+  @override
+  String get settings_export => '导出我的数据';
+
+  @override
+  String get export_failed => '导出没有完成，请稍后重试';
+
+  @override
+  String get export_hourly => '导出太频繁了，请一小时后再试';
+
+  @override
+  String get export_busy => '导出的人有点多，请稍后再试';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -2037,6 +2116,85 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get lang_name_zh_Hant => '繁体中文';
+
+  @override
+  String get push_channel_name => '消息';
+
+  @override
+  String get push_prompt_title => '朋友来信时叫醒你？';
+
+  @override
+  String get push_prompt_body => '有人寄信、进小屋或打卡时提醒你。只写谁做了什么，不显示信的内容。';
+
+  @override
+  String get push_prompt_ok => '好的';
+
+  @override
+  String get push_prompt_later => '以后再说';
+
+  @override
+  String banner_message(String name) {
+    return '$name 给你寄来一封信 ✉️';
+  }
+
+  @override
+  String banner_member_joined(String name) {
+    return '$name 进了小屋 🏠';
+  }
+
+  @override
+  String banner_checkin(String name) {
+    return '$name 打卡了，一起来吧 ✨';
+  }
+
+  @override
+  String banner_member_leaving(String name) {
+    return '$name 申请注销账号，3 天后将离开小屋';
+  }
+
+  @override
+  String banner_member_returned(String name) {
+    return '$name 回心转意，回到小屋啦 🏠';
+  }
+
+  @override
+  String get banner_someone => '搭子';
+
+  @override
+  String get settings_title => '设置';
+
+  @override
+  String get settings_group_notifications => '通知';
+
+  @override
+  String get settings_push => '推送通知';
+
+  @override
+  String get settings_push_blocked => '系统里关掉了 PetBridge 的通知';
+
+  @override
+  String get settings_push_open_system => '去系统设置打开 ›';
+
+  @override
+  String get me_group_profile => '资料';
+
+  @override
+  String get me_age_band => '年龄段';
+
+  @override
+  String get me_time_zone => '时区';
+
+  @override
+  String get settings_export => '导出我的数据';
+
+  @override
+  String get export_failed => '导出没有完成，请稍后重试';
+
+  @override
+  String get export_hourly => '导出太频繁了，请一小时后再试';
+
+  @override
+  String get export_busy => '导出的人有点多，请稍后再试';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3053,4 +3211,83 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get lang_name_zh_Hant => '繁體中文';
+
+  @override
+  String get push_channel_name => '訊息';
+
+  @override
+  String get push_prompt_title => '朋友來信時叫醒你？';
+
+  @override
+  String get push_prompt_body => '有人寄信、進小屋或打卡時提醒你。只寫誰做了什麼，不顯示信的內容。';
+
+  @override
+  String get push_prompt_ok => '好的';
+
+  @override
+  String get push_prompt_later => '以後再說';
+
+  @override
+  String banner_message(String name) {
+    return '$name 寄給你一封信 ✉️';
+  }
+
+  @override
+  String banner_member_joined(String name) {
+    return '$name 進了小屋 🏠';
+  }
+
+  @override
+  String banner_checkin(String name) {
+    return '$name 打卡了，一起來吧 ✨';
+  }
+
+  @override
+  String banner_member_leaving(String name) {
+    return '$name 申請註銷帳號，3 天後將離開小屋';
+  }
+
+  @override
+  String banner_member_returned(String name) {
+    return '$name 回心轉意，回到小屋啦 🏠';
+  }
+
+  @override
+  String get banner_someone => '搭子';
+
+  @override
+  String get settings_title => '設定';
+
+  @override
+  String get settings_group_notifications => '通知';
+
+  @override
+  String get settings_push => '推播通知';
+
+  @override
+  String get settings_push_blocked => '系統裡關掉了 PetBridge 的通知';
+
+  @override
+  String get settings_push_open_system => '去系統設定開啟 ›';
+
+  @override
+  String get me_group_profile => '資料';
+
+  @override
+  String get me_age_band => '年齡段';
+
+  @override
+  String get me_time_zone => '時區';
+
+  @override
+  String get settings_export => '匯出我的資料';
+
+  @override
+  String get export_failed => '匯出沒有完成，請稍後重試';
+
+  @override
+  String get export_hourly => '匯出太頻繁了，請一小時後再試';
+
+  @override
+  String get export_busy => '匯出的人有點多，請稍後再試';
 }

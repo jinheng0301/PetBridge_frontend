@@ -1027,4 +1027,84 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get lang_name_zh_Hant => '중국어(번체)';
+
+  @override
+  String get push_channel_name => '메시지';
+
+  @override
+  String get push_prompt_title => '친구가 편지를 보내면 알려 줄까요?';
+
+  @override
+  String get push_prompt_body =>
+      '누군가 편지를 보내거나 오두막에 들어오거나 출석하면 알려 드려요. 누가 무엇을 했는지만 알려 주고, 편지 내용은 보여 주지 않아요.';
+
+  @override
+  String get push_prompt_ok => '좋아요';
+
+  @override
+  String get push_prompt_later => '나중에';
+
+  @override
+  String banner_message(String name) {
+    return '$name님이 편지를 보냈어요 ✉️';
+  }
+
+  @override
+  String banner_member_joined(String name) {
+    return '$name님이 오두막에 들어왔어요 🏠';
+  }
+
+  @override
+  String banner_checkin(String name) {
+    return '$name님이 출석했어요. 같이 해요 ✨';
+  }
+
+  @override
+  String banner_member_leaving(String name) {
+    return '$name님이 계정 삭제를 신청했어요. 3일 후 오두막을 떠나요';
+  }
+
+  @override
+  String banner_member_returned(String name) {
+    return '$name님이 마음을 바꿔 오두막으로 돌아왔어요 🏠';
+  }
+
+  @override
+  String get banner_someone => '친구';
+
+  @override
+  String get settings_title => '설정';
+
+  @override
+  String get settings_group_notifications => '알림';
+
+  @override
+  String get settings_push => '푸시 알림';
+
+  @override
+  String get settings_push_blocked => '시스템 설정에서 PetBridge 알림이 꺼져 있어요';
+
+  @override
+  String get settings_push_open_system => '시스템 설정에서 켜기 ›';
+
+  @override
+  String get me_group_profile => '프로필';
+
+  @override
+  String get me_age_band => '연령대';
+
+  @override
+  String get me_time_zone => '시간대';
+
+  @override
+  String get settings_export => '내 데이터 내보내기';
+
+  @override
+  String get export_failed => '내보내기를 완료하지 못했어요. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String get export_hourly => '내보내기가 너무 잦아요. 1시간 후에 다시 시도해 주세요';
+
+  @override
+  String get export_busy => '내보내는 사람이 많아요. 잠시 후 다시 시도해 주세요';
 }

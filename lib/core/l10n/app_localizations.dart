@@ -1969,6 +1969,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Traditional Chinese'**
   String get lang_name_zh_Hant;
+
+  /// Name of the Android notification channel for all pushes.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get push_channel_name;
+
+  /// Title of the in-app explainer shown before the system notification prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake you when friends write?'**
+  String get push_prompt_title;
+
+  /// Body of the push explainer: what notifications say and that letters are never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll tell you when someone sends a letter, joins or checks in. Only who did what — never what the letter says.'**
+  String get push_prompt_body;
+
+  /// Accept button of the push explainer; then the system prompt shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Sure'**
+  String get push_prompt_ok;
+
+  /// Decline button of the push explainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get push_prompt_later;
+
+  /// In-app banner: someone sent the user a letter. Same text as the backend push (backend TRD 7.7).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent you a letter ✉️'**
+  String banner_message(String name);
+
+  /// In-app banner: someone joined the room. Same text as the backend push.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined your cabin 🏠'**
+  String banner_member_joined(String name);
+
+  /// In-app banner: someone checked in and the user has not today. Same text as the backend push.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} checked in. Come join them ✨'**
+  String banner_checkin(String name);
+
+  /// In-app banner: a member asked to delete their account. Same text as the backend push.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asked to delete their account and will leave the cabin in 3 days'**
+  String banner_member_leaving(String name);
+
+  /// In-app banner: a member cancelled their account deletion. Same text as the backend push.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed their mind and is back in the cabin 🏠'**
+  String banner_member_returned(String name);
+
+  /// Name used in a banner when the person's nickname is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'A friend'**
+  String get banner_someone;
+
+  /// Title of the settings page, and tooltip of the gear on the Me tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings_title;
+
+  /// Settings group heading for notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settings_group_notifications;
+
+  /// Switch row: receive push notifications on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get settings_push;
+
+  /// Under the push switch when the system blocks the app's notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications for PetBridge are off in system settings'**
+  String get settings_push_blocked;
+
+  /// Link under the push switch that opens the system settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on in system settings ›'**
+  String get settings_push_open_system;
+
+  /// Me tab group heading for the user's profile rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get me_group_profile;
+
+  /// Me tab row: the user's age band (read only).
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get me_age_band;
+
+  /// Me tab row: the user's time zone (read only, IANA name).
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get me_time_zone;
+
+  /// Settings row (and come-back page link): download the user's data as a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get settings_export;
+
+  /// Snackbar: the export download failed or was cut off.
+  ///
+  /// In en, this message translates to:
+  /// **'The export didn\'t finish. Please try again later'**
+  String get export_failed;
+
+  /// Snackbar: more than 3 exports in an hour (429 export_hourly).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many exports. Please try again in an hour'**
+  String get export_hourly;
+
+  /// Snackbar: too many exports running across the service (503 NOT_READY).
+  ///
+  /// In en, this message translates to:
+  /// **'Lots of people are exporting. Please try again later'**
+  String get export_busy;
 }
 
 class _AppLocalizationsDelegate

@@ -1089,4 +1089,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lang_name_zh_Hant => 'Traditional Chinese';
+
+  @override
+  String get push_channel_name => 'Messages';
+
+  @override
+  String get push_prompt_title => 'Wake you when friends write?';
+
+  @override
+  String get push_prompt_body =>
+      'We\'ll tell you when someone sends a letter, joins or checks in. Only who did what — never what the letter says.';
+
+  @override
+  String get push_prompt_ok => 'Sure';
+
+  @override
+  String get push_prompt_later => 'Not now';
+
+  @override
+  String banner_message(String name) {
+    return '$name sent you a letter ✉️';
+  }
+
+  @override
+  String banner_member_joined(String name) {
+    return '$name joined your cabin 🏠';
+  }
+
+  @override
+  String banner_checkin(String name) {
+    return '$name checked in. Come join them ✨';
+  }
+
+  @override
+  String banner_member_leaving(String name) {
+    return '$name asked to delete their account and will leave the cabin in 3 days';
+  }
+
+  @override
+  String banner_member_returned(String name) {
+    return '$name changed their mind and is back in the cabin 🏠';
+  }
+
+  @override
+  String get banner_someone => 'A friend';
+
+  @override
+  String get settings_title => 'Settings';
+
+  @override
+  String get settings_group_notifications => 'Notifications';
+
+  @override
+  String get settings_push => 'Push notifications';
+
+  @override
+  String get settings_push_blocked =>
+      'Notifications for PetBridge are off in system settings';
+
+  @override
+  String get settings_push_open_system => 'Turn on in system settings ›';
+
+  @override
+  String get me_group_profile => 'Profile';
+
+  @override
+  String get me_age_band => 'Age';
+
+  @override
+  String get me_time_zone => 'Time zone';
+
+  @override
+  String get settings_export => 'Export my data';
+
+  @override
+  String get export_failed =>
+      'The export didn\'t finish. Please try again later';
+
+  @override
+  String get export_hourly => 'Too many exports. Please try again in an hour';
+
+  @override
+  String get export_busy =>
+      'Lots of people are exporting. Please try again later';
 }
