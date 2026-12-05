@@ -12,6 +12,7 @@ import 'package:petbridge/features/invite/application/codes.dart';
 import 'package:petbridge/features/invite/application/invite_code.dart';
 import 'package:petbridge/features/invite/application/join_controller.dart';
 import 'package:petbridge/features/invite/presentation/widgets/code_field.dart';
+import 'package:petbridge/features/push/presentation/push_prompt.dart';
 import 'package:petbridge/features/room/presentation/room_title.dart';
 
 /// `/join`: enter a code, then the success state on the same page.
@@ -84,6 +85,13 @@ class _JoinPageState extends ConsumerState<JoinPage> {
     if (normalizeCode(_text.text) != state.input) {
       _text.value = codeValue(state.input);
     }
+
+    // The first join is a moment to offer pushes (design 6.3).
+    ref.listen(joinControllerProvider.select((s) => s.result), (prev, next) {
+      if (prev == null && next != null) {
+        unawaited(maybeAskForPush(context, ref));
+      }
+    });
 
     final result = state.result;
     return Scaffold(

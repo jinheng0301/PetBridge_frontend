@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ import 'package:petbridge/features/room/data/room_repository.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/push_overrides.dart';
 
 const me = Me(id: 'u1', onboarded: true);
 
@@ -60,6 +62,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     String location = Routes.join,
+    List<Override> extra = const [],
   }) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -99,6 +102,7 @@ void main() {
           roomRepositoryProvider.overrideWithValue(rooms),
           inviteRepositoryProvider.overrideWithValue(invites),
           clockProvider.overrideWithValue(() => now),
+          ...extra,
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -266,6 +270,17 @@ void main() {
     await tester.tap(find.text(en.join_share));
     await tester.pumpAndSettle();
     expect(find.text('SHARE GIFT2345'), findsOneWidget);
+  });
+
+  testWidgets('first join asks for push', (tester) async {
+    when(() => invites.join(any())).thenAnswer((_) async => outcome());
+    await pump(tester, extra: pushOverrides());
+    expect(find.text(en.push_prompt_title), findsNothing);
+    await tester.enterText(field(), 'ABCD2345');
+    await submit(tester);
+    expect(find.text(en.push_prompt_title), findsOneWidget);
+    await tester.tap(find.text(en.push_prompt_later));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('success without rewards hides gift', (tester) async {

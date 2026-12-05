@@ -7,6 +7,7 @@ import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/chat/application/unread.dart';
+import 'package:petbridge/features/push/presentation/push_prompt.dart';
 import 'package:petbridge/features/room/application/checkin_controller.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
@@ -58,7 +59,14 @@ class RoomTab extends ConsumerWidget {
     } else {
       body = _Room(rooms: rooms.requireValue, room: selected);
     }
-    return Scaffold(body: body);
+    return Scaffold(
+      // People who were already in someone's room before pushes existed
+      // are asked here once (design 6.3).
+      body: AskForPushWhen(
+        when: ref.watch(roomModeProvider) == RoomMode.inRoom,
+        child: body,
+      ),
+    );
   }
 }
 

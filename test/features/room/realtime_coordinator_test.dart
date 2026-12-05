@@ -938,10 +938,7 @@ void main() {
           ..beginCheckin('own');
         push(async, 'decor.unlocked', unlocked('string_lights'));
         expect(got, isEmpty);
-        expect(
-          c.read(roomLiveProvider('own'))!.decor.keys,
-          ['string_lights'],
-        );
+        expect(c.read(roomLiveProvider('own'))!.decor.keys, ['string_lights']);
 
         coordinator.applyCheckin('own', outcome(unlocked: ['string_lights']));
         async.flushMicrotasks();
@@ -1031,6 +1028,67 @@ void main() {
         async.flushMicrotasks();
         expect(c.read(roomLiveProvider('own')), isNull);
         expect(got.single, isA<SelfCheckedIn>());
+      });
+    });
+  });
+
+  group('liveEvents', () {
+    test('snapshot_never_live', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final seen = <String>[];
+        c
+            .read(realtimeCoordinatorProvider)
+            .liveEvents
+            .listen((e) => seen.add('${e.roomId} ${e.frame.t}'));
+        push(async, 'room.snapshot', snapshot('other'));
+        expect(seen, isEmpty);
+        c.dispose();
+      });
+    });
+
+    test('carries_member_checkin_and_message_frames', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final seen = <String>[];
+        c
+            .read(realtimeCoordinatorProvider)
+            .liveEvents
+            .listen((e) => seen.add('${e.roomId} ${e.frame.t}'));
+        push(async, 'room.snapshot', snapshot('other'));
+        push(async, 'member.joined', {
+          'room_id': 'other',
+          'member': member('u3', 3),
+        }, seq: 2);
+        push(async, 'member.leaving', {
+          'room_id': 'other',
+          'user_id': 'u2',
+          'leaving_at': '2026-11-26T12:00:00Z',
+        }, seq: 3);
+        push(async, 'checkin.updated', {
+          'room_id': 'other',
+          'user_id': 'u2',
+          'checkin_expires_at': '2026-11-24T00:00:00Z',
+          'energy_total': 10,
+          'energy_gained': 10,
+          'bonus_gained': 0,
+        });
+        push(async, 'message.new', {
+          'room_id': 'other',
+          'message': <String, Object?>{},
+        });
+        push(async, 'presence.update', {
+          'room_id': 'other',
+          'user_id': 'u2',
+          'status': 'offline',
+        });
+        expect(seen, [
+          'other member.joined',
+          'other member.leaving',
+          'other checkin.updated',
+          'other message.new',
+        ]);
+        c.dispose();
       });
     });
   });

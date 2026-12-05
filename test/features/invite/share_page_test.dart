@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,7 @@ import 'package:petbridge/features/room/data/room_repository.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/push_overrides.dart';
 
 const me = Me(id: 'u1', onboarded: true, petType: 'happy_shiba');
 
@@ -64,7 +66,11 @@ void main() {
         .thenThrow(const AppFailure('CODE_NOT_FOUND', status: 404));
   });
 
-  Future<void> pump(WidgetTester tester, String param) async {
+  Future<void> pump(
+    WidgetTester tester,
+    String param, {
+    List<Override> extra = const [],
+  }) async {
     final router = GoRouter(
       initialLocation: Routes.sharePath(param),
       routes: [
@@ -83,6 +89,7 @@ void main() {
           roomRepositoryProvider.overrideWithValue(rooms),
           inviteRepositoryProvider.overrideWithValue(invites),
           posterSinkProvider.overrideWithValue(sink),
+          ...extra,
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -174,6 +181,17 @@ void main() {
     expect(png.sublist(1, 4), 'PNG'.codeUnits);
     expect(text, contains('ABCD-2345'));
     expect(text, contains('https://petbridge.example.com/j/ABCD2345'));
+  });
+
+  testWidgets('sharing asks for push', (tester) async {
+    when(() => sink.share(any(), any())).thenAnswer((_) async {});
+    await pump(tester, 'ABCD2345', extra: pushOverrides());
+    await tester.pumpAndSettle();
+    expect(find.text(en.push_prompt_title), findsNothing);
+    await tapAndCapture(tester, en.share_system);
+    expect(find.text(en.push_prompt_title), findsOneWidget);
+    await tester.tap(find.text(en.push_prompt_later));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('save shows saved snackbar', (tester) async {

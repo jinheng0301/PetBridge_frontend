@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ import 'package:petbridge/features/invite/application/share_card.dart';
 import 'package:petbridge/features/invite/application/share_card_provider.dart';
 import 'package:petbridge/features/invite/data/poster_sink.dart';
 import 'package:petbridge/features/invite/presentation/widgets/poster_canvas.dart';
+import 'package:petbridge/features/push/presentation/push_prompt.dart';
 
 /// `/share/:code`: the poster for one of the user's unused codes, with
 /// "Save to gallery" and "Share".
@@ -147,6 +149,8 @@ class _PosterState extends ConsumerState<_Poster> {
     if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
+    // The first share is a moment to offer pushes (design 6.3).
+    if (mounted) unawaited(maybeAskForPush(context, ref));
   }
 
   Future<void> _save() => _withPng((png, l) async {

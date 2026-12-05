@@ -62,6 +62,7 @@ void main() {
     when(() => coordinator.celebrations(any()))
         .thenAnswer((_) => const Stream.empty());
     when(() => coordinator.chatSignals).thenAnswer((_) => const Stream.empty());
+    when(() => coordinator.liveEvents).thenAnswer((_) => const Stream.empty());
     session = FakeSessionController(const SessionReady(me));
     rooms = MockRoomRepository();
     when(() => rooms.listMine()).thenAnswer((_) async => listed);

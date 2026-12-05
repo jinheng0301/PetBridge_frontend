@@ -170,6 +170,9 @@ final wsReconnectingProvider = NotifierProvider<WsReconnecting, bool>(
   WsReconnecting.new,
 );
 
+/// A frame about something that just happened in the room `roomId`.
+typedef LiveRoomEvent = ({String roomId, WsFrame frame});
+
 /// Keeps the socket subscribed to the user's rooms and routes its frames:
 /// room state through [reduceRoom] into [roomLiveProvider], pet taps to
 /// [petActions], `room.kicked` to [kicks], messages to [chatSignals]. Also
@@ -221,6 +224,12 @@ class RealtimeCoordinator {
   /// meanwhile, held so the check-in is celebrated before them.
   final _heldUnlocks = <String, List<String>>{};
   final _chatSignals = StreamController<ChatSignal>.broadcast();
+  final _live = StreamController<LiveRoomEvent>.broadcast();
+
+  /// Frames about something that just happened in a subscribed room
+  /// (`member.joined`, `member.leaving`, `checkin.updated`, `message.new`),
+  /// for the in-app banner. Never a snapshot: those restate the room.
+  Stream<LiveRoomEvent> get liveEvents => _live.stream;
 
   /// The rooms to be subscribed: the listed ones, own room first.
   var _rooms = <String>[];
@@ -535,6 +544,14 @@ class RealtimeCoordinator {
       }
       return;
     }
+    if (const {
+      'member.joined',
+      'member.leaving',
+      'checkin.updated',
+      'message.new',
+    }.contains(frame.t)) {
+      _live.add((roomId: roomId, frame: frame));
+    }
     switch (frame.t) {
       case 'room.snapshot' ||
           'member.joined' ||
@@ -673,6 +690,7 @@ class RealtimeCoordinator {
     _reconnectTimer?.cancel();
     unawaited(_kicks.close());
     unawaited(_chatSignals.close());
+    unawaited(_live.close());
     for (final c in _petActions.values) {
       unawaited(c.close());
     }

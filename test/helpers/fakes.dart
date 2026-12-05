@@ -41,6 +41,11 @@ class FakeSessionController extends SessionController {
   @override
   Session build() => initial;
 
+  /// The current session; setting it moves the session on, as a login or
+  /// user switch would.
+  Session get next => state;
+  set next(Session s) => state = s;
+
   @override
   Future<void> get restored => Future.value();
 
@@ -88,6 +93,7 @@ class FakeSessionController extends SessionController {
           petType: me.petType,
           nativeLang: tag,
           ageBand: me.ageBand,
+          tz: me.tz,
           nativeLangNextChangeAt: DateTime.utc(2099),
         ),
       );
@@ -152,6 +158,16 @@ MockPrefsStore stubPrefs([String? uiLocale]) {
     stored = inv.positionalArguments.first as String;
   });
   when(prefs.clear).thenAnswer((_) async => stored = null);
+  var pushOn = true;
+  var promptShown = false;
+  when(prefs.pushEnabled).thenAnswer((_) async => pushOn);
+  when(() => prefs.setPushEnabled(any())).thenAnswer((inv) async {
+    pushOn = inv.positionalArguments.first as bool;
+  });
+  when(prefs.pushPromptShown).thenAnswer((_) async => promptShown);
+  when(prefs.setPushPromptShown).thenAnswer((_) async => promptShown = true);
+  when(prefs.installId).thenAnswer((_) async => 'install-test');
+  when(() => prefs.setInstallId(any())).thenAnswer((_) async {});
   return prefs;
 }
 

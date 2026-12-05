@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,7 @@ import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/push_overrides.dart';
 import 'fake_ws_client.dart';
 
 const me = Me(
@@ -81,7 +83,10 @@ void main() {
     ws = FakeWsClient()..moveTo(WsConnState.ready);
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    List<Override> extra = const [],
+  }) async {
     router = GoRouter(
       initialLocation: Routes.home,
       routes: [
@@ -113,6 +118,7 @@ void main() {
           )),
           wsClientProvider.overrideWithValue(ws),
           serverClockProvider.overrideWithValue(() => now),
+          ...extra,
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -183,6 +189,29 @@ void main() {
     expect(find.byKey(const Key('room-cushion-3')), findsOneWidget);
     expect(find.text(en.room_seat_invite), findsNothing);
     expect(find.byKey(const Key('room-solo-card')), findsNothing);
+  });
+
+  testWidgets('being in a friend room asks for push once', (tester) async {
+    when(() => repo.listMine()).thenAnswer(
+      (_) async => [
+        otherRoom([member('u9', 1, role: RoomRole.owner), member('u1', 2)]),
+      ],
+    );
+    await pump(tester, extra: pushOverrides());
+    expect(find.text(en.push_prompt_title), findsOneWidget);
+    await tester.tap(find.text(en.push_prompt_later));
+    await tester.pumpAndSettle();
+    expect(find.text(en.push_prompt_title), findsNothing);
+  });
+
+  testWidgets('a solo room never asks for push', (tester) async {
+    when(() => repo.listMine()).thenAnswer(
+      (_) async => [
+        ownRoom([aki]),
+      ],
+    );
+    await pump(tester, extra: pushOverrides());
+    expect(find.text(en.push_prompt_title), findsNothing);
   });
 
   testWidgets('reconnecting pill follows provider', (tester) async {
