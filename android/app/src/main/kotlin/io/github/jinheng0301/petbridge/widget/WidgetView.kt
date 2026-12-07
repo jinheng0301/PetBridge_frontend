@@ -26,6 +26,8 @@ data class WidgetView(
     val rooms: List<RoomView>,
     val soloText: String,
     val signedOutText: String,
+    /** `day` while someone is online, else `night` (F5b spec 11). */
+    val scene: String = NIGHT,
 ) {
     companion object {
         const val VERSION = 1
@@ -33,6 +35,8 @@ data class WidgetView(
         const val SOLO = "solo"
         const val ONE_ROOM = "one_room"
         const val TWO_ROOMS = "two_rooms"
+        const val DAY = "day"
+        const val NIGHT = "night"
 
         private val fallback =
             WidgetView(SIGNED_OUT, "", null, emptyList(), "", "PetBridge")
@@ -68,6 +72,7 @@ data class WidgetView(
                     },
                     soloText = o.optString("solo_text"),
                     signedOutText = o.optString("signed_out_text", "PetBridge"),
+                    scene = if (o.optString("scene") == DAY) DAY else NIGHT,
                 )
             } catch (e: Exception) {
                 fallback

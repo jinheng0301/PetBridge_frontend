@@ -14,7 +14,13 @@ void main() {
         expect(File('$_dir/$name.png').existsSync(), isTrue, reason: name);
       }
     }
-    expect(File('$_dir/$widgetRugImage.png').existsSync(), isTrue);
+    for (final name in [
+      widgetRugImage,
+      widgetSkyDayImage,
+      widgetSkyNightImage,
+    ]) {
+      expect(File('$_dir/$name.png').existsSync(), isTrue, reason: name);
+    }
   });
 
   test('unknown pet uses default', () {

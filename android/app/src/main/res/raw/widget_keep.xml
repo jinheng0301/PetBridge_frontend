@@ -2,4 +2,4 @@
 <!-- The widget looks its pet art up by name (getIdentifier): keep it when
      release builds shrink resources. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/pet_*,@drawable/widget_rug" />
+    tools:keep="@drawable/pet_*,@drawable/widget_rug,@drawable/widget_sky_*" />

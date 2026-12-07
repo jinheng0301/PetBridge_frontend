@@ -64,6 +64,60 @@ void main() {
               ..strokeWidth = 4 * k,
           );
       });
+      // Backgrounds (spec 11), 480×300, close to a 4×2 widget's shape; the
+      // widget crops them to fit, so the sun and moon sit inside the part
+      // every launcher keeps.
+      await _write(widgetSkyDayImage, const Size(480, 300), (c) {
+        c
+          ..drawRect(
+            const Rect.fromLTWH(0, 0, 480, 300),
+            Paint()..color = const Color(0xFFFFE3B3),
+          )
+          ..drawCircle(
+            const Offset(420, 84),
+            60,
+            Paint()..color = const Color(0x33FFC24B),
+          )
+          ..drawCircle(
+            const Offset(420, 84),
+            34,
+            Paint()..color = const Color(0xFFFFC24B),
+          );
+        final cloud = Paint()..color = const Color(0xB3FFFFFF);
+        for (final (x, y) in [(60.0, 70.0), (230.0, 50.0)]) {
+          c
+            ..drawOval(Rect.fromLTWH(x, y, 90, 26), cloud)
+            ..drawOval(Rect.fromLTWH(x + 26, y - 14, 50, 32), cloud);
+        }
+      });
+      await _write(widgetSkyNightImage, const Size(480, 300), (c) {
+        const sky = Color(0xFF2E3A63);
+        c
+          ..drawRect(const Rect.fromLTWH(0, 0, 480, 300), Paint()..color = sky)
+          ..drawCircle(
+            const Offset(420, 84),
+            34,
+            Paint()..color = const Color(0xFFFFF3B0),
+          )
+          ..drawCircle(const Offset(404, 74), 30, Paint()..color = sky);
+        final star = Paint()..color = const Color(0xFFF1EFE8);
+        for (final (x, y, r) in [
+          (40.0, 40.0, 3.0),
+          (130.0, 90.0, 2.0),
+          (210.0, 30.0, 2.5),
+          (300.0, 110.0, 2.0),
+          (380.0, 50.0, 3.0),
+          (470.0, 130.0, 2.0),
+          (520.0, 200.0, 2.5),
+          (80.0, 220.0, 2.0),
+          (250.0, 250.0, 2.5),
+          (420.0, 240.0, 2.0),
+          (600.0, 260.0, 3.0),
+          (160.0, 170.0, 1.5),
+        ]) {
+          c.drawCircle(Offset(x, y), r, star);
+        }
+      });
     });
   }, skip: !run);
 }

@@ -16,6 +16,17 @@ enum WidgetState {
   final String json;
 }
 
+/// The widget's background (spec 11): day while any member is online,
+/// night when everyone sleeps, alone or signed out.
+enum WidgetScene {
+  day('day'),
+  night('night');
+
+  new(this.json);
+
+  final String json;
+}
+
 class WidgetMemberView {
   const new({required this.pet, required this.awake, required this.name});
 
@@ -69,6 +80,7 @@ class WidgetView {
     required this.rooms,
     required this.soloText,
     required this.signedOutText,
+    this.scene = WidgetScene.night,
   });
 
   static const version = 1;
@@ -79,6 +91,7 @@ class WidgetView {
   final List<WidgetRoomView> rooms;
   final String soloText;
   final String signedOutText;
+  final WidgetScene scene;
 
   Map<String, Object?> toJson() => {
     'v': version,
@@ -88,6 +101,7 @@ class WidgetView {
     'rooms': [for (final r in rooms) r.toJson()],
     'solo_text': soloText,
     'signed_out_text': signedOutText,
+    'scene': scene.json,
   };
 }
 
@@ -167,10 +181,13 @@ WidgetView buildWidgetView({
           : online == 0
           ? l.widget_room_all_asleep(count)
           : l.widget_room_summary(online, count),
+      // Two rows only have room for the sender; the widget adds ✉ and time.
       letter: from == null
           ? (state == WidgetState.twoRooms ? l.widget_no_letter : null)
           : privacy
           ? l.widget_letter_hidden
+          : state == WidgetState.twoRooms
+          ? from
           : l.widget_letter_from(from),
       letterTime: latest == null ? null : when(latest.sentAt),
     );
@@ -189,6 +206,15 @@ WidgetView buildWidgetView({
         : [for (final r in rooms.take(2)) roomView(r)],
     soloText: l.widget_solo,
     signedOutText: l.widget_signed_out,
+    scene:
+        state != WidgetState.solo &&
+            rooms.any(
+              (r) => r.members.any(
+                (m) => m.presence == WidgetMemberPresence.online,
+              ),
+            )
+        ? WidgetScene.day
+        : WidgetScene.night,
   );
 }
 

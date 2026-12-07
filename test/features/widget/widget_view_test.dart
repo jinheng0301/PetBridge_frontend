@@ -157,7 +157,8 @@ void main() {
       expect(v.rooms.map((r) => r.roomId), ['own', 'theirs']);
       expect(v.rooms.first.title, '我的小屋');
       expect(v.rooms.first.summary, '1 在线 · 共 3 人');
-      expect(v.rooms.first.letter, 'Mika 寄来一封信');
+      // Two rows are short: the sender only; the widget adds ✉ and time.
+      expect(v.rooms.first.letter, 'Mika');
       expect(v.rooms.last.title, 'Sora的小屋');
       expect(v.rooms.last.summary, '都在睡 · 共 4 人');
       expect(v.rooms.last.letter, '暂无新信');
@@ -289,6 +290,58 @@ void main() {
     expect(v.updated, '19:02 更新');
   });
 
+  group('scene', () {
+    test('someone online is day', () {
+      final v = build(
+        snap([
+          room('r1', members: [member('a')]),
+        ]),
+      );
+      expect(v.scene, WidgetScene.day);
+      expect(v.toJson()['scene'], 'day');
+    });
+
+    test('everyone asleep is night', () {
+      final v = build(
+        snap([
+          room('r1', members: [member('a', online: false)]),
+        ]),
+      );
+      expect(v.scene, WidgetScene.night);
+      expect(v.toJson()['scene'], 'night');
+    });
+
+    test('one online member in either room makes it day', () {
+      final v = build(
+        snap([
+          room('own', members: [member('a', online: false)]),
+          room('theirs', own: false, members: [member('b')]),
+        ]),
+      );
+      expect(v.scene, WidgetScene.day);
+    });
+
+    test('solo and signed out are night', () {
+      expect(build(snap(const [])).scene, WidgetScene.night);
+      expect(build(null).scene, WidgetScene.night);
+    });
+  });
+
+  test('two rooms with a deleted sender say deleted user', () {
+    final v = build(
+      snap([
+        room('own', members: [member('a')]),
+        room(
+          'theirs',
+          own: false,
+          members: [member('b')],
+          latest: letter(null, DateTime(2026, 12, 7, 9)),
+        ),
+      ]),
+    );
+    expect(v.rooms.last.letter, zh.chat_sender_deleted);
+  });
+
   test('json shape', () {
     final json = build(
       snap([
@@ -309,6 +362,7 @@ void main() {
         'rooms',
         'solo_text',
         'signed_out_text',
+        'scene',
       ]),
     );
     expect(json['v'], 1);

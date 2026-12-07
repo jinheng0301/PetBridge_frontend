@@ -14,3 +14,7 @@ String widgetPetImage(String? petType, {required bool awake}) {
 
 /// The Android drawable name of the widget's rug.
 const widgetRugImage = 'widget_rug';
+
+/// The Android drawable names of the widget's backgrounds (spec 11).
+const widgetSkyDayImage = 'widget_sky_day';
+const widgetSkyNightImage = 'widget_sky_night';
