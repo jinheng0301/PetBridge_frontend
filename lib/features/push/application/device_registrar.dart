@@ -14,6 +14,7 @@ import 'package:petbridge/features/onboarding/application/ui_locale.dart';
 import 'package:petbridge/features/push/application/push_startup.dart';
 import 'package:petbridge/features/push/data/device_repository.dart';
 import 'package:petbridge/features/push/data/push_platform.dart';
+import 'package:petbridge/features/widget/data/widget_sink.dart';
 import 'package:petbridge/gen/exports.dart';
 
 /// Tells the backend how to reach this installation (frontend TRD 15.1).
@@ -29,6 +30,7 @@ class DeviceRegistrar {
     required this._installId,
     required this._pushEnabled,
     required this._locale,
+    required this._widgetInstalled,
     this.debounce = const Duration(milliseconds: 500),
   });
 
@@ -37,6 +39,7 @@ class DeviceRegistrar {
   final Future<String> Function() _installId;
   final Future<bool> Function() _pushEnabled;
   final String Function() _locale;
+  final Future<bool> Function() _widgetInstalled;
   final Duration debounce;
 
   Timer? _timer;
@@ -80,10 +83,26 @@ class DeviceRegistrar {
       platform: DeviceRegistrationPlatform.android,
       pushToken: token,
       locale: _locale(),
-      // widget_installed stays false (the default) until F5b.
+      widgetInstalled: await _installed(),
     );
   }
+
+  Future<bool> _installed() async {
+    try {
+      return await _widgetInstalled();
+    } on Object catch (e) {
+      debugPrint('push: widget check failed ($e)');
+      return false;
+    }
+  }
 }
+
+/// Whether a PetBridge widget is on the home screen (`widget_installed`).
+/// Checked on every registration, so adding or removing the widget is
+/// reported the next time the app comes to the front (spec 6.4).
+final widgetInstalledProvider = Provider<Future<bool> Function()>(
+  (ref) => const HomeWidgetSink().anyInstalled,
+);
 
 /// The signed-in user's id, onboarded or not: registering a device needs
 /// only a login (backend TRD 7.7). `null` otherwise, including during a
@@ -113,6 +132,7 @@ final deviceRegistrarProvider = Provider<DeviceRegistrar?>((ref) {
     installId: () => ref.read(installIdProvider.future),
     pushEnabled: prefs.pushEnabled,
     locale: () => localeTag(ref.read(uiLocaleProvider)),
+    widgetInstalled: ref.watch(widgetInstalledProvider),
   );
   var started = false;
   void poke() {

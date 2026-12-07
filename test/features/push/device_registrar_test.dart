@@ -24,8 +24,10 @@ void main() {
   late FakePushPlatform platform;
   late bool enabled;
   late String locale;
+  late Future<bool> Function() installed;
 
   setUp(() {
+    installed = () async => false;
     repo = FakeDeviceRepository();
     platform = FakePushPlatform();
     enabled = true;
@@ -38,6 +40,7 @@ void main() {
     installId: () async => 'install-1',
     pushEnabled: () async => enabled,
     locale: () => locale,
+    widgetInstalled: () => installed(),
   );
 
   test('registers_with_every_field', () {
@@ -51,6 +54,35 @@ void main() {
       expect(body.pushToken, 'tok-1');
       expect(body.locale, 'ja');
       expect(body.widgetInstalled, isFalse);
+    });
+  });
+
+  test('widget_installed_true_when_any', () {
+    fakeAsync((async) {
+      installed = () async => true;
+      make().poke();
+      async.elapse(const Duration(seconds: 1));
+      expect(repo.sent.single.widgetInstalled, isTrue);
+    });
+  });
+
+  test('widget_installed_error_is_false', () {
+    fakeAsync((async) {
+      installed = () async => throw StateError('no widget plugin');
+      make().poke();
+      async.elapse(const Duration(seconds: 1));
+      expect(repo.sent.single.widgetInstalled, isFalse);
+    });
+  });
+
+  test('widget_added_reregisters', () {
+    fakeAsync((async) {
+      final r = make()..poke();
+      async.elapse(const Duration(seconds: 1));
+      installed = () async => true;
+      r.poke();
+      async.elapse(const Duration(seconds: 1));
+      expect(repo.sent.map((b) => b.widgetInstalled), [false, true]);
     });
   });
 

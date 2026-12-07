@@ -28,12 +28,14 @@ void main() {
   late FakePushPlatform platform;
   late FakeSessionController session;
   late MockPrefsStore prefs;
+  late bool widgetOn;
 
   setUp(() {
     repo = FakeDeviceRepository();
     platform = FakePushPlatform();
     session = FakeSessionController(const SessionReady(_alice));
     prefs = stubPrefs('ja');
+    widgetOn = false;
     when(prefs.pushEnabled).thenAnswer((_) async => true);
   });
 
@@ -45,6 +47,7 @@ void main() {
         sessionControllerProvider.overrideWith(() => session),
         prefsStoreProvider.overrideWithValue(prefs),
         installIdProvider.overrideWith((ref) async => 'install-1'),
+        widgetInstalledProvider.overrideWithValue(() async => widgetOn),
       ],
     )..listen(deviceRegistrarProvider, (_, _) {});
   }
@@ -115,6 +118,27 @@ void main() {
       session.next = const SessionReady(_bob);
       settle(async);
       expect(repo.sent, hasLength(2));
+      c.dispose();
+    });
+  });
+
+  test('widget_added_then_resume_reregisters', () {
+    fakeAsync((async) {
+      final c = make();
+      settle(async);
+      widgetOn = true;
+      [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(
+        TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged,
+      );
+      settle(async);
+      expect(repo.sent.map((b) => b.widgetInstalled), [false, true]);
       c.dispose();
     });
   });

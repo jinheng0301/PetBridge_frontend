@@ -35,6 +35,7 @@ void main() {
       prefsStoreProvider.overrideWithValue(prefs),
       deviceRepositoryProvider.overrideWithValue(repo),
       installIdProvider.overrideWith((ref) async => 'install-1'),
+      widgetInstalledProvider.overrideWithValue(() async => false),
       sessionControllerProvider.overrideWith(
         () => FakeSessionController(
           const SessionReady(Me(id: 'me', onboarded: true)),
