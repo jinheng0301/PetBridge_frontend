@@ -231,6 +231,12 @@ class RealtimeCoordinator {
   /// for the in-app banner. Never a snapshot: those restate the room.
   Stream<LiveRoomEvent> get liveEvents => _live.stream;
 
+  final _widgetTouches = StreamController<String>.broadcast();
+
+  /// Room ids of frames that change what the home screen widget shows
+  /// (members, presence, letters). Never a snapshot.
+  Stream<String> get widgetTouches => _widgetTouches.stream;
+
   /// The rooms to be subscribed: the listed ones, own room first.
   var _rooms = <String>[];
 
@@ -552,6 +558,16 @@ class RealtimeCoordinator {
     }.contains(frame.t)) {
       _live.add((roomId: roomId, frame: frame));
     }
+    if (const {
+      'member.joined',
+      'member.left',
+      'member.leaving',
+      'presence.update',
+      'message.new',
+      'message.removed',
+    }.contains(frame.t)) {
+      _widgetTouches.add(roomId);
+    }
     switch (frame.t) {
       case 'room.snapshot' ||
           'member.joined' ||
@@ -691,6 +707,7 @@ class RealtimeCoordinator {
     unawaited(_kicks.close());
     unawaited(_chatSignals.close());
     unawaited(_live.close());
+    unawaited(_widgetTouches.close());
     for (final c in _petActions.values) {
       unawaited(c.close());
     }

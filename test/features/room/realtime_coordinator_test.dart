@@ -1092,4 +1092,54 @@ void main() {
       });
     });
   });
+  group('widgetTouches', () {
+    test('widget_touches_for_content_frames', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final seen = <String>[];
+        c.read(realtimeCoordinatorProvider).widgetTouches.listen(seen.add);
+        push(async, 'room.snapshot', snapshot('other'));
+        push(async, 'member.joined', {
+          'room_id': 'other',
+          'member': member('u3', 3),
+        }, seq: 2);
+        push(async, 'member.leaving', {
+          'room_id': 'other',
+          'user_id': 'u2',
+          'leaving_at': '2026-11-26T12:00:00Z',
+        }, seq: 3);
+        push(async, 'presence.update', {
+          'room_id': 'other',
+          'user_id': 'u2',
+          'status': 'offline',
+        });
+        push(async, 'message.new', {
+          'room_id': 'other',
+          'message': <String, Object?>{},
+        });
+        push(async, 'message.removed', {
+          'room_id': 'other',
+          'message_id': 'm1',
+        });
+        push(async, 'member.left', {
+          'room_id': 'other',
+          'user_id': 'u3',
+        }, seq: 4);
+        push(async, 'pet.action', {'room_id': 'other', 'target_user_id': 'u2'});
+        expect(seen, List.filled(6, 'other'));
+        c.dispose();
+      });
+    });
+
+    test('snapshot_does_not_touch_widget', () {
+      fakeAsync((async) {
+        final c = makeReady(async);
+        final seen = <String>[];
+        c.read(realtimeCoordinatorProvider).widgetTouches.listen(seen.add);
+        push(async, 'room.snapshot', snapshot('other'));
+        expect(seen, isEmpty);
+        c.dispose();
+      });
+    });
+  });
 }
