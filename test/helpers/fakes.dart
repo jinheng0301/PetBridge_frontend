@@ -166,6 +166,11 @@ MockPrefsStore stubPrefs([String? uiLocale]) {
   });
   when(prefs.pushPromptShown).thenAnswer((_) async => promptShown);
   when(prefs.setPushPromptShown).thenAnswer((_) async => promptShown = true);
+  var widgetPrivacy = false;
+  when(prefs.widgetPrivacy).thenAnswer((_) async => widgetPrivacy);
+  when(() => prefs.setWidgetPrivacy(any())).thenAnswer((inv) async {
+    widgetPrivacy = inv.positionalArguments.first as bool;
+  });
   when(prefs.installId).thenAnswer((_) async => 'install-test');
   when(() => prefs.setInstallId(any())).thenAnswer((_) async {});
   return prefs;

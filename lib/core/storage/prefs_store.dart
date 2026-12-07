@@ -3,8 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Non-secret local preferences.
 ///
-/// The install id and the push settings belong to this installation, not
-/// to a user: [clear] (run on logout) leaves them.
+/// The install id, the push settings and the widget privacy mode belong to
+/// this installation, not to a user: [clear] (run on logout) leaves them.
 class PrefsStore {
   new([SharedPreferencesAsync? prefs])
     : _prefs = prefs ?? SharedPreferencesAsync();
@@ -13,6 +13,7 @@ class PrefsStore {
   static const _installIdKey = 'install_id';
   static const _pushEnabledKey = 'push_enabled';
   static const _pushPromptShownKey = 'push_prompt_shown';
+  static const _widgetPrivacyKey = 'widget_privacy';
 
   final SharedPreferencesAsync _prefs;
 
@@ -38,6 +39,13 @@ class PrefsStore {
 
   Future<void> setPushPromptShown() =>
       _prefs.setBool(_pushPromptShownKey, true);
+
+  /// Widget privacy mode: nicknames hidden on the home screen widget.
+  Future<bool> widgetPrivacy() async =>
+      await _prefs.getBool(_widgetPrivacyKey) ?? false;
+
+  Future<void> setWidgetPrivacy(bool on) =>
+      _prefs.setBool(_widgetPrivacyKey, on);
 
   Future<void> clear() => _prefs.remove(_uiLocaleKey);
 }
