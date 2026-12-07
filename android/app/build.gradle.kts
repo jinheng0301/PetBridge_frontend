@@ -3,6 +3,7 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -10,6 +11,11 @@ android {
     // flutter_local_notifications 23 and firebase need API 37 to compile.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
+
+    // The home screen widget (Jetpack Glance).
+    buildFeatures {
+        compose = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -54,4 +60,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // Same version home_widget 0.10 builds against.
+    implementation("androidx.glance:glance-appwidget:1.2.0")
 }
