@@ -18,6 +18,7 @@ import 'package:petbridge/features/settings/application/export_controller.dart';
 import 'package:petbridge/features/settings/presentation/delete_account.dart';
 import 'package:petbridge/features/settings/presentation/export_data.dart';
 import 'package:petbridge/features/settings/presentation/language_sheet.dart';
+import 'package:petbridge/features/widget/application/widget_privacy.dart';
 
 /// Settings (`/home/me/settings`, design 6.8): the app language,
 /// notifications, safety and privacy, and the account.
@@ -91,6 +92,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           group(l.settings_group_notifications),
           const _PushRow(),
+          const _WidgetPrivacyRow(),
           group(l.settings_group_safety),
           ListTile(
             key: const Key('settings-blocks'),
@@ -133,6 +135,26 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 24),
         ],
       ),
+    );
+  }
+}
+
+/// Widget privacy mode (F5b spec 6.7): nicknames off the home screen widget.
+class _WidgetPrivacyRow extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final on = ref.watch(widgetPrivacyProvider).value;
+    return SwitchListTile(
+      key: const Key('settings-widget-privacy'),
+      title: Text(l.settings_widget_privacy),
+      subtitle: Text(l.settings_widget_privacy_desc),
+      value: on ?? false,
+      onChanged: on == null
+          ? null
+          : (v) => unawaited(ref.read(widgetPrivacyProvider.notifier).set(v)),
     );
   }
 }

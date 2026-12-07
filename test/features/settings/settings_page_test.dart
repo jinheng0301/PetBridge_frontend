@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/platform/open_link.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
+import 'package:petbridge/features/onboarding/application/locale_resolver.dart';
 import 'package:petbridge/features/push/data/push_platform.dart';
 import 'package:petbridge/features/safety/data/safety_repository.dart';
 import 'package:petbridge/features/settings/presentation/settings_page.dart';
@@ -20,7 +22,9 @@ import 'package:petbridge/features/settings/presentation/settings_page.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/push_overrides.dart';
+import '../../helpers/widget_overrides.dart';
 import '../push/fake_push_platform.dart';
+import '../widget/fake_widget_io.dart';
 import 'fake_export.dart';
 
 void main() {
@@ -32,6 +36,8 @@ void main() {
   late FakePushPlatform platform;
   late FakeExportRepository export;
   late List<File> exported;
+  late FakeWidgetCache widgetCache;
+  late FakeWidgetSink widgetSink;
 
   setUp(() {
     session = FakeSessionController(
@@ -57,6 +63,8 @@ void main() {
     platform = FakePushPlatform();
     export = FakeExportRepository();
     exported = [];
+    widgetCache = FakeWidgetCache()..raw = jsonEncode(snapshotJson());
+    widgetSink = FakeWidgetSink();
   });
 
   Future<void> pump(
@@ -87,6 +95,7 @@ void main() {
           safetyRepositoryProvider.overrideWithValue(safety),
           ...pushOverrides(platform: platform, prefs: prefs),
           ...exportOverrides(export, exported),
+          ...widgetOverrides(cache: widgetCache, sink: widgetSink),
           legalLinksProvider.overrideWithValue((
             privacy: privacy,
             terms: terms,
@@ -106,6 +115,41 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  group('widget privacy switch', () {
+    SwitchListTile row(WidgetTester tester) => tester.widget<SwitchListTile>(
+      find.byKey(const Key('settings-widget-privacy')),
+    );
+
+    testWidgets('defaults off', (tester) async {
+      await pump(tester);
+      expect(find.text(en.settings_widget_privacy), findsOneWidget);
+      expect(find.text(en.settings_widget_privacy_desc), findsOneWidget);
+      expect(row(tester).value, isFalse);
+    });
+
+    testWidgets('turning it on stores it and redraws the widget', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('settings-widget-privacy')));
+      await tester.pumpAndSettle();
+      expect(row(tester).value, isTrue);
+      expect(await prefs.widgetPrivacy(), isTrue);
+      // The widget speaks the app's UI language (here the session's, ja).
+      final names = widgetSink.last.rooms.single.members.map((m) => m.name);
+      expect(names, [
+        lookupAppLocalizations(localeFromTag('ja')).widget_name_hidden,
+      ]);
+    });
+
+    testWidgets('fits in every language', (tester) async {
+      for (final tag in kAppLanguageTags) {
+        await pump(tester, width: 320, locale: localeFromTag(tag));
+        expect(tester.takeException(), isNull, reason: tag);
+      }
+    });
+  });
 
   group('push switch', () {
     SwitchListTile row(WidgetTester tester) =>
