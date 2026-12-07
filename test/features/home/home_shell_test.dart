@@ -30,6 +30,7 @@ import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/widget_overrides.dart';
 
 void main() {
   late FakeSessionController session;
@@ -79,6 +80,7 @@ void main() {
           wsClientProvider.overrideWithValue(null),
           // Nor a database.
           chatStoreProvider.overrideWithValue(null),
+          ...widgetOverrides(),
           ...overrides,
           if (fakeKicks)
             realtimeCoordinatorProvider.overrideWithValue(coordinator),

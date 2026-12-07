@@ -21,6 +21,7 @@ import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/widget_overrides.dart';
 
 void main() {
   late MockOnboardingRepository repo;
@@ -56,6 +57,7 @@ void main() {
           systemLocaleProvider.overrideWithValue(system),
           // No real socket in widget tests.
           wsClientProvider.overrideWithValue(null),
+          ...widgetOverrides(),
         ],
         child: const PetBridgeApp(),
       ),

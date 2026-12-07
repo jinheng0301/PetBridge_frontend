@@ -11,6 +11,7 @@ import 'package:petbridge/features/push/application/push_startup.dart';
 import 'package:petbridge/features/push/application/push_taps.dart';
 import 'package:petbridge/features/push/presentation/in_app_banner_view.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
+import 'package:petbridge/features/widget/application/widget_driver.dart';
 
 /// Localization delegates for the app. The material and cupertino ones
 /// come from `material_ui` / `cupertino_ui`; gen-l10n's default list uses
@@ -24,7 +25,7 @@ const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
 /// Root widget: router, theme, the UI language and the in-app banner. Also
 /// keeps the realtime coordinator (socket, room subscriptions, lifecycle),
 /// the chat sync, the chat sender, the push setup, the device registration
-/// and the notification-tap routing alive.
+/// the notification-tap routing and the home screen widget sync alive.
 class PetBridgeApp extends ConsumerWidget {
   const new({super.key});
 
@@ -36,7 +37,8 @@ class PetBridgeApp extends ConsumerWidget {
       ..watch(chatSenderProvider)
       ..watch(pushStartupProvider)
       ..watch(deviceRegistrarProvider)
-      ..watch(pushTapRouterProvider);
+      ..watch(pushTapRouterProvider)
+      ..watch(widgetDriverProvider);
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       locale: ref.watch(uiLocaleProvider),
