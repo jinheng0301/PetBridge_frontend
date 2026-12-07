@@ -33,8 +33,10 @@ class RoomBackdropPainter extends CustomPainter {
   static const _leaves = Color(0xFF7DB86E);
   static const _floor = Color(0xFFE2B582);
   static const _plank = Color(0xFFD4A06C);
-  static const _rug = Color(0xFFF3D9D2);
-  static const _rugBorder = Color(0xFFEBC3B8);
+
+  /// The rug, also drawn on the home screen widget.
+  static const rug = Color(0xFFF3D9D2);
+  static const rugBorder = Color(0xFFEBC3B8);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -101,14 +103,14 @@ class RoomBackdropPainter extends CustomPainter {
     }
 
     // Rug: centred under the back seats and around the side seats.
-    oval(135, 345, 118, 62, Paint()..color = _rug);
+    oval(135, 345, 118, 62, Paint()..color = rug);
     oval(
       135,
       345,
       100,
       50,
       Paint()
-        ..color = _rugBorder
+        ..color = rugBorder
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4 * s,
     );

@@ -325,7 +325,8 @@ const Map<String, PetSpec> petSpecs = {
   ),
 };
 
-const _fallback = PetSpec(
+/// A neutral grey mammal, drawn for an unknown or missing pet type.
+const fallbackPetSpec = PetSpec(
   family: PetFamily.mammal,
   body: Color(0xFFB8B8BC),
   light: Color(0xFFEDEDF0),
@@ -335,4 +336,4 @@ const _fallback = PetSpec(
 );
 
 /// The spec for [petType]; a neutral grey mammal for an unknown type.
-PetSpec specFor(String petType) => petSpecs[petType] ?? _fallback;
+PetSpec specFor(String petType) => petSpecs[petType] ?? fallbackPetSpec;
