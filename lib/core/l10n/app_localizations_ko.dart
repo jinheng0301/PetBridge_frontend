@@ -1107,4 +1107,59 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get export_busy => '내보내는 사람이 많아요. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String get widget_label => 'PetBridge 오두막';
+
+  @override
+  String get widget_picker_desc => '오두막에 누가 있는지 보기';
+
+  @override
+  String get widget_solo => '꾸벅꾸벅 졸며 친구를 기다리는 중';
+
+  @override
+  String widget_updated(String time) {
+    return '$time 업데이트';
+  }
+
+  @override
+  String widget_letter_from(String name) {
+    return '$name님이 편지를 보냈어요';
+  }
+
+  @override
+  String get widget_letter_hidden => '편지가 왔어요';
+
+  @override
+  String get widget_name_hidden => '친구';
+
+  @override
+  String widget_room_count(String title, int count) {
+    return '$title · $count명';
+  }
+
+  @override
+  String widget_room_summary(int online, int count) {
+    return '$online명 온라인 · 총 $count명';
+  }
+
+  @override
+  String widget_room_all_asleep(int count) {
+    return '모두 자는 중 · 총 $count명';
+  }
+
+  @override
+  String get widget_room_alone => '친구를 기다리는 중';
+
+  @override
+  String get widget_no_letter => '아직 편지가 없어요';
+
+  @override
+  String get widget_signed_out => 'PetBridge를 열어 로그인하세요';
+
+  @override
+  String get settings_widget_privacy => '위젯 개인정보 보호 모드';
+
+  @override
+  String get settings_widget_privacy_desc => '홈 화면 위젯에 닉네임을 표시하지 않아요';
 }

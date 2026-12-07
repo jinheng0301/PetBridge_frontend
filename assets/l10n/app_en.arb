@@ -1589,5 +1589,96 @@
   "export_busy": "Lots of people are exporting. Please try again later",
   "@export_busy": {
     "description": "Snackbar: too many exports running across the service (503 NOT_READY)."
+  },
+  "widget_label": "PetBridge cabin",
+  "@widget_label": {
+    "description": "Name of the home screen widget in the system widget picker."
+  },
+  "widget_picker_desc": "See who's in your cabin",
+  "@widget_picker_desc": {
+    "description": "Description of the widget in the system widget picker."
+  },
+  "widget_solo": "Napping, waiting for a buddy",
+  "@widget_solo": {
+    "description": "Widget: the user has no buddy in their room yet."
+  },
+  "widget_updated": "Updated {time}",
+  "@widget_updated": {
+    "description": "Widget: when its data was last fetched, e.g. 7:02.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_letter_from": "{name} sent a letter",
+  "@widget_letter_from": {
+    "description": "Widget: the newest letter's sender. Never the letter's text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_letter_hidden": "You got a letter",
+  "@widget_letter_hidden": {
+    "description": "Widget privacy mode: a letter arrived, sender hidden."
+  },
+  "widget_name_hidden": "Buddy",
+  "@widget_name_hidden": {
+    "description": "Widget privacy mode: stands in for every nickname."
+  },
+  "widget_room_count": "{title} · {count}",
+  "@widget_room_count": {
+    "description": "Widget: room title and how many people are in it, the user included.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widget_room_summary": "{online} online · {count} total",
+  "@widget_room_summary": {
+    "description": "Widget, two rooms: online members and everyone in the room, the user included.",
+    "placeholders": {
+      "online": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widget_room_all_asleep": "All asleep · {count} total",
+  "@widget_room_all_asleep": {
+    "description": "Widget, two rooms: nobody else is online.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widget_room_alone": "Waiting for a buddy",
+  "@widget_room_alone": {
+    "description": "Widget, two rooms: the user is alone in this room."
+  },
+  "widget_no_letter": "No letters yet",
+  "@widget_no_letter": {
+    "description": "Widget, two rooms: no letter in this room."
+  },
+  "widget_signed_out": "Open PetBridge to sign in",
+  "@widget_signed_out": {
+    "description": "Widget: nobody is signed in."
+  },
+  "settings_widget_privacy": "Widget privacy mode",
+  "@settings_widget_privacy": {
+    "description": "Settings switch: hide nicknames on the home screen widget."
+  },
+  "settings_widget_privacy_desc": "Hide nicknames on the home screen widget",
+  "@settings_widget_privacy_desc": {
+    "description": "Subtitle of the widget privacy switch."
   }
 }

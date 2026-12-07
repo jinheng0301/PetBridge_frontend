@@ -333,5 +333,20 @@
   "settings_export": "导出我的数据",
   "export_failed": "导出没有完成，请稍后重试",
   "export_hourly": "导出太频繁了，请一小时后再试",
-  "export_busy": "导出的人有点多，请稍后再试"
+  "export_busy": "导出的人有点多，请稍后再试",
+  "widget_label": "PetBridge 小屋",
+  "widget_picker_desc": "看看小屋里谁在",
+  "widget_solo": "打瞌睡中，等一个搭子",
+  "widget_updated": "{time} 更新",
+  "widget_letter_from": "{name} 寄来一封信",
+  "widget_letter_hidden": "收到一封信",
+  "widget_name_hidden": "搭子",
+  "widget_room_count": "{title} · {count} 人",
+  "widget_room_summary": "{online} 在线 · 共 {count} 人",
+  "widget_room_all_asleep": "都在睡 · 共 {count} 人",
+  "widget_room_alone": "等一个搭子",
+  "widget_no_letter": "暂无新信",
+  "widget_signed_out": "打开 PetBridge 登录",
+  "settings_widget_privacy": "Widget 隐私模式",
+  "settings_widget_privacy_desc": "桌面小组件不显示昵称"
 }

@@ -2107,6 +2107,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lots of people are exporting. Please try again later'**
   String get export_busy;
+
+  /// Name of the home screen widget in the system widget picker.
+  ///
+  /// In en, this message translates to:
+  /// **'PetBridge cabin'**
+  String get widget_label;
+
+  /// Description of the widget in the system widget picker.
+  ///
+  /// In en, this message translates to:
+  /// **'See who\'s in your cabin'**
+  String get widget_picker_desc;
+
+  /// Widget: the user has no buddy in their room yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Napping, waiting for a buddy'**
+  String get widget_solo;
+
+  /// Widget: when its data was last fetched, e.g. 7:02.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String widget_updated(String time);
+
+  /// Widget: the newest letter's sender. Never the letter's text.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent a letter'**
+  String widget_letter_from(String name);
+
+  /// Widget privacy mode: a letter arrived, sender hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You got a letter'**
+  String get widget_letter_hidden;
+
+  /// Widget privacy mode: stands in for every nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy'**
+  String get widget_name_hidden;
+
+  /// Widget: room title and how many people are in it, the user included.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · {count}'**
+  String widget_room_count(String title, int count);
+
+  /// Widget, two rooms: online members and everyone in the room, the user included.
+  ///
+  /// In en, this message translates to:
+  /// **'{online} online · {count} total'**
+  String widget_room_summary(int online, int count);
+
+  /// Widget, two rooms: nobody else is online.
+  ///
+  /// In en, this message translates to:
+  /// **'All asleep · {count} total'**
+  String widget_room_all_asleep(int count);
+
+  /// Widget, two rooms: the user is alone in this room.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a buddy'**
+  String get widget_room_alone;
+
+  /// Widget, two rooms: no letter in this room.
+  ///
+  /// In en, this message translates to:
+  /// **'No letters yet'**
+  String get widget_no_letter;
+
+  /// Widget: nobody is signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Open PetBridge to sign in'**
+  String get widget_signed_out;
+
+  /// Settings switch: hide nicknames on the home screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget privacy mode'**
+  String get settings_widget_privacy;
+
+  /// Subtitle of the widget privacy switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide nicknames on the home screen widget'**
+  String get settings_widget_privacy_desc;
 }
 
 class _AppLocalizationsDelegate

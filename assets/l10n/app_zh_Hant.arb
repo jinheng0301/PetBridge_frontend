@@ -427,5 +427,20 @@
   "settings_export": "匯出我的資料",
   "export_failed": "匯出沒有完成，請稍後重試",
   "export_hourly": "匯出太頻繁了，請一小時後再試",
-  "export_busy": "匯出的人有點多，請稍後再試"
+  "export_busy": "匯出的人有點多，請稍後再試",
+  "widget_label": "PetBridge 小屋",
+  "widget_picker_desc": "看看小屋裡誰在",
+  "widget_solo": "打瞌睡中，等一個搭子",
+  "widget_updated": "{time} 更新",
+  "widget_letter_from": "{name} 寄來一封信",
+  "widget_letter_hidden": "收到一封信",
+  "widget_name_hidden": "搭子",
+  "widget_room_count": "{title} · {count} 人",
+  "widget_room_summary": "{online} 在線 · 共 {count} 人",
+  "widget_room_all_asleep": "都在睡 · 共 {count} 人",
+  "widget_room_alone": "等一個搭子",
+  "widget_no_letter": "暫無新信",
+  "widget_signed_out": "打開 PetBridge 登入",
+  "settings_widget_privacy": "Widget 隱私模式",
+  "settings_widget_privacy_desc": "桌面小工具不顯示暱稱"
 }

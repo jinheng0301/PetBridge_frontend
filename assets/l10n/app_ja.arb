@@ -427,5 +427,20 @@
   "settings_export": "データをエクスポート",
   "export_failed": "エクスポートが完了しませんでした。しばらくしてからもう一度お試しください",
   "export_hourly": "エクスポートが多すぎます。1時間後にもう一度お試しください",
-  "export_busy": "エクスポート中の人が多いようです。しばらくしてからもう一度お試しください"
+  "export_busy": "エクスポート中の人が多いようです。しばらくしてからもう一度お試しください",
+  "widget_label": "PetBridge 小屋",
+  "widget_picker_desc": "小屋にだれがいるか見る",
+  "widget_solo": "うとうと中。なかまを待ってるよ",
+  "widget_updated": "{time} 更新",
+  "widget_letter_from": "{name}さんから手紙が届いたよ",
+  "widget_letter_hidden": "手紙が届いたよ",
+  "widget_name_hidden": "なかま",
+  "widget_room_count": "{title} · {count}人",
+  "widget_room_summary": "{online}人オンライン · 全{count}人",
+  "widget_room_all_asleep": "みんな寝てる · 全{count}人",
+  "widget_room_alone": "なかまを待ってるよ",
+  "widget_no_letter": "まだ手紙はないよ",
+  "widget_signed_out": "PetBridge を開いてログイン",
+  "settings_widget_privacy": "ウィジェットのプライバシーモード",
+  "settings_widget_privacy_desc": "ホーム画面のウィジェットでニックネームを表示しない"
 }

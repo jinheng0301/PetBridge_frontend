@@ -1099,6 +1099,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get export_busy => '导出的人有点多，请稍后再试';
+
+  @override
+  String get widget_label => 'PetBridge 小屋';
+
+  @override
+  String get widget_picker_desc => '看看小屋里谁在';
+
+  @override
+  String get widget_solo => '打瞌睡中，等一个搭子';
+
+  @override
+  String widget_updated(String time) {
+    return '$time 更新';
+  }
+
+  @override
+  String widget_letter_from(String name) {
+    return '$name 寄来一封信';
+  }
+
+  @override
+  String get widget_letter_hidden => '收到一封信';
+
+  @override
+  String get widget_name_hidden => '搭子';
+
+  @override
+  String widget_room_count(String title, int count) {
+    return '$title · $count 人';
+  }
+
+  @override
+  String widget_room_summary(int online, int count) {
+    return '$online 在线 · 共 $count 人';
+  }
+
+  @override
+  String widget_room_all_asleep(int count) {
+    return '都在睡 · 共 $count 人';
+  }
+
+  @override
+  String get widget_room_alone => '等一个搭子';
+
+  @override
+  String get widget_no_letter => '暂无新信';
+
+  @override
+  String get widget_signed_out => '打开 PetBridge 登录';
+
+  @override
+  String get settings_widget_privacy => 'Widget 隐私模式';
+
+  @override
+  String get settings_widget_privacy_desc => '桌面小组件不显示昵称';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -2195,6 +2250,61 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get export_busy => '导出的人有点多，请稍后再试';
+
+  @override
+  String get widget_label => 'PetBridge 小屋';
+
+  @override
+  String get widget_picker_desc => '看看小屋里谁在';
+
+  @override
+  String get widget_solo => '打瞌睡中，等一个搭子';
+
+  @override
+  String widget_updated(String time) {
+    return '$time 更新';
+  }
+
+  @override
+  String widget_letter_from(String name) {
+    return '$name 寄来一封信';
+  }
+
+  @override
+  String get widget_letter_hidden => '收到一封信';
+
+  @override
+  String get widget_name_hidden => '搭子';
+
+  @override
+  String widget_room_count(String title, int count) {
+    return '$title · $count 人';
+  }
+
+  @override
+  String widget_room_summary(int online, int count) {
+    return '$online 在线 · 共 $count 人';
+  }
+
+  @override
+  String widget_room_all_asleep(int count) {
+    return '都在睡 · 共 $count 人';
+  }
+
+  @override
+  String get widget_room_alone => '等一个搭子';
+
+  @override
+  String get widget_no_letter => '暂无新信';
+
+  @override
+  String get widget_signed_out => '打开 PetBridge 登录';
+
+  @override
+  String get settings_widget_privacy => 'Widget 隐私模式';
+
+  @override
+  String get settings_widget_privacy_desc => '桌面小组件不显示昵称';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3290,4 +3400,59 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get export_busy => '匯出的人有點多，請稍後再試';
+
+  @override
+  String get widget_label => 'PetBridge 小屋';
+
+  @override
+  String get widget_picker_desc => '看看小屋裡誰在';
+
+  @override
+  String get widget_solo => '打瞌睡中，等一個搭子';
+
+  @override
+  String widget_updated(String time) {
+    return '$time 更新';
+  }
+
+  @override
+  String widget_letter_from(String name) {
+    return '$name 寄來一封信';
+  }
+
+  @override
+  String get widget_letter_hidden => '收到一封信';
+
+  @override
+  String get widget_name_hidden => '搭子';
+
+  @override
+  String widget_room_count(String title, int count) {
+    return '$title · $count 人';
+  }
+
+  @override
+  String widget_room_summary(int online, int count) {
+    return '$online 在線 · 共 $count 人';
+  }
+
+  @override
+  String widget_room_all_asleep(int count) {
+    return '都在睡 · 共 $count 人';
+  }
+
+  @override
+  String get widget_room_alone => '等一個搭子';
+
+  @override
+  String get widget_no_letter => '暫無新信';
+
+  @override
+  String get widget_signed_out => '打開 PetBridge 登入';
+
+  @override
+  String get settings_widget_privacy => 'Widget 隱私模式';
+
+  @override
+  String get settings_widget_privacy_desc => '桌面小工具不顯示暱稱';
 }

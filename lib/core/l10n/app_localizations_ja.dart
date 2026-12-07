@@ -1104,4 +1104,59 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get export_busy => 'エクスポート中の人が多いようです。しばらくしてからもう一度お試しください';
+
+  @override
+  String get widget_label => 'PetBridge 小屋';
+
+  @override
+  String get widget_picker_desc => '小屋にだれがいるか見る';
+
+  @override
+  String get widget_solo => 'うとうと中。なかまを待ってるよ';
+
+  @override
+  String widget_updated(String time) {
+    return '$time 更新';
+  }
+
+  @override
+  String widget_letter_from(String name) {
+    return '$nameさんから手紙が届いたよ';
+  }
+
+  @override
+  String get widget_letter_hidden => '手紙が届いたよ';
+
+  @override
+  String get widget_name_hidden => 'なかま';
+
+  @override
+  String widget_room_count(String title, int count) {
+    return '$title · $count人';
+  }
+
+  @override
+  String widget_room_summary(int online, int count) {
+    return '$online人オンライン · 全$count人';
+  }
+
+  @override
+  String widget_room_all_asleep(int count) {
+    return 'みんな寝てる · 全$count人';
+  }
+
+  @override
+  String get widget_room_alone => 'なかまを待ってるよ';
+
+  @override
+  String get widget_no_letter => 'まだ手紙はないよ';
+
+  @override
+  String get widget_signed_out => 'PetBridge を開いてログイン';
+
+  @override
+  String get settings_widget_privacy => 'ウィジェットのプライバシーモード';
+
+  @override
+  String get settings_widget_privacy_desc => 'ホーム画面のウィジェットでニックネームを表示しない';
 }

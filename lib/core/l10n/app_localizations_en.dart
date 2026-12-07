@@ -1172,4 +1172,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get export_busy =>
       'Lots of people are exporting. Please try again later';
+
+  @override
+  String get widget_label => 'PetBridge cabin';
+
+  @override
+  String get widget_picker_desc => 'See who\'s in your cabin';
+
+  @override
+  String get widget_solo => 'Napping, waiting for a buddy';
+
+  @override
+  String widget_updated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String widget_letter_from(String name) {
+    return '$name sent a letter';
+  }
+
+  @override
+  String get widget_letter_hidden => 'You got a letter';
+
+  @override
+  String get widget_name_hidden => 'Buddy';
+
+  @override
+  String widget_room_count(String title, int count) {
+    return '$title · $count';
+  }
+
+  @override
+  String widget_room_summary(int online, int count) {
+    return '$online online · $count total';
+  }
+
+  @override
+  String widget_room_all_asleep(int count) {
+    return 'All asleep · $count total';
+  }
+
+  @override
+  String get widget_room_alone => 'Waiting for a buddy';
+
+  @override
+  String get widget_no_letter => 'No letters yet';
+
+  @override
+  String get widget_signed_out => 'Open PetBridge to sign in';
+
+  @override
+  String get settings_widget_privacy => 'Widget privacy mode';
+
+  @override
+  String get settings_widget_privacy_desc =>
+      'Hide nicknames on the home screen widget';
 }
