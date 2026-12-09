@@ -21,7 +21,8 @@ enum _HaltReason { displaced, refused, accountDisabled }
 /// - close 4401 and upgrade 401 refresh the token, then reconnect at once
 ///   (a second 401 in a row backs off instead);
 /// - upgrade 403, `hello.proto` > 1 and `min_app_version` above ours halt:
-///   no reconnect until [stop] then [start];
+///   no reconnect until [stop] then [start]; the last two also call
+///   `onUpgradeRequired` (this app is too old, F6);
 /// - close 4001 (displaced by the user's newer connections) halts too, but
 ///   [resume] (this device back in the foreground) reconnects;
 /// - close 4403 (account banned or deleted) halts and ends the session the
@@ -36,6 +37,7 @@ class WsClient {
     required this._tokens,
     required this._clock,
     required this._appVersion,
+    this._onUpgradeRequired,
     Random? random,
   }) : _random = random ?? Random();
 
@@ -51,6 +53,7 @@ class WsClient {
   final TokenRefresher _tokens;
   final DateTime Function() _clock;
   final String _appVersion;
+  final void Function()? _onUpgradeRequired;
   final Random _random;
 
   final _states = StreamController<WsConnState>.broadcast();
@@ -257,6 +260,11 @@ class WsClient {
         (minVersion is String &&
             compareAppVersions(minVersion, _appVersion) > 0)) {
       _halt(_HaltReason.refused);
+      try {
+        _onUpgradeRequired?.call();
+      } on Object {
+        // The halt above is what matters; the screen is best effort.
+      }
       return;
     }
     final serverTime = hello.d['server_time'];

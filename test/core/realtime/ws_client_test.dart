@@ -22,11 +22,13 @@ void main() {
   late int refreshCalls;
   late FakeSecureStore store;
   late int expiredCalls;
+  late int upgrades;
 
   setUp(() {
     transport = FakeTransport();
     refreshCalls = 0;
     expiredCalls = 0;
+    upgrades = 0;
   });
 
   WsClient build({
@@ -48,6 +50,7 @@ void main() {
     ),
     clock: () => now,
     appVersion: appVersion,
+    onUpgradeRequired: () => upgrades++,
     random: FixedRandom(random),
   );
 
@@ -485,6 +488,101 @@ void main() {
       expect(transport.calls, hasLength(1));
       finish(async, c);
     });
+  });
+
+  group('onUpgradeRequired', () {
+    test('min_app_version above ours calls it once', () {
+      fakeAsync((async) {
+        final c = build(appVersion: '1.9.0')..start();
+        async.flushMicrotasks();
+        transport.last.hello(minAppVersion: '1.10.0');
+        async
+          ..flushMicrotasks()
+          ..elapse(const Duration(minutes: 5));
+
+        expect(upgrades, 1);
+        finish(async, c);
+      });
+    });
+
+    test('a throwing callback still halts', () {
+      fakeAsync((async) {
+        final c = WsClient(
+          transport: transport,
+          url: url,
+          tokens: TokenRefresher(
+            store: FakeSecureStore(TokenPair(access: longAccess, refresh: 'r')),
+            refresh: (_) async => const TokenPair(access: 'n', refresh: 'r2'),
+            onSessionExpired: (_) {},
+          ),
+          clock: () => now,
+          appVersion: '1.0.0',
+          onUpgradeRequired: () => throw StateError('disposed ref'),
+          random: FixedRandom(0),
+        )..start();
+        async.flushMicrotasks();
+        transport.last.hello(minAppVersion: '2.0.0');
+        async
+          ..flushMicrotasks()
+          ..elapse(const Duration(minutes: 5));
+
+        expect(c.halted, isTrue);
+        expect(transport.calls, hasLength(1));
+        finish(async, c);
+      });
+    });
+
+    test('proto 2 calls it', () {
+      fakeAsync((async) {
+        final c = build()..start();
+        async.flushMicrotasks();
+        transport.last.hello(proto: 2);
+        async.flushMicrotasks();
+
+        expect(upgrades, 1);
+        finish(async, c);
+      });
+    });
+
+    test('a compatible hello does not call it', () {
+      fakeAsync((async) {
+        final c = build(appVersion: '1.10.0');
+        startReady(async, c);
+
+        expect(upgrades, 0);
+        finish(async, c);
+      });
+    });
+
+    test('upgrade 403 does not call it', () {
+      fakeAsync((async) {
+        final c = build();
+        transport.script.add(
+          const WsUpgradeException(403, code: 'ONBOARDING_REQUIRED'),
+        );
+        c.start();
+        async.elapse(const Duration(minutes: 1));
+
+        expect(c.halted, isTrue);
+        expect(upgrades, 0);
+        finish(async, c);
+      });
+    });
+
+    for (final code in [4001, 4403]) {
+      test('close $code does not call it', () {
+        fakeAsync((async) {
+          final c = build();
+          startReady(async, c);
+          transport.last.drop(code);
+          async.flushMicrotasks();
+
+          expect(c.halted, isTrue);
+          expect(upgrades, 0);
+          finish(async, c);
+        });
+      });
+    }
   });
 
   test('send returns null unless ready', () {

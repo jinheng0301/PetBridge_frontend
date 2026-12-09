@@ -25,6 +25,9 @@ class AppFailure implements Exception {
   /// The error could not be understood.
   static const unknown = 'UNKNOWN';
 
+  /// The app is older than the server accepts (HTTP 426, F6).
+  static const upgradeRequired = 'UPGRADE_REQUIRED';
+
   /// The access token was missing or rejected (backend `UNAUTHORIZED`).
   static const unauthorized = 'UNAUTHORIZED';
 

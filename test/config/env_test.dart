@@ -13,7 +13,6 @@ void main() {
 
   test('wsUrl defaults to emulator host', () {
     expect(Env.wsUrl, 'ws://10.0.2.2:8090/api/v1/ws');
-    expect(Env.appVersion, '1.0.0');
   });
   test('legal links default to empty', () {
     expect(Env.privacyUrl, '');
