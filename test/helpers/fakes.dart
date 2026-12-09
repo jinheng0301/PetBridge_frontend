@@ -67,7 +67,13 @@ class FakeSessionController extends SessionController {
   @override
   Future<void> refreshMe() async {
     calls.add('refreshMe');
+    final e = refreshError;
+    refreshError = null;
+    if (e != null) throw e;
   }
+
+  /// Thrown once by the next [refreshMe] when set.
+  AppFailure? refreshError;
 
   @override
   Future<void> logout() async {
@@ -170,6 +176,16 @@ MockPrefsStore stubPrefs([String? uiLocale]) {
   when(prefs.widgetPrivacy).thenAnswer((_) async => widgetPrivacy);
   when(() => prefs.setWidgetPrivacy(any())).thenAnswer((inv) async {
     widgetPrivacy = inv.positionalArguments.first as bool;
+  });
+  var analyticsOn = true;
+  when(prefs.analyticsEnabled).thenAnswer((_) async => analyticsOn);
+  when(() => prefs.setAnalyticsEnabled(any())).thenAnswer((inv) async {
+    analyticsOn = inv.positionalArguments.first as bool;
+  });
+  bool? widgetSeen;
+  when(prefs.widgetInstalledSeen).thenAnswer((_) async => widgetSeen);
+  when(() => prefs.setWidgetInstalledSeen(any())).thenAnswer((inv) async {
+    widgetSeen = inv.positionalArguments.first as bool;
   });
   when(prefs.installId).thenAnswer((_) async => 'install-test');
   when(() => prefs.setInstallId(any())).thenAnswer((_) async {});

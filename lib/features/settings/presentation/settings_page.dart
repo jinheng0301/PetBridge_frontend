@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/config/legal_links.dart';
+import 'package:petbridge/core/analytics/analytics_enabled.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/platform/open_link.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
@@ -120,6 +121,7 @@ class SettingsPage extends ConsumerWidget {
             trailing: exporting ? exportProgress : Text('›', style: muted),
             onTap: exporting ? null : () => exportMyData(context, ref),
           ),
+          const _AnalyticsRow(),
           group(l.settings_group_account),
           ListTile(
             title: Text(l.common_logout),
@@ -135,6 +137,24 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 24),
         ],
       ),
+    );
+  }
+}
+
+/// "Share usage data" (F6 spec 6.4): on by default; off sends no events.
+class _AnalyticsRow extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return SwitchListTile(
+      key: const Key('settings-analytics'),
+      title: Text(l.settings_analytics),
+      subtitle: Text(l.settings_analytics_desc),
+      value: ref.watch(analyticsEnabledProvider),
+      onChanged: (v) =>
+          unawaited(ref.read(analyticsEnabledProvider.notifier).set(v)),
     );
   }
 }

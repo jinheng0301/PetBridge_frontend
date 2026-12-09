@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/app.dart';
 import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/config/legal_links.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/platform/open_link.dart';
@@ -19,6 +20,7 @@ import 'package:petbridge/features/push/data/push_platform.dart';
 import 'package:petbridge/features/safety/data/safety_repository.dart';
 import 'package:petbridge/features/settings/presentation/settings_page.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/push_overrides.dart';
@@ -38,6 +40,7 @@ void main() {
   late List<File> exported;
   late FakeWidgetCache widgetCache;
   late FakeWidgetSink widgetSink;
+  late FakeAnalytics analytics;
 
   setUp(() {
     session = FakeSessionController(
@@ -65,6 +68,7 @@ void main() {
     exported = [];
     widgetCache = FakeWidgetCache()..raw = jsonEncode(snapshotJson());
     widgetSink = FakeWidgetSink();
+    analytics = FakeAnalytics();
   });
 
   Future<void> pump(
@@ -93,6 +97,7 @@ void main() {
         overrides: [
           sessionControllerProvider.overrideWith(() => session),
           safetyRepositoryProvider.overrideWithValue(safety),
+          analyticsProvider.overrideWithValue(analytics),
           ...pushOverrides(platform: platform, prefs: prefs),
           ...exportOverrides(export, exported),
           ...widgetOverrides(cache: widgetCache, sink: widgetSink),
@@ -115,6 +120,34 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  group('usage data switch', () {
+    SwitchListTile row(WidgetTester tester) => tester.widget<SwitchListTile>(
+      find.byKey(const Key('settings-analytics')),
+    );
+
+    testWidgets('defaults on', (tester) async {
+      await pump(tester);
+      expect(find.text(en.settings_analytics), findsOneWidget);
+      expect(find.text(en.settings_analytics_desc), findsOneWidget);
+      expect(row(tester).value, isTrue);
+    });
+
+    testWidgets('turning it off stores it and stops events', (tester) async {
+      await pump(tester);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('settings-analytics')),
+        200,
+      );
+      await tester.tap(find.byKey(const Key('settings-analytics')));
+      await tester.pumpAndSettle();
+
+      expect(row(tester).value, isFalse);
+      expect(await prefs.analyticsEnabled(), isFalse);
+      expect(analytics.sink.enabledCalls, [false]);
+      expect(analytics.enabled, isFalse);
+    });
+  });
 
   group('widget privacy switch', () {
     SwitchListTile row(WidgetTester tester) => tester.widget<SwitchListTile>(

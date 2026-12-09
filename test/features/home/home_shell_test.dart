@@ -140,6 +140,8 @@ void main() {
     await tester.tap(find.byTooltip(en.settings_title));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text(en.common_logout));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(en.common_logout));
     await tester.pumpAndSettle();
     // Settings ask before logging out.
