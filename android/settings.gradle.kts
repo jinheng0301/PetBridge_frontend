@@ -25,6 +25,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.20" apply false
     // FCM: reads android/app/google-services.json (not in the repo).
     id("com.google.gms.google-services") version "4.4.4" apply false
+    // Crashlytics: native crash capture and mapping uploads (F6).
+    id("com.google.firebase.crashlytics") version "3.0.6" apply false
 }
 
 include(":app")

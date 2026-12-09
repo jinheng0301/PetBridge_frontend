@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:petbridge/app/analytics_user_props.dart';
+import 'package:petbridge/app/crash_user_sync.dart';
 import 'package:petbridge/app/router/app_router.dart';
 import 'package:petbridge/app/theme/app_theme.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
@@ -12,6 +14,7 @@ import 'package:petbridge/features/push/application/push_taps.dart';
 import 'package:petbridge/features/push/presentation/in_app_banner_view.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/widget/application/widget_driver.dart';
+import 'package:petbridge/shared/widgets/force_update_page.dart';
 
 /// Localization delegates for the app. The material and cupertino ones
 /// come from `material_ui` / `cupertino_ui`; gen-l10n's default list uses
@@ -25,7 +28,8 @@ const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
 /// Root widget: router, theme, the UI language and the in-app banner. Also
 /// keeps the realtime coordinator (socket, room subscriptions, lifecycle),
 /// the chat sync, the chat sender, the push setup, the device registration
-/// the notification-tap routing and the home screen widget sync alive.
+/// the notification-tap routing, the home screen widget sync and the crash
+/// report user tag and the analytics user properties alive.
 class PetBridgeApp extends ConsumerWidget {
   const new({super.key});
 
@@ -38,7 +42,9 @@ class PetBridgeApp extends ConsumerWidget {
       ..watch(pushStartupProvider)
       ..watch(deviceRegistrarProvider)
       ..watch(pushTapRouterProvider)
-      ..watch(widgetDriverProvider);
+      ..watch(widgetDriverProvider)
+      ..watch(crashUserSyncProvider)
+      ..watch(analyticsUserPropsProvider);
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       locale: ref.watch(uiLocaleProvider),
@@ -47,8 +53,9 @@ class PetBridgeApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) =>
-          _ClampTextScale(child: InAppBannerHost(child: child!)),
+      builder: (context, child) => _ClampTextScale(
+        child: UpgradeGate(child: InAppBannerHost(child: child!)),
+      ),
     );
   }
 }
