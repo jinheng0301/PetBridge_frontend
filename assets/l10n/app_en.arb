@@ -1680,5 +1680,33 @@
   "settings_widget_privacy_desc": "Hide nicknames on the home screen widget",
   "@settings_widget_privacy_desc": {
     "description": "Subtitle of the widget privacy switch."
+  },
+  "update_title": "A new version is here",
+  "@update_title": {
+    "description": "Force update screen title (F6)"
+  },
+  "update_body": "This version can no longer be used. Update to get back to your cabin.",
+  "@update_body": {
+    "description": "Force update screen body"
+  },
+  "update_button": "Update",
+  "@update_button": {
+    "description": "Force update screen button: opens the Play Store"
+  },
+  "error_fallback_title": "Something went wrong here",
+  "@error_fallback_title": {
+    "description": "Shown in place of a part of the screen that failed to build (release builds)"
+  },
+  "error_fallback_home": "Back to home",
+  "@error_fallback_home": {
+    "description": "Error fallback button: back to the home tab"
+  },
+  "settings_analytics": "Share usage data",
+  "@settings_analytics": {
+    "description": "Settings switch: send anonymous usage events (on by default)"
+  },
+  "settings_analytics_desc": "Helps us improve PetBridge. Never includes your chats.",
+  "@settings_analytics_desc": {
+    "description": "Settings switch subtitle under settings_analytics"
   }
 }

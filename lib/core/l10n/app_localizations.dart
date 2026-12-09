@@ -2197,6 +2197,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide nicknames on the home screen widget'**
   String get settings_widget_privacy_desc;
+
+  /// Force update screen title (F6)
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is here'**
+  String get update_title;
+
+  /// Force update screen body
+  ///
+  /// In en, this message translates to:
+  /// **'This version can no longer be used. Update to get back to your cabin.'**
+  String get update_body;
+
+  /// Force update screen button: opens the Play Store
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update_button;
+
+  /// Shown in place of a part of the screen that failed to build (release builds)
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong here'**
+  String get error_fallback_title;
+
+  /// Error fallback button: back to the home tab
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get error_fallback_home;
+
+  /// Settings switch: send anonymous usage events (on by default)
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage data'**
+  String get settings_analytics;
+
+  /// Settings switch subtitle under settings_analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Helps us improve PetBridge. Never includes your chats.'**
+  String get settings_analytics_desc;
 }
 
 class _AppLocalizationsDelegate

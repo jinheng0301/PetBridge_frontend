@@ -1162,4 +1162,26 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settings_widget_privacy_desc => '홈 화면 위젯에 닉네임을 표시하지 않아요';
+
+  @override
+  String get update_title => '새 버전이 나왔어요';
+
+  @override
+  String get update_body => '이 버전은 더 이상 사용할 수 없어요. 업데이트하면 오두막으로 돌아갈 수 있어요.';
+
+  @override
+  String get update_button => '업데이트';
+
+  @override
+  String get error_fallback_title => '여기서 문제가 생겼어요';
+
+  @override
+  String get error_fallback_home => '홈으로 돌아가기';
+
+  @override
+  String get settings_analytics => '사용 데이터 공유';
+
+  @override
+  String get settings_analytics_desc =>
+      'PetBridge 개선에 도움이 돼요. 채팅 내용은 포함되지 않아요.';
 }

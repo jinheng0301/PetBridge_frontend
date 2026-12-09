@@ -1154,6 +1154,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_widget_privacy_desc => '桌面小组件不显示昵称';
+
+  @override
+  String get update_title => '有新版本啦';
+
+  @override
+  String get update_body => '这个版本已经不能用了，更新后就能回到小屋。';
+
+  @override
+  String get update_button => '去更新';
+
+  @override
+  String get error_fallback_title => '这里出了点问题';
+
+  @override
+  String get error_fallback_home => '回到首页';
+
+  @override
+  String get settings_analytics => '分享使用数据';
+
+  @override
+  String get settings_analytics_desc => '帮助我们改进 PetBridge，不包含聊天内容。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -2305,6 +2326,27 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settings_widget_privacy_desc => '桌面小组件不显示昵称';
+
+  @override
+  String get update_title => '有新版本啦';
+
+  @override
+  String get update_body => '这个版本已经不能用了，更新后就能回到小屋。';
+
+  @override
+  String get update_button => '去更新';
+
+  @override
+  String get error_fallback_title => '这里出了点问题';
+
+  @override
+  String get error_fallback_home => '回到首页';
+
+  @override
+  String get settings_analytics => '分享使用数据';
+
+  @override
+  String get settings_analytics_desc => '帮助我们改进 PetBridge，不包含聊天内容。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3455,4 +3497,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings_widget_privacy_desc => '桌面小工具不顯示暱稱';
+
+  @override
+  String get update_title => '有新版本啦';
+
+  @override
+  String get update_body => '這個版本已經不能用了，更新後就能回到小屋。';
+
+  @override
+  String get update_button => '去更新';
+
+  @override
+  String get error_fallback_title => '這裡出了點問題';
+
+  @override
+  String get error_fallback_home => '回到首頁';
+
+  @override
+  String get settings_analytics => '分享使用資料';
+
+  @override
+  String get settings_analytics_desc => '幫助我們改進 PetBridge，不包含聊天內容。';
 }

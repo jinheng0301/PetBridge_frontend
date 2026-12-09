@@ -442,5 +442,12 @@
   "widget_no_letter": "まだ手紙はないよ",
   "widget_signed_out": "PetBridge を開いてログイン",
   "settings_widget_privacy": "ウィジェットのプライバシーモード",
-  "settings_widget_privacy_desc": "ホーム画面のウィジェットでニックネームを表示しない"
+  "settings_widget_privacy_desc": "ホーム画面のウィジェットでニックネームを表示しない",
+  "update_title": "新しいバージョンがあります",
+  "update_body": "このバージョンはもう使えません。アップデートすると小屋に戻れます。",
+  "update_button": "アップデート",
+  "error_fallback_title": "ここで問題が起きました",
+  "error_fallback_home": "ホームに戻る",
+  "settings_analytics": "利用データを共有",
+  "settings_analytics_desc": "PetBridge の改善に役立てます。チャットの内容は含みません。"
 }

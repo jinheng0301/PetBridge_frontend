@@ -1159,4 +1159,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_widget_privacy_desc => 'ホーム画面のウィジェットでニックネームを表示しない';
+
+  @override
+  String get update_title => '新しいバージョンがあります';
+
+  @override
+  String get update_body => 'このバージョンはもう使えません。アップデートすると小屋に戻れます。';
+
+  @override
+  String get update_button => 'アップデート';
+
+  @override
+  String get error_fallback_title => 'ここで問題が起きました';
+
+  @override
+  String get error_fallback_home => 'ホームに戻る';
+
+  @override
+  String get settings_analytics => '利用データを共有';
+
+  @override
+  String get settings_analytics_desc => 'PetBridge の改善に役立てます。チャットの内容は含みません。';
 }

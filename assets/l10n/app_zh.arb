@@ -348,5 +348,12 @@
   "widget_no_letter": "暂无新信",
   "widget_signed_out": "打开 PetBridge 登录",
   "settings_widget_privacy": "Widget 隐私模式",
-  "settings_widget_privacy_desc": "桌面小组件不显示昵称"
+  "settings_widget_privacy_desc": "桌面小组件不显示昵称",
+  "update_title": "有新版本啦",
+  "update_body": "这个版本已经不能用了，更新后就能回到小屋。",
+  "update_button": "去更新",
+  "error_fallback_title": "这里出了点问题",
+  "error_fallback_home": "回到首页",
+  "settings_analytics": "分享使用数据",
+  "settings_analytics_desc": "帮助我们改进 PetBridge，不包含聊天内容。"
 }

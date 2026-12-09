@@ -442,5 +442,12 @@
   "widget_no_letter": "暫無新信",
   "widget_signed_out": "打開 PetBridge 登入",
   "settings_widget_privacy": "Widget 隱私模式",
-  "settings_widget_privacy_desc": "桌面小工具不顯示暱稱"
+  "settings_widget_privacy_desc": "桌面小工具不顯示暱稱",
+  "update_title": "有新版本啦",
+  "update_body": "這個版本已經不能用了，更新後就能回到小屋。",
+  "update_button": "去更新",
+  "error_fallback_title": "這裡出了點問題",
+  "error_fallback_home": "回到首頁",
+  "settings_analytics": "分享使用資料",
+  "settings_analytics_desc": "幫助我們改進 PetBridge，不包含聊天內容。"
 }

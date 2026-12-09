@@ -1228,4 +1228,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_widget_privacy_desc =>
       'Hide nicknames on the home screen widget';
+
+  @override
+  String get update_title => 'A new version is here';
+
+  @override
+  String get update_body =>
+      'This version can no longer be used. Update to get back to your cabin.';
+
+  @override
+  String get update_button => 'Update';
+
+  @override
+  String get error_fallback_title => 'Something went wrong here';
+
+  @override
+  String get error_fallback_home => 'Back to home';
+
+  @override
+  String get settings_analytics => 'Share usage data';
+
+  @override
+  String get settings_analytics_desc =>
+      'Helps us improve PetBridge. Never includes your chats.';
 }
