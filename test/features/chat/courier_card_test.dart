@@ -2,11 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/app.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/presentation/widgets/courier_card.dart';
 import 'package:petbridge/features/chat/presentation/widgets/message_body.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/pump_app.dart';
 import 'chat_fixtures.dart';
 
@@ -166,7 +168,12 @@ void main() {
     testWidgets('done shows translation; switch to original and back', (
       tester,
     ) async {
-      await pumpLocalized(tester, card(msg(delivery: done())));
+      final analytics = FakeAnalytics();
+      await pumpLocalized(
+        tester,
+        card(msg(delivery: done())),
+        overrides: [analyticsProvider.overrideWithValue(analytics)],
+      );
       expect(find.text('hello'), findsOneWidget);
       expect(find.text('konnichiwa'), findsNothing);
       await tester.tap(find.text(en.chat_view_original_lang(en.lang_name_ja)));
@@ -175,6 +182,8 @@ void main() {
       await tester.tap(find.text(en.chat_view_translated));
       await tester.pumpAndSettle();
       expect(find.text('hello'), findsOneWidget);
+      // Only opening the original counts.
+      expect(analytics.events, [const AnalyticsEvent.originalViewed()]);
     });
 
     testWidgets('polished by default; pending and fallback lines', (

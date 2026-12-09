@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
@@ -50,10 +51,23 @@ class RoomsController extends AsyncNotifier<List<Room>> {
       final rooms = await ref.read(roomRepositoryProvider).listMine();
       if (isLate()) return;
       _shown = request;
+      _logCompany(state.value, rooms);
       state = AsyncData(rooms);
     } on AppFailure catch (e, st) {
       if (!isLate() && !state.hasValue) state = AsyncError(e, st);
       rethrow;
+    }
+  }
+
+  /// `room_joined` (via `own`) when the user's own cabin goes from just the
+  /// user to having company between two shown lists (F6 spec 6.4). A first
+  /// load proves nothing, and the same list twice is not a new join.
+  void _logCompany(List<Room>? before, List<Room> after) {
+    final was = before?.where((r) => r.isOwner).firstOrNull;
+    final now = after.where((r) => r.isOwner).firstOrNull;
+    if (was == null || now == null || was.id != now.id) return;
+    if (was.memberCount <= 1 && now.memberCount > 1) {
+      ref.read(analyticsProvider).log(AnalyticsEvent.roomJoined(via: 'own'));
     }
   }
 }

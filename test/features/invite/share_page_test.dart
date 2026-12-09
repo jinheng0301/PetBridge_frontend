@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:petbridge/app/app.dart';
 import 'package:petbridge/app/router/routes.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -21,6 +22,7 @@ import 'package:petbridge/features/invite/presentation/share_page.dart';
 import 'package:petbridge/features/invite/presentation/widgets/poster_canvas.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/push_overrides.dart';
@@ -46,6 +48,8 @@ ShareCard card(
 );
 
 void main() {
+  late FakeAnalytics analytics;
+  setUp(() => analytics = FakeAnalytics());
   late MockInviteRepository invites;
   late MockRoomRepository rooms;
   late MockPosterSink sink;
@@ -89,6 +93,7 @@ void main() {
           roomRepositoryProvider.overrideWithValue(rooms),
           inviteRepositoryProvider.overrideWithValue(invites),
           posterSinkProvider.overrideWithValue(sink),
+          analyticsProvider.overrideWithValue(analytics),
           ...extra,
         ],
         child: MaterialApp.router(
@@ -167,7 +172,7 @@ void main() {
   });
 
   testWidgets('share passes png and text with link', (tester) async {
-    when(() => sink.share(any(), any())).thenAnswer((_) async {});
+    when(() => sink.share(any(), any())).thenAnswer((_) async => true);
     await pump(tester, 'ABCD2345');
     await tester.pumpAndSettle();
 
@@ -181,10 +186,23 @@ void main() {
     expect(png.sublist(1, 4), 'PNG'.codeUnits);
     expect(text, contains('ABCD-2345'));
     expect(text, contains('https://petbridge.example.com/j/ABCD2345'));
+    expect(analytics.events, [
+      AnalyticsEvent.codeShared(channel: 'system_share'),
+    ]);
+  });
+
+  testWidgets('a dismissed share sheet is not counted', (tester) async {
+    when(() => sink.share(any(), any())).thenAnswer((_) async => false);
+    await pump(tester, 'ABCD2345');
+    await tester.pumpAndSettle();
+
+    await tapAndCapture(tester, en.share_system);
+
+    expect(analytics.events, isEmpty);
   });
 
   testWidgets('sharing asks for push', (tester) async {
-    when(() => sink.share(any(), any())).thenAnswer((_) async {});
+    when(() => sink.share(any(), any())).thenAnswer((_) async => true);
     await pump(tester, 'ABCD2345', extra: pushOverrides());
     await tester.pumpAndSettle();
     expect(find.text(en.push_prompt_title), findsNothing);
@@ -203,6 +221,7 @@ void main() {
     await tapAndCapture(tester, en.share_save);
 
     expect(find.text(en.share_saved), findsOneWidget);
+    expect(analytics.events, [AnalyticsEvent.codeShared(channel: 'save')]);
   });
 
   testWidgets('save denied shows permission text', (tester) async {
@@ -214,6 +233,7 @@ void main() {
     await tapAndCapture(tester, en.share_save);
 
     expect(find.text(en.share_denied), findsOneWidget);
+    expect(analytics.events, isEmpty);
   });
 
   testWidgets('save error shows failure text', (tester) async {

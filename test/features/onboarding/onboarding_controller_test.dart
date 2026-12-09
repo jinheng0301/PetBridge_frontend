@@ -4,20 +4,24 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/onboarding/application/onboarding_controller.dart';
+import 'package:petbridge/features/onboarding/application/quiz.dart';
 import 'package:petbridge/features/onboarding/application/ui_locale.dart';
 import 'package:petbridge/features/onboarding/data/onboarding_repository.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 
 void main() {
   late MockOnboardingRepository repo;
   late FakeSessionController session;
   late MockPrefsStore prefs;
+  late FakeAnalytics analytics;
 
   setUp(() {
     repo = MockOnboardingRepository();
@@ -25,11 +29,13 @@ void main() {
       const SessionNeedsOnboarding(Me(id: 'u1', onboarded: false)),
     );
     prefs = stubPrefs();
+    analytics = FakeAnalytics();
   });
 
   ProviderContainer makeContainer() => ProviderContainer.test(
     overrides: [
       onboardingRepositoryProvider.overrideWithValue(repo),
+      analyticsProvider.overrideWithValue(analytics),
       deviceTimeZoneProvider.overrideWithValue(() async => 'Asia/Tokyo'),
       sessionControllerProvider.overrideWith(() => session),
       prefsStoreProvider.overrideWithValue(prefs),
@@ -86,6 +92,79 @@ void main() {
     final s = c.read(onboardingControllerProvider);
     expect(s.submitting, isFalse);
     expect(s.failure, isNull);
+  });
+
+  group('analytics', () {
+    test(
+      'a finished onboarding logs signup_complete and mbti_selected once',
+      () async {
+        stubComplete(() async {});
+        session.lastLoginMethod = 'google';
+        final c = await filled();
+
+        await c.read(onboardingControllerProvider.notifier).submit();
+
+        expect(analytics.events, [
+          AnalyticsEvent.mbtiSelected(via: 'picked'),
+          AnalyticsEvent.signupComplete(method: 'google'),
+        ]);
+      },
+    );
+
+    test('an MBTI taken from the quiz says so', () async {
+      stubComplete(() async {});
+      final c = await filled();
+      c.read(onboardingControllerProvider.notifier)
+        ..setQuizAnswers(List.filled(4, QuizChoice.a))
+        ..confirmQuizResult();
+
+      await c.read(onboardingControllerProvider.notifier).submit();
+
+      expect(analytics.events.first, AnalyticsEvent.mbtiSelected(via: 'quiz'));
+      // The login happened in an earlier run of the app.
+      expect(
+        analytics.events.last,
+        AnalyticsEvent.signupComplete(method: 'unknown'),
+      );
+    });
+
+    test('picking from the grid after the quiz counts as picked', () async {
+      stubComplete(() async {});
+      final c = await filled();
+      c.read(onboardingControllerProvider.notifier)
+        ..setQuizAnswers(List.filled(4, QuizChoice.a))
+        ..confirmQuizResult()
+        ..setMbti('INTJ');
+
+      await c.read(onboardingControllerProvider.notifier).submit();
+
+      expect(
+        analytics.events.first,
+        AnalyticsEvent.mbtiSelected(via: 'picked'),
+      );
+    });
+
+    test('a retry after a failed /me reload does not log twice', () async {
+      stubComplete(() async {});
+      session.refreshError = const AppFailure(AppFailure.network);
+      final c = await filled();
+      final n = c.read(onboardingControllerProvider.notifier);
+
+      await n.submit();
+      expect(c.read(onboardingControllerProvider).failure?.code, 'NETWORK');
+      await n.submit();
+
+      expect(analytics.names, ['mbti_selected', 'signup_complete']);
+    });
+
+    test('a failed submit logs nothing', () async {
+      stubComplete(() async => throw const AppFailure('NETWORK'));
+      final c = await filled();
+
+      await c.read(onboardingControllerProvider.notifier).submit();
+
+      expect(analytics.events, isEmpty);
+    });
   });
 
   test('VALIDATION_FAILED marks fields', () async {

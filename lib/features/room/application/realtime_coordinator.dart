@@ -4,12 +4,15 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show NotifierProviderFamily;
 import 'package:petbridge/config/env.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
+import 'package:petbridge/core/app_version.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/network/token_refresher.dart';
 import 'package:petbridge/core/realtime/ws_client.dart';
 import 'package:petbridge/core/realtime/ws_frame.dart';
 import 'package:petbridge/core/realtime/ws_transport.dart';
+import 'package:petbridge/core/upgrade_required.dart';
 import 'package:petbridge/features/invite/application/codes_provider.dart';
 import 'package:petbridge/features/room/application/celebration.dart';
 import 'package:petbridge/features/room/application/room.dart';
@@ -21,12 +24,15 @@ import 'package:petbridge/features/room/application/rooms_provider.dart';
 final wsClientFactoryProvider = Provider<WsClient Function()>((ref) {
   final tokens = ref.watch(tokenRefresherProvider);
   final clock = ref.watch(clockProvider);
+  final appVersion = ref.watch(appVersionProvider);
+  final upgrade = ref.watch(upgradeRequiredProvider.notifier);
   return () => WsClient(
     transport: IoWsTransport(),
     url: Uri.parse(Env.wsUrl),
     tokens: tokens,
     clock: clock,
-    appVersion: Env.appVersion,
+    appVersion: appVersion,
+    onUpgradeRequired: upgrade.trigger,
   );
 });
 
@@ -316,6 +322,9 @@ class RealtimeCoordinator {
   /// says no (Global Constraints). Returns whether it was sent.
   bool tapPet(String roomId, String targetUserId) {
     _petActionsOf(roomId).add(PetAction(targetUserId: targetUserId));
+    _ref
+        .read(analyticsProvider)
+        .log(AnalyticsEvent.petTapped(own: targetUserId == _me));
     final client = _client;
     if (client == null || targetUserId == _me || !_rooms.contains(roomId)) {
       return false;

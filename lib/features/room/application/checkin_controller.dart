@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show NotifierProviderFamily;
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
@@ -25,6 +26,7 @@ class CheckinController extends Notifier<bool> {
     try {
       final outcome = await ref.read(roomRepositoryProvider).checkin(roomId);
       coordinator.applyCheckin(roomId, outcome);
+      ref.read(analyticsProvider).log(const AnalyticsEvent.checkinDone());
     } on AppFailure catch (f) {
       if (f.code == 'ROOM_NOT_FOUND' && ref.mounted) {
         try {

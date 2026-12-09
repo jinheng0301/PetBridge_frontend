@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/invite/application/codes.dart';
@@ -85,6 +86,14 @@ class JoinController extends Notifier<JoinState> {
           .read(inviteRepositoryProvider)
           .join(state.input);
       if (stale()) return;
+      ref.read(analyticsProvider)
+        ..log(const AnalyticsEvent.codeEnteredSuccess())
+        ..log(AnalyticsEvent.roomJoined(via: 'code'));
+      for (final _ in outcome.rewards) {
+        ref
+            .read(analyticsProvider)
+            .log(AnalyticsEvent.codeIssued(source: 'auto'));
+      }
       ref.read(selectedRoomIdProvider.notifier).select(outcome.roomId);
       // Reload first so "Share" on the success page finds the reward code.
       await _refreshAfterJoin();
@@ -92,6 +101,9 @@ class JoinController extends Notifier<JoinState> {
       _set(submitting: false, result: outcome);
     } on AppFailure catch (f) {
       if (stale()) return;
+      ref
+          .read(analyticsProvider)
+          .log(AnalyticsEvent.codeEnteredFail(reason: f.code));
       _set(submitting: false, failure: f, blockedUntil: _blockedUntil(f));
     }
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
@@ -11,6 +12,7 @@ import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
@@ -44,6 +46,8 @@ const other = Room(
 );
 
 void main() {
+  late FakeAnalytics analytics;
+  setUp(() => analytics = FakeAnalytics());
   late MockInviteRepository invites;
   late MockRoomRepository rooms;
   late FakeSessionController session;
@@ -59,6 +63,7 @@ void main() {
     return ProviderContainer.test(
       overrides: [
         sessionControllerProvider.overrideWith(() => session),
+        analyticsProvider.overrideWithValue(analytics),
         roomRepositoryProvider.overrideWithValue(rooms),
         inviteRepositoryProvider.overrideWithValue(invites),
       ],
@@ -108,6 +113,7 @@ void main() {
     final issued = await c.read(codesProvider.notifier).regen();
 
     expect(issued.code, 'NEWW2345');
+    expect(analytics.events, [AnalyticsEvent.codeIssued(source: 'self')]);
     verify(() => invites.regen('own')).called(1);
     expect(c.read(codesProvider).value?.first.code, 'NEWW2345');
     verify(() => rooms.listMine()).called(1);
@@ -124,6 +130,7 @@ void main() {
       c.read(codesProvider.notifier).regen(),
       throwsA(isA<AppFailure>()),
     );
+    expect(analytics.events, isEmpty);
   });
 
   group('regenFailureText', () {

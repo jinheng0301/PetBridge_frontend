@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/features/chat/application/chat_message.dart';
 
@@ -65,7 +67,7 @@ String viewText(ChatMessage m, CardView? view) => switch (view) {
 /// The text, the view switcher and the status line of a message, shared by
 /// the courier card and the notice card. Which view the user picked is local
 /// state; it is dropped when it is no longer available.
-class MessageBody extends StatefulWidget {
+class MessageBody extends ConsumerStatefulWidget {
   const new({required this.message, required this.name, super.key});
 
   final ChatMessage message;
@@ -74,10 +76,10 @@ class MessageBody extends StatefulWidget {
   final String name;
 
   @override
-  State<MessageBody> createState() => _MessageBodyState();
+  ConsumerState<MessageBody> createState() => _MessageBodyState();
 }
 
-class _MessageBodyState extends State<MessageBody> {
+class _MessageBodyState extends ConsumerState<MessageBody> {
   CardView? _chosen;
 
   CardView? _effective(List<CardView> views) {
@@ -141,7 +143,14 @@ class _MessageBodyState extends State<MessageBody> {
                 ),
             ],
             selected: {?view},
-            onSelectionChanged: (s) => setState(() => _chosen = s.first),
+            onSelectionChanged: (s) {
+              if (s.first == CardView.original) {
+                ref
+                    .read(analyticsProvider)
+                    .log(const AnalyticsEvent.originalViewed());
+              }
+              setState(() => _chosen = s.first);
+            },
           ),
         ],
       ],

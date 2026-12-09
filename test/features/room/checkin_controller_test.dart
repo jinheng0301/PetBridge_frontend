@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
@@ -13,9 +14,12 @@ import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 
 void main() {
+  late FakeAnalytics analytics;
+  setUp(() => analytics = FakeAnalytics());
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const me = Me(id: 'u1', onboarded: true);
@@ -41,6 +45,7 @@ void main() {
           () => FakeSessionController(const SessionReady(me)),
         ),
         roomRepositoryProvider.overrideWithValue(repo),
+        analyticsProvider.overrideWithValue(analytics),
         wsClientProvider.overrideWithValue(null),
       ],
     )..listen(checkinControllerProvider('r1'), (_, _) {});
@@ -72,6 +77,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(got.single, isA<SelfCheckedIn>());
+    expect(analytics.events, [const AnalyticsEvent.checkinDone()]);
   });
 
   test('ROOM_NOT_FOUND refreshes rooms and rethrows', () async {
@@ -96,5 +102,6 @@ void main() {
     );
     verifyNever(repo.listMine);
     expect(c.read(checkinControllerProvider('r1')), isFalse);
+    expect(analytics.events, isEmpty);
   });
 }

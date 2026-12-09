@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/realtime/ws_client.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -16,6 +17,7 @@ import 'package:petbridge/features/room/application/room_live.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 import 'fake_ws_client.dart';
 
@@ -50,6 +52,8 @@ Map<String, Object?> snapshot(String roomId, {int seq = 1}) => {
 };
 
 void main() {
+  late FakeAnalytics analytics;
+  setUp(() => analytics = FakeAnalytics());
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const me = Me(id: 'u1', onboarded: true);
@@ -80,6 +84,7 @@ void main() {
       overrides: [
         sessionControllerProvider.overrideWith(() => session),
         roomRepositoryProvider.overrideWithValue(repo),
+        analyticsProvider.overrideWithValue(analytics),
         inviteRepositoryProvider.overrideWithValue(invites),
         clockProvider.overrideWithValue(() => t0.add(async.elapsed)),
         wsClientFactoryProvider.overrideWithValue(() {
@@ -306,6 +311,7 @@ void main() {
       final tap = client().sent.last;
       expect(tap.t, 'pet.tap');
       expect(tap.d, {'room_id': 'other', 'target_user_id': 'u2'});
+      expect(analytics.events, [AnalyticsEvent.petTapped(own: false)]);
     });
   });
 
@@ -321,6 +327,7 @@ void main() {
 
       expect(actions.single.targetUserId, 'u1');
       expect(client().sentRooms('pet.tap'), isEmpty);
+      expect(analytics.events, [AnalyticsEvent.petTapped(own: true)]);
     });
   });
 

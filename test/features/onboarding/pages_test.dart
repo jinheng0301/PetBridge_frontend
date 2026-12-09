@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:petbridge/app/app.dart';
 import 'package:petbridge/app/router/app_router.dart';
 import 'package:petbridge/app/router/routes.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -19,6 +20,7 @@ import 'package:petbridge/features/onboarding/presentation/pages/mbti_page.dart'
 import 'package:petbridge/features/onboarding/presentation/pages/too_young_page.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/widget_overrides.dart';
@@ -26,8 +28,12 @@ import '../../helpers/widget_overrides.dart';
 void main() {
   late MockOnboardingRepository repo;
   late ProviderContainer container;
+  late FakeAnalytics analytics;
 
-  setUp(() => repo = MockOnboardingRepository());
+  setUp(() {
+    repo = MockOnboardingRepository();
+    analytics = FakeAnalytics();
+  });
 
   GoRouter router() => container.read(routerProvider);
   OnboardingController onb() =>
@@ -52,6 +58,7 @@ void main() {
             ),
           ),
           onboardingRepositoryProvider.overrideWithValue(repo),
+          analyticsProvider.overrideWithValue(analytics),
           deviceTimeZoneProvider.overrideWithValue(() async => 'UTC'),
           prefsStoreProvider.overrideWithValue(stubPrefs()),
           systemLocaleProvider.overrideWithValue(system),
@@ -128,6 +135,7 @@ void main() {
     await open(tester, Routes.onbMbti);
     await tester.tap(find.text(en.onb_mbti_not_sure));
     await tester.pumpAndSettle();
+    expect(analytics.names, ['quiz_started']);
 
     for (var i = 0; i < 4; i++) {
       await tester.tap(find.byKey(const ValueKey('quiz-a')));

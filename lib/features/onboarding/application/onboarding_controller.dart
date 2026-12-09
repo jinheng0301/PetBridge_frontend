@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
@@ -21,23 +22,34 @@ enum AgeChoice {
 /// What the user has entered so far. Lives in memory only: if the app is
 /// killed, onboarding starts again from the first step.
 class OnboardingDraft {
-  const new({this.nativeLang, this.mbti, this.nickname = '', this.age});
+  const new({
+    this.nativeLang,
+    this.mbti,
+    this.nickname = '',
+    this.age,
+    this.mbtiFromQuiz = false,
+  });
 
   final String? nativeLang;
   final String? mbti;
   final String nickname;
   final AgeChoice? age;
 
+  /// [mbti] is the quiz result, not picked from the grid (analytics).
+  final bool mbtiFromQuiz;
+
   OnboardingDraft copyWith({
     String? nativeLang,
     String? mbti,
     String? nickname,
     AgeChoice? age,
+    bool? mbtiFromQuiz,
   }) => OnboardingDraft(
     nativeLang: nativeLang ?? this.nativeLang,
     mbti: mbti ?? this.mbti,
     nickname: nickname ?? this.nickname,
     age: age ?? this.age,
+    mbtiFromQuiz: mbtiFromQuiz ?? this.mbtiFromQuiz,
   );
 
   /// Everything needed for `POST /me/onboarding` is filled in and valid.
@@ -88,6 +100,8 @@ class OnboardingState {
 /// going back and forth between pages keeps what was entered; it resets
 /// when the session ends.
 class OnboardingController extends Notifier<OnboardingState> {
+  bool _signupLogged = false;
+
   @override
   OnboardingState build() {
     ref.listen(sessionControllerProvider, (prev, next) {
@@ -106,7 +120,8 @@ class OnboardingController extends Notifier<OnboardingState> {
     await ref.read(uiLocaleProvider.notifier).set(tag);
   }
 
-  void setMbti(String mbti) => _draft(state.draft.copyWith(mbti: mbti));
+  void setMbti(String mbti) =>
+      _draft(state.draft.copyWith(mbti: mbti, mbtiFromQuiz: false));
 
   void setNickname(String nickname) {
     state = state.copyWith(
@@ -135,7 +150,9 @@ class OnboardingController extends Notifier<OnboardingState> {
   /// Takes the quiz result as the chosen MBTI.
   void confirmQuizResult() {
     final r = state.quizResult;
-    if (r != null) setMbti(r);
+    if (r != null) {
+      _draft(state.draft.copyWith(mbti: r, mbtiFromQuiz: true));
+    }
   }
 
   /// Sends the draft, then reloads `/me` so the session becomes ready.
@@ -159,7 +176,24 @@ class OnboardingController extends Notifier<OnboardingState> {
             ageBand: d.age!.band!,
             tz: await ref.read(deviceTimeZoneProvider)(),
           );
-      await ref.read(sessionControllerProvider.notifier).refreshMe();
+      final session = ref.read(sessionControllerProvider.notifier);
+      // Once: a retry after a failed /me reload sends the draft again, and
+      // the backend accepts it again.
+      if (!_signupLogged) {
+        _signupLogged = true;
+        ref.read(analyticsProvider)
+          ..log(
+            AnalyticsEvent.mbtiSelected(
+              via: d.mbtiFromQuiz ? 'quiz' : 'picked',
+            ),
+          )
+          ..log(
+            AnalyticsEvent.signupComplete(
+              method: session.lastLoginMethod ?? 'unknown',
+            ),
+          );
+      }
+      await session.refreshMe();
       state = state.copyWith(submitting: false);
     } on AppFailure catch (f) {
       state = state.copyWith(

@@ -81,8 +81,13 @@ class SessionController extends Notifier<Session> {
   /// 403s and the 4403 close that the deletion itself causes.
   bool _deleting = false;
 
+  /// How the user last signed in during this run (`google` / `dev`), for
+  /// the `signup_complete` event; `null` after a restart.
+  String? lastLoginMethod;
+
   Future<void> loginDev(String email) async {
     await _repo.loginDev(email);
+    lastLoginMethod = 'dev';
     await _loadMe();
   }
 
@@ -91,6 +96,7 @@ class SessionController extends Notifier<Session> {
     final idToken = await ref.read(googleAuthProvider).signIn();
     if (idToken == null) return;
     await _repo.loginGoogle(idToken);
+    lastLoginMethod = 'google';
     await _loadMe();
   }
 

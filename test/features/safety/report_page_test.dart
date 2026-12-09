@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/app.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
@@ -14,6 +15,7 @@ import 'package:petbridge/features/safety/application/report_reason.dart';
 import 'package:petbridge/features/safety/data/safety_repository.dart';
 import 'package:petbridge/features/safety/presentation/report_page.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
@@ -23,8 +25,12 @@ const _message = '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5d';
 
 void main() {
   late FakeSafetyRepository safety;
+  late FakeAnalytics analytics;
 
-  setUp(() => safety = FakeSafetyRepository());
+  setUp(() {
+    safety = FakeSafetyRepository();
+    analytics = FakeAnalytics();
+  });
 
   Future<void> pump(
     WidgetTester tester, {
@@ -57,6 +63,7 @@ void main() {
       ProviderScope(
         overrides: [
           safetyRepositoryProvider.overrideWithValue(safety),
+          analyticsProvider.overrideWithValue(analytics),
           readyUserIdProvider.overrideWith((_) => 'me'),
           roomViewProvider.overrideWith((ref, id) => null),
           blockEffectsProvider.overrideWithValue((
@@ -140,6 +147,21 @@ void main() {
 
     expect(safety.calls, ['report:$_target', 'block:$_target']);
     expect(find.text('BEFORE'), findsOneWidget);
+    expect(analytics.events, [
+      AnalyticsEvent.reportSubmitted(target: 'message', reason: 'spam'),
+    ]);
+  });
+
+  testWidgets('reporting a person, not a message, says user', (tester) async {
+    await pump(tester, message: null);
+    await tester.tap(find.text(en.safety_reason_harassment));
+    await tester.pump();
+    await tester.tap(submit());
+    await tester.pumpAndSettle();
+
+    expect(analytics.events, [
+      AnalyticsEvent.reportSubmitted(target: 'user', reason: 'harassment'),
+    ]);
   });
 
   testWidgets('"not now" closes the page without blocking', (tester) async {
@@ -201,6 +223,7 @@ void main() {
     expect(find.text(en.safety_report_daily_limit), findsOneWidget);
     expect(find.text('note'), findsOneWidget);
     expect(enabled(tester), isTrue);
+    expect(analytics.events, isEmpty);
   });
 
   testWidgets('a target that is not a UUID closes the page', (tester) async {

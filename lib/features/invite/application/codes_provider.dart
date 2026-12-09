@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:petbridge/config/error_codes.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/invite/application/codes.dart';
@@ -36,6 +37,7 @@ class CodesController extends AsyncNotifier<List<InviteCode>> {
     final own = rooms.where((r) => r.isOwner).firstOrNull;
     if (own == null) throw const AppFailure(AppFailure.unknown);
     final issued = await ref.read(inviteRepositoryProvider).regen(own.id);
+    ref.read(analyticsProvider).log(AnalyticsEvent.codeIssued(source: 'self'));
     await Future.wait([_quietly(refresh), _quietly(_refreshRooms)]);
     return issued;
   }

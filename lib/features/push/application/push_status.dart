@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/push/application/device_registrar.dart';
 import 'package:petbridge/features/push/data/push_platform.dart';
@@ -56,11 +57,17 @@ class PushStatus extends AsyncNotifier<PushSwitch> {
     await ref.read(prefsStoreProvider).setPushEnabled(on);
     if (on) {
       final platform = ref.read(pushPlatformProvider);
+      final analytics = ref.read(analyticsProvider);
       switch (await platform.permission()) {
         case PushPermission.granted:
           break;
         case PushPermission.denied:
-          await platform.requestPermission();
+          final result = await platform.requestPermission();
+          analytics.log(
+            AnalyticsEvent.pushPermissionResult(
+              granted: result == PushPermission.granted,
+            ),
+          );
         case PushPermission.permanentlyDenied:
           await platform.openSystemSettings();
       }

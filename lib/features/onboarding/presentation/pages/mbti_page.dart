@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/features/onboarding/application/onboarding_controller.dart';
 import 'package:petbridge/features/onboarding/presentation/onboarding_scaffold.dart';
@@ -56,7 +59,12 @@ class MbtiPage extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           TextButton(
-            onPressed: () => context.push(Routes.onbQuiz),
+            onPressed: () {
+              ref
+                  .read(analyticsProvider)
+                  .log(const AnalyticsEvent.quizStarted());
+              unawaited(context.push(Routes.onbQuiz));
+            },
             child: Text(l.onb_mbti_not_sure),
           ),
         ],

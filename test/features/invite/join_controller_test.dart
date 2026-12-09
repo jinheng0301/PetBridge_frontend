@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -15,6 +16,7 @@ import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 
 const me = Me(id: 'u1', onboarded: true);
@@ -49,6 +51,8 @@ const own = Room(
 );
 
 void main() {
+  late FakeAnalytics analytics;
+  setUp(() => analytics = FakeAnalytics());
   late MockInviteRepository invites;
   late MockRoomRepository rooms;
   late FakeSessionController session;
@@ -67,6 +71,7 @@ void main() {
     final c = ProviderContainer.test(
       overrides: [
         sessionControllerProvider.overrideWith(() => session),
+        analyticsProvider.overrideWithValue(analytics),
         roomRepositoryProvider.overrideWithValue(rooms),
         inviteRepositoryProvider.overrideWithValue(invites),
         clockProvider.overrideWithValue(() => now),
@@ -107,6 +112,43 @@ void main() {
     expect(st(c).input, '');
     ctl(c).prefill('ABCD2345');
     expect(st(c).input, 'ABCD2345');
+  });
+
+  group('analytics', () {
+    test('a join logs success, the room and each reward code', () async {
+      when(() => invites.join('ABCD2345')).thenAnswer(
+        (_) async => JoinOutcome(
+          roomId: 'r9',
+          memberCount: 2,
+          capacity: 5,
+          members: outcome.members,
+          rewards: [
+            IssuedCode(code: 'RWRD2345', expiresAt: DateTime.utc(2027)),
+          ],
+        ),
+      );
+      final c = make();
+      ctl(c).setInput('ABCD2345');
+      await ctl(c).submit();
+
+      expect(analytics.events, [
+        const AnalyticsEvent.codeEnteredSuccess(),
+        AnalyticsEvent.roomJoined(via: 'code'),
+        AnalyticsEvent.codeIssued(source: 'auto'),
+      ]);
+    });
+
+    test('a refused code logs the reason and no room', () async {
+      when(() => invites.join(any()))
+          .thenThrow(const AppFailure('CODE_INVALID', status: 400));
+      final c = make();
+      ctl(c).setInput('ABCD2345');
+      await ctl(c).submit();
+
+      expect(analytics.events, [
+        AnalyticsEvent.codeEnteredFail(reason: 'CODE_INVALID'),
+      ]);
+    });
   });
 
   test('success stores outcome, selects room and refreshes rooms', () async {

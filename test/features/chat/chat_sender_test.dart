@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -132,6 +133,7 @@ void main() {
   late ChatSender sender;
   late List<SendNotice> notices;
   late int roomsRefreshed;
+  late List<OutboxItem> sentOk;
 
   var now = at(60);
   late StreamController<ChatSignal> signals;
@@ -142,6 +144,7 @@ void main() {
       repository: repo,
       clock: () => now,
       onRoomNotFound: () => roomsRefreshed++,
+      onSent: sentOk.add,
       signals: signals.stream,
     );
     made.notices.listen(notices.add);
@@ -156,6 +159,7 @@ void main() {
     repo = _FakeRepository();
     notices = [];
     roomsRefreshed = 0;
+    sentOk = [];
     sender = make();
   });
 
@@ -186,6 +190,65 @@ void main() {
     await _settle();
     return await only();
   }
+
+  group('message_sent', () {
+    test('a sent message is reported once, with what it was', () async {
+      await sender.sendText(kDm, 'hello', polish: true);
+      await sender.sendPhrase(kNotice, 'p1', 'Good night');
+      await _settle();
+
+      expect(sentOk.map(messageSentEvent), [
+        AnalyticsEvent.messageSent(kind: 'dm', polished: true, phrase: false),
+        AnalyticsEvent.messageSent(
+          kind: 'notice',
+          polished: false,
+          phrase: true,
+        ),
+      ]);
+    });
+
+    test('a failing hook does not lose the sent message', () async {
+      sender.dispose();
+      sender = ChatSender(
+        store: store,
+        repository: repo,
+        clock: () => now,
+        onRoomNotFound: () {},
+        onSent: (_) => throw StateError('disposed ref'),
+        signals: signals.stream,
+      );
+      await sender.sendText(kDm, 'hello');
+      await _settle();
+
+      expect(await lines(), ['sent hello']);
+    });
+
+    test('a blocked or failed message is not reported', () async {
+      await failed('CONTENT_BLOCKED');
+      repo.onSend = (_) async => throw _broken;
+      await sender.sendText(kDm, 'again');
+      await _settle();
+
+      expect(sentOk, isEmpty);
+    });
+
+    test('offline, then sent later: reported once', () async {
+      var online = false;
+      repo.onSend = (item) async =>
+          online ? _accepted(item, repo.sent.length) : throw _offline;
+      await sender.sendText(kDm, 'a');
+      await _settle();
+      expect(sentOk, isEmpty);
+
+      online = true;
+      await sender.flush();
+      await _settle();
+      await sender.flush();
+      await _settle();
+
+      expect(sentOk, hasLength(1));
+    });
+  });
 
   group('sending', () {
     test('item is stored before the request goes out', () async {

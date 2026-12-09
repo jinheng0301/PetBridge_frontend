@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/core/storage/install_id.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
@@ -12,6 +13,7 @@ import 'package:petbridge/features/auth/application/session_controller.dart';
 import 'package:petbridge/features/onboarding/application/locale_resolver.dart';
 import 'package:petbridge/features/onboarding/application/ui_locale.dart';
 import 'package:petbridge/features/push/application/push_startup.dart';
+import 'package:petbridge/features/push/application/widget_added.dart';
 import 'package:petbridge/features/push/data/device_repository.dart';
 import 'package:petbridge/features/push/data/push_platform.dart';
 import 'package:petbridge/features/widget/data/widget_sink.dart';
@@ -31,6 +33,7 @@ class DeviceRegistrar {
     required this._pushEnabled,
     required this._locale,
     required this._widgetInstalled,
+    this._onWidgetChecked,
     this.debounce = const Duration(milliseconds: 500),
   });
 
@@ -40,6 +43,9 @@ class DeviceRegistrar {
   final Future<bool> Function() _pushEnabled;
   final String Function() _locale;
   final Future<bool> Function() _widgetInstalled;
+
+  /// Hears each widget check's answer (for `widget_added`).
+  final Future<void> Function(bool installed)? _onWidgetChecked;
   final Duration debounce;
 
   Timer? _timer;
@@ -87,9 +93,22 @@ class DeviceRegistrar {
     );
   }
 
+  /// Analytics only: never lets a failure change the registration.
+  void _report(bool installed) {
+    final hook = _onWidgetChecked;
+    if (hook == null) return;
+    try {
+      unawaited(hook(installed).catchError((Object _) {}));
+    } on Object {
+      // A hook that throws at once.
+    }
+  }
+
   Future<bool> _installed() async {
     try {
-      return await _widgetInstalled();
+      final installed = await _widgetInstalled();
+      _report(installed);
+      return installed;
     } on Object catch (e) {
       debugPrint('push: widget check failed ($e)');
       return false;
@@ -126,6 +145,7 @@ final deviceRegistrarProvider = Provider<DeviceRegistrar?>((ref) {
   if (ref.watch(signedInUserIdProvider) == null) return null;
   final platform = ref.watch(pushPlatformProvider);
   final prefs = ref.watch(prefsStoreProvider);
+  final analytics = ref.watch(analyticsProvider);
   final registrar = DeviceRegistrar(
     repository: ref.watch(deviceRepositoryProvider),
     platform: platform,
@@ -133,6 +153,8 @@ final deviceRegistrarProvider = Provider<DeviceRegistrar?>((ref) {
     pushEnabled: prefs.pushEnabled,
     locale: () => localeTag(ref.read(uiLocaleProvider)),
     widgetInstalled: ref.watch(widgetInstalledProvider),
+    onWidgetChecked: (installed) =>
+        trackWidgetInstalled(prefs, analytics, installed: installed),
   );
   var started = false;
   void poke() {

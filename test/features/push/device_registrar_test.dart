@@ -66,6 +66,23 @@ void main() {
     });
   });
 
+  test('a failing widget hook does not change the registration', () {
+    fakeAsync((async) {
+      installed = () async => true;
+      DeviceRegistrar(
+        repository: repo,
+        platform: platform,
+        installId: () async => 'install-1',
+        pushEnabled: () async => enabled,
+        locale: () => locale,
+        widgetInstalled: () => installed(),
+        onWidgetChecked: (_) async => throw StateError('prefs'),
+      ).poke();
+      async.elapse(const Duration(seconds: 1));
+      expect(repo.sent.single.widgetInstalled, isTrue);
+    });
+  });
+
   test('widget_installed_error_is_false', () {
     fakeAsync((async) {
       installed = () async => throw StateError('no widget plugin');

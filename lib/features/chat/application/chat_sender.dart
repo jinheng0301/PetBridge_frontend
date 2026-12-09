@@ -3,6 +3,7 @@ import 'dart:collection';
 
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/clock.dart';
 import 'package:petbridge/core/db/uuid_v7.dart';
 import 'package:petbridge/core/network/app_failure.dart';
@@ -64,6 +65,7 @@ class ChatSender {
     required this._repository,
     required this._clock,
     required this._onRoomNotFound,
+    this._onSent,
     Stream<ChatSignal>? signals,
   }) {
     _started = _start();
@@ -81,6 +83,9 @@ class ChatSender {
 
   /// The server says that the user is not in the room of a message.
   final void Function() _onRoomNotFound;
+
+  /// The server took [OutboxItem] (once per message, however many tries).
+  final void Function(OutboxItem item)? _onSent;
 
   final _notices = StreamController<SendNotice>.broadcast();
   final _queues = <Conversation, Queue<OutboxItem>>{};
@@ -369,6 +374,11 @@ class ChatSender {
       return !isTransient(failure) && !_endsSession(failure);
     }
     _retried.remove(item.clientMsgId);
+    try {
+      _onSent?.call(item);
+    } on Object {
+      // Analytics only: the message is sent and must still be stored.
+    }
     if (_disposed) return true;
     if (item.polish && !message.polishRequested) {
       _notices.add(SendNotice.polishUsedUp);
@@ -480,10 +490,18 @@ OutboxItem _with(
 
 /// The signed-in user's [ChatSender]; `null` unless the session is ready.
 /// `PetBridgeApp` keeps it alive.
+/// The `message_sent` event for a message the server took (F6 spec 6.4).
+AnalyticsEvent messageSentEvent(OutboxItem item) => AnalyticsEvent.messageSent(
+  kind: item.conversation is NoticeConversation ? 'notice' : 'dm',
+  polished: item.polish,
+  phrase: item.phraseId != null,
+);
+
 final chatSenderProvider = Provider<ChatSender?>((ref) {
   final store = ref.watch(chatStoreProvider);
   final repository = ref.watch(chatRepositoryProvider);
   if (store == null || repository == null) return null;
+  final analytics = ref.watch(analyticsProvider);
   final sender = ChatSender(
     store: store,
     repository: repository,
@@ -491,6 +509,7 @@ final chatSenderProvider = Provider<ChatSender?>((ref) {
     signals: ref.watch(realtimeCoordinatorProvider).chatSignals,
     // Chat data of a room that is not listed any more gets deleted.
     onRoomNotFound: () => ref.read(roomsProvider.notifier).refresh().ignore(),
+    onSent: (item) => analytics.log(messageSentEvent(item)),
   );
   final lifecycle = AppLifecycleListener(
     onResume: () => unawaited(sender.flush()),

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/config/env.dart';
 import 'package:petbridge/config/error_codes.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -155,6 +156,11 @@ class _PosterState extends ConsumerState<_Poster> {
 
   Future<void> _save() => _withPng((png, l) async {
     final result = await ref.read(posterSinkProvider).saveToGallery(png);
+    if (result == SaveResult.saved) {
+      ref
+          .read(analyticsProvider)
+          .log(AnalyticsEvent.codeShared(channel: 'save'));
+    }
     return switch (result) {
       SaveResult.saved => l.share_saved,
       SaveResult.denied => l.share_denied,
@@ -163,7 +169,11 @@ class _PosterState extends ConsumerState<_Poster> {
 
   Future<void> _share() => _withPng((png, l) async {
     final text = l.share_text(formatCode(widget.card.code), _link);
-    await ref.read(posterSinkProvider).share(png, text);
+    if (await ref.read(posterSinkProvider).share(png, text)) {
+      ref
+          .read(analyticsProvider)
+          .log(AnalyticsEvent.codeShared(channel: 'system_share'));
+    }
     return null;
   });
 

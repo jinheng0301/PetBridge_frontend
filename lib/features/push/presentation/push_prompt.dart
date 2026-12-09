@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -24,6 +25,7 @@ Future<void> maybeAskForPush(BuildContext context, WidgetRef ref) async {
     final prefs = ref.read(prefsStoreProvider);
     if (await prefs.pushPromptShown()) return;
     final platform = ref.read(pushPlatformProvider);
+    final analytics = ref.read(analyticsProvider);
     final permission = await platform.permission();
     await prefs.setPushPromptShown();
     if (permission == PushPermission.granted) return;
@@ -36,7 +38,12 @@ Future<void> maybeAskForPush(BuildContext context, WidgetRef ref) async {
       builder: (_) => PushPromptDialog(petType: petType),
     );
     if (ok != true) return;
-    await platform.requestPermission();
+    final result = await platform.requestPermission();
+    analytics.log(
+      AnalyticsEvent.pushPermissionResult(
+        granted: result == PushPermission.granted,
+      ),
+    );
     if (context.mounted) {
       await ref.read(pushStatusProvider.notifier).recheck();
     }

@@ -13,7 +13,8 @@ abstract interface class PosterSink {
   /// Asks for gallery access when needed (Android 8–10 only).
   Future<SaveResult> saveToGallery(Uint8List png);
 
-  Future<void> share(Uint8List png, String text);
+  /// `false` when the user closed the share sheet without picking an app.
+  Future<bool> share(Uint8List png, String text);
 }
 
 class DevicePosterSink implements PosterSink {
@@ -34,16 +35,17 @@ class DevicePosterSink implements PosterSink {
   }
 
   @override
-  Future<void> share(Uint8List png, String text) async {
+  Future<bool> share(Uint8List png, String text) async {
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/petbridge_invite.png');
     await file.writeAsBytes(png, flush: true);
-    await SharePlus.instance.share(
+    final result = await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'image/png')],
         text: text,
       ),
     );
+    return result.status != ShareResultStatus.dismissed;
   }
 }
 

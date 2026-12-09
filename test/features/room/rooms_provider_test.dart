@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/auth/application/session.dart';
 import 'package:petbridge/features/auth/application/session_controller.dart';
@@ -10,6 +11,7 @@ import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 import 'package:petbridge/features/room/data/room_repository.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 
 Room room(String id, {required int count, bool own = false}) => Room(
@@ -22,6 +24,8 @@ Room room(String id, {required int count, bool own = false}) => Room(
 );
 
 void main() {
+  late FakeAnalytics analytics;
+  setUp(() => analytics = FakeAnalytics());
   const me = Me(id: 'u1', onboarded: true);
 
   group('roomModeFor', () {
@@ -66,6 +70,7 @@ void main() {
         overrides: [
           sessionControllerProvider.overrideWith(() => session),
           roomRepositoryProvider.overrideWithValue(repo),
+          analyticsProvider.overrideWithValue(analytics),
         ],
       );
     }
@@ -95,6 +100,30 @@ void main() {
       expect(rooms, isEmpty);
       expect(c.read(roomModeProvider), RoomMode.solo);
       verify(() => repo.listMine()).called(1);
+    });
+
+    test('someone joining my cabin logs room_joined once', () async {
+      var listed = [room('a', count: 1, own: true)];
+      when(() => repo.listMine()).thenAnswer((_) async => listed);
+      final c = make(const SessionReady(me))..listen(roomsProvider, (_, _) {});
+      await c.read(roomsProvider.future);
+
+      listed = [room('a', count: 2, own: true)];
+      await c.read(roomsProvider.notifier).refresh();
+      // The same list again (a resume, a pull-down) is not a new join.
+      await c.read(roomsProvider.notifier).refresh();
+
+      expect(analytics.events, [AnalyticsEvent.roomJoined(via: 'own')]);
+    });
+
+    test('a first load that already has company logs nothing', () async {
+      when(() => repo.listMine())
+          .thenAnswer((_) async => [room('a', count: 2, own: true)]);
+      final c = make(const SessionReady(me))..listen(roomsProvider, (_, _) {});
+      await c.read(roomsProvider.future);
+      await c.read(roomsProvider.notifier).refresh();
+
+      expect(analytics.events, isEmpty);
     });
 
     test('does not fetch before onboarding', () async {

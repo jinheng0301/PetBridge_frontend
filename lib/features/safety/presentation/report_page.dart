@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:petbridge/app/router/routes.dart';
 import 'package:petbridge/config/error_codes.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/l10n/app_localizations.dart';
 import 'package:petbridge/core/network/app_failure.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
@@ -82,6 +83,8 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     final reason = _reason;
     if (reason == null) return;
     final l = AppLocalizations.of(context);
+    // Read now: the page may be gone by the time the report is in.
+    final analytics = ref.read(analyticsProvider);
     setState(() {
       _busy = true;
       _error = null;
@@ -106,6 +109,12 @@ class _ReportPageState extends ConsumerState<ReportPage> {
       });
       return;
     }
+    analytics.log(
+      AnalyticsEvent.reportSubmitted(
+        target: widget.messageId == null ? 'user' : 'message',
+        reason: reason.wire,
+      ),
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     await _afterReport(l);

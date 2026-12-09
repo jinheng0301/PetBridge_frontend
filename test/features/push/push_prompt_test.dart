@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:petbridge/core/analytics/analytics.dart';
 import 'package:petbridge/core/storage/install_id.dart';
 import 'package:petbridge/core/storage/prefs_store.dart';
 import 'package:petbridge/features/auth/application/session.dart';
@@ -11,6 +12,7 @@ import 'package:petbridge/features/push/data/device_repository.dart';
 import 'package:petbridge/features/push/data/push_platform.dart';
 import 'package:petbridge/features/push/presentation/push_prompt.dart';
 
+import '../../helpers/fake_analytics.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 import 'device_registrar_test.dart' show FakeDeviceRepository;
@@ -42,6 +44,7 @@ class _Asker extends ConsumerWidget {
 void main() {
   late FakePushPlatform platform;
   late MockPrefsStore prefs;
+  late FakeAnalytics analytics;
 
   setUp(() {
     platform = FakePushPlatform(
@@ -49,6 +52,7 @@ void main() {
       onRequest: PushPermission.granted,
     );
     prefs = stubPrefs('en');
+    analytics = FakeAnalytics();
   });
 
   Future<void> pump(WidgetTester tester) => pumpLocalized(
@@ -56,6 +60,7 @@ void main() {
     const _Asker(),
     overrides: [
       pushPlatformProvider.overrideWithValue(platform),
+      analyticsProvider.overrideWithValue(analytics),
       prefsStoreProvider.overrideWithValue(prefs),
       deviceRepositoryProvider.overrideWithValue(FakeDeviceRepository()),
       installIdProvider.overrideWith((ref) async => 'install-1'),
@@ -80,6 +85,27 @@ void main() {
     expect(find.text(en.push_prompt_title), findsNothing);
     expect(platform.requests, 1);
     expect(await prefs.pushPromptShown(), isTrue);
+    expect(analytics.events, [
+      AnalyticsEvent.pushPermissionResult(granted: true),
+    ]);
+  });
+
+  testWidgets('a refused system dialog is logged as not granted', (
+    tester,
+  ) async {
+    platform = FakePushPlatform(
+      current: PushPermission.denied,
+      onRequest: PushPermission.denied,
+    );
+    await pump(tester);
+    await tester.tap(find.text('ask'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.push_prompt_ok));
+    await tester.pumpAndSettle();
+
+    expect(analytics.events, [
+      AnalyticsEvent.pushPermissionResult(granted: false),
+    ]);
   });
 
   testWidgets('later_marks_shown_without_request', (tester) async {
@@ -94,6 +120,7 @@ void main() {
     await tester.tap(find.text('ask'));
     await tester.pumpAndSettle();
     expect(find.text(en.push_prompt_title), findsNothing);
+    expect(analytics.events, isEmpty);
   });
 
   testWidgets('shows_once', (tester) async {
