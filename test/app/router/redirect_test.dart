@@ -98,4 +98,10 @@ void main() {
     const s = SessionReady(Me(id: 'u1', onboarded: true));
     expect(redirectFor(s, Routes.report), isNull);
   });
+  test('ready may open /inbox and the replies page', () {
+    const s = SessionReady(Me(id: 'u1', onboarded: true));
+    expect(redirectFor(s, Routes.inbox), isNull);
+    expect(redirectFor(s, Routes.noticeRepliesPath('r', 'm')), isNull);
+    expect(redirectFor(s, '/inboxes'), Routes.home);
+  });
 }

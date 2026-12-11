@@ -75,6 +75,7 @@ String? redirectFor(Session s, String location) {
           location.startsWith('${Routes.home}/') ||
           location == Routes.join ||
           location == Routes.report ||
+          location == Routes.inbox ||
           location.startsWith('/room/') ||
           location.startsWith('${Routes.share}/'),
       Routes.home,
