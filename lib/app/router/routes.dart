@@ -24,15 +24,20 @@ abstract final class Routes {
   static const join = '/join';
   static const share = '/share';
   static const report = '/report';
+  static const inbox = '/inbox';
 
   static const roomManage = '/room/:id/manage';
   static const roomNotice = '/room/:id/notice';
+  static const noticeReplies = '/room/:id/notice/:messageId/replies';
   static const roomDm = '/room/:id/dm/:userId';
   static const decor = '/room/:id/decor';
 
   static String roomManagePath(String id) => '/room/$id/manage';
 
   static String noticePath(String id) => '/room/$id/notice';
+
+  static String noticeRepliesPath(String id, String messageId) =>
+      '/room/$id/notice/$messageId/replies';
 
   static String decorPath(String id) => '/room/$id/decor';
 

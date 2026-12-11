@@ -558,6 +558,20 @@ void main() {
       },
     );
 
+    test('reply_daily emits replyDaily; a gone notice is final', () async {
+      var item = await failed(
+        'RATE_LIMITED',
+        details: {'reason': 'reply_daily'},
+      );
+      expect(notices, [SendNotice.replyDaily]);
+      expect(canRetry(item), isTrue);
+
+      await sender.discard(item.clientMsgId);
+      item = await failed('MESSAGE_NOT_FOUND');
+      expect(item.state, OutboxState.failed);
+      expect(canRetry(item), isFalse);
+    });
+
     test('a reason that is not text is ignored', () async {
       final item = await failed('RATE_LIMITED', details: {'reason': 1});
 

@@ -55,6 +55,10 @@ class const SendMessageRequest({
   )
   final bool polish = false,
 
+  /// A top-level room notice this replies to; text and scope room only.
+  @JsonKey(name: "parent_id", disallowNullValue: true, includeIfNull: false)
+  final String? parentId,
+
   @JsonKey(
     readValue: SendMessageRequest._extras,
     fromJson: SendMessageRequest._readExtras,
@@ -70,6 +74,7 @@ class const SendMessageRequest({
     "scope",
     "to_user_id",
     "polish",
+    "parent_id",
   };
 
   factory SendMessageRequest.fromJson(Map<String, Object?> json) =>

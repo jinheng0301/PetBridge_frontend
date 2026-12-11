@@ -20,6 +20,8 @@ String? routeForTap(PushTap tap) {
     'message' when room == null => null,
     'message' when peer != null => Routes.dmPath(room!, peer),
     'message' => Routes.noticePath(room!),
+    // Someone replied to the user's notice: the notice board.
+    'notice_reply' when room != null => Routes.noticePath(room),
     'member_joined' ||
     'checkin_nudge' ||
     'member_leaving' ||

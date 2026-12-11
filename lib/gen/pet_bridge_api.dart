@@ -10,6 +10,7 @@ import 'exports.dart'
         CodesClient,
         ConfigClient,
         DevicesClient,
+        InboxClient,
         MeClient,
         MessagesClient,
         RealtimeClient,
@@ -24,7 +25,7 @@ final class PetBridgeApi {
   static const String title = "PetBridge API";
 
   /// API version from info.version.
-  static const String apiVersion = "0.10.1";
+  static const String apiVersion = "0.11.0";
 
   /// Exact Swagger or OpenAPI version.
   static const String specVersion = "3.0.3";
@@ -37,6 +38,7 @@ final class PetBridgeApi {
   late final clients.CodesClient codes = clients.CodesClient(_client);
   late final clients.ConfigClient config = clients.ConfigClient(_client);
   late final clients.DevicesClient devices = clients.DevicesClient(_client);
+  late final clients.InboxClient inbox = clients.InboxClient(_client);
   late final clients.MeClient me = clients.MeClient(_client);
   late final clients.MessagesClient messages = clients.MessagesClient(_client);
   late final clients.RealtimeClient realtime = clients.RealtimeClient(_client);

@@ -1180,4 +1180,85 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_analytics_desc => 'PetBridge の改善に役立てます。チャットの内容は含みません。';
+
+  @override
+  String get chat_reply_daily => 'このお部屋で今日送れる返信の上限に達しました。明日またお試しください';
+
+  @override
+  String get chat_reply_action => '返信';
+
+  @override
+  String get chat_reply_hint => '投稿者に返信…';
+
+  @override
+  String chat_reply_view_all(int count) {
+    return '$count件の返信をすべて見る';
+  }
+
+  @override
+  String get chat_replies_title => '返信';
+
+  @override
+  String get chat_notice_gone => 'このお知らせはもうありません';
+
+  @override
+  String get chat_reaction_add => 'リアクションを追加';
+
+  @override
+  String get inbox_title => '通知';
+
+  @override
+  String get inbox_read_all => 'すべて既読';
+
+  @override
+  String get inbox_empty => 'まだ通知はありません';
+
+  @override
+  String inbox_notice_new(String name) {
+    return '$nameさんがお知らせを投稿しました';
+  }
+
+  @override
+  String inbox_notice_reply(String name) {
+    return '$nameさんがあなたのお知らせに返信しました';
+  }
+
+  @override
+  String inbox_notice_reaction(String name) {
+    return '$nameさんがあなたのお知らせにリアクションしました';
+  }
+
+  @override
+  String inbox_notice_reaction_many(String name, int count, int others) {
+    return '$nameさんほか$others人があなたのお知らせにリアクションしました';
+  }
+
+  @override
+  String inbox_member_joined(String name) {
+    return '$nameさんが小屋に来たよ 🏠';
+  }
+
+  @override
+  String get inbox_kicked => '小屋から退出しました';
+
+  @override
+  String get inbox_dissolved => '小屋は解散しました';
+
+  @override
+  String get inbox_code_void => '小屋が満員になり、招待コードは無効になりました';
+
+  @override
+  String inbox_checkin_nudge(String name) {
+    return '$nameさんがチェックインしたよ ✨';
+  }
+
+  @override
+  String inbox_member_leaving(String name) {
+    return '$nameさんがアカウント削除を申請しました。3日後に小屋を離れます';
+  }
+
+  @override
+  String inbox_member_returned(String name) {
+    return '$nameさんが小屋に戻ってきたよ 🏠';
+  }
 }

@@ -22,6 +22,9 @@ enum SendNotice {
 
   /// No more notices in this room today.
   noticeDaily,
+
+  /// No more replies in this room today (notice replies spec 5.2).
+  replyDaily,
 }
 
 /// Whether the user may send [item] again.
@@ -50,6 +53,8 @@ const _roomNotFound = 'ROOM_NOT_FOUND';
 const Set<String> _final = {
   'AGE_RESTRICTED',
   'VALIDATION_FAILED',
+  // The notice a reply was for is gone.
+  'MESSAGE_NOT_FOUND',
   _roomNotFound,
 };
 
@@ -454,11 +459,11 @@ class ChatSender {
       if (!_disposed) {
         switch (failure.code) {
           case 'RATE_LIMITED':
-            _notices.add(
-              reason == 'notice_daily'
-                  ? SendNotice.noticeDaily
-                  : SendNotice.rateLimited,
-            );
+            _notices.add(switch (reason) {
+              'notice_daily' => SendNotice.noticeDaily,
+              'reply_daily' => SendNotice.replyDaily,
+              _ => SendNotice.rateLimited,
+            });
           case _roomNotFound:
             _onRoomNotFound();
         }

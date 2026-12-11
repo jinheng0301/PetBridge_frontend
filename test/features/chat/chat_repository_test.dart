@@ -371,7 +371,9 @@ void main() {
 
       final bad = <String, Map<String, Object?>>{
         'empty': {},
-        for (final key in good.keys) 'no $key': {...good}..remove(key),
+        // parent_id is optional: without it a message is top-level.
+        for (final key in good.keys)
+          if (key != 'parent_id') 'no $key': {...good}..remove(key),
         'unknown kind': {...good, 'kind': 'sticker'},
         'unknown scope': {...good, 'scope': 'group'},
         'unknown language': {...good, 'src_lang': 'xx'},
@@ -395,6 +397,12 @@ void main() {
         expect(repo.decode(json), isNull, reason: name);
       }
       expect(repo.decode(good), isNotNull);
+    });
+
+    test('a message without parent_id is not a reply', () {
+      final json = messageJson(theirs(1, conversation: kNotice))
+        ..remove('parent_id');
+      expect(repo.decode(json)!.conversation, kNotice);
     });
   });
 

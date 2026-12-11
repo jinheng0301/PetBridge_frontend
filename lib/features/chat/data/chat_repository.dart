@@ -79,14 +79,19 @@ class ApiChatRepository implements ChatRepository {
   }) => _guard(() async {
     // Not the generated client: it fails the whole page when it does not
     // understand one item.
+    final room = '/api/v1/rooms/${Uri.encodeComponent(roomId)}/messages';
     final res = await _dio.get<Map<String, Object?>>(
-      '/api/v1/rooms/${Uri.encodeComponent(roomId)}/messages',
+      switch (conversation) {
+        ReplyConversation(:final parentId) =>
+          '$room/${Uri.encodeComponent(parentId)}/replies',
+        _ => room,
+      },
       queryParameters: {
         'limit': limit,
         'before': ?before,
         'after': ?after,
         ...switch (conversation) {
-          null => const {},
+          null || ReplyConversation() => const {},
           NoticeConversation() => {'scope': ListMessagesScope.room.toJson()},
           DmConversation(:final peerId) => {'peer_id': peerId},
         },
@@ -112,9 +117,10 @@ class ApiChatRepository implements ChatRepository {
   @override
   Future<ChatMessage> send(OutboxItem item) => _guard(() async {
     final text = item.kind == MessageKind.text;
-    final peerId = switch (item.conversation) {
-      NoticeConversation() => null,
-      DmConversation(:final peerId) => peerId,
+    final (peerId, parentId) = switch (item.conversation) {
+      NoticeConversation() => (null, null),
+      DmConversation(:final peerId) => (peerId, null),
+      ReplyConversation(:final parentId) => (null, parentId),
     };
     final res = await _api.messages.sendMessage(
       id: item.conversation.roomId,
@@ -129,7 +135,9 @@ class ApiChatRepository implements ChatRepository {
             ? SendMessageRequestScope.room
             : SendMessageRequestScope.dm,
         toUserId: peerId,
-        polish: text && item.polish,
+        parentId: parentId,
+        // Replies are only translated (notice replies spec 5.1).
+        polish: text && item.polish && parentId == null,
       ),
     );
     return _understood(res.data);
@@ -211,7 +219,12 @@ class ApiChatRepository implements ChatRepository {
 
   /// A dm belongs to the one of the two who is not the user.
   Conversation? _conversation(MessageView v) {
-    if (v.scope == MessageViewScope.room) return NoticeConversation(v.roomId);
+    if (v.scope == MessageViewScope.room) {
+      final parent = v.parentId;
+      return parent == null
+          ? NoticeConversation(v.roomId)
+          : ReplyConversation(v.roomId, parent);
+    }
     final from = v.sender.userId;
     final to = v.toUserId;
     if (to == null || (from == _me) == (to == _me)) return null;

@@ -21,9 +21,12 @@ import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/conversation_entries.dart';
 import 'package:petbridge/features/chat/application/phrases_provider.dart';
+import 'package:petbridge/features/chat/application/reactions.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
+import 'package:petbridge/features/chat/data/reaction_repository.dart';
 import 'package:petbridge/features/chat/presentation/dm_page.dart';
 import 'package:petbridge/features/chat/presentation/notice_page.dart';
+import 'package:petbridge/features/chat/presentation/replies_page.dart';
 import 'package:petbridge/features/room/application/realtime_coordinator.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_live.dart';
@@ -33,6 +36,7 @@ import 'package:petbridge/features/safety/data/safety_repository.dart';
 
 import '../../helpers/fakes.dart';
 import 'chat_fixtures.dart';
+import 'fake_reactions.dart';
 
 /// The five UI languages.
 const kLocales = [
@@ -118,6 +122,7 @@ class ChatPageHarness {
   final safety = FakeSafetyRepository();
   final sync = MockChatSync();
   final sender = MockChatSender();
+  final reactions = FakeReactionRepository();
   final entries = <Conversation, FakeEntries>{};
   final notices = StreamController<SendNotice>.broadcast();
   final sent = <(Conversation, String)>[];
@@ -190,6 +195,13 @@ class ChatPageHarness {
           builder: (_, s) => NoticePage(roomId: s.pathParameters['id']!),
         ),
         GoRoute(
+          path: Routes.noticeReplies,
+          builder: (_, s) => RepliesPage(
+            roomId: s.pathParameters['id']!,
+            noticeId: s.pathParameters['messageId']!,
+          ),
+        ),
+        GoRoute(
           path: Routes.roomDm,
           builder: (_, s) => DmPage(
             roomId: s.pathParameters['id']!,
@@ -229,6 +241,8 @@ class ChatPageHarness {
           conversationEntriesProvider.overrideWith((ref, c) => of(c).stream()),
           clockProvider.overrideWithValue(() => now),
           phrasesProvider.overrideWith((ref) => phrases),
+          reactionRepositoryProvider.overrideWithValue(reactions),
+          realtimeFramesProvider.overrideWithValue(const Stream.empty()),
           ...overrides,
         ],
         child: MaterialApp.router(

@@ -7,9 +7,14 @@ sealed class Conversation {
   const new(this.roomId);
 
   /// The conversation of [roomId] stored under [key].
-  factory of(String roomId, String key) => key == NoticeConversation.noticeKey
-      ? NoticeConversation(roomId)
-      : DmConversation(roomId, key);
+  factory of(String roomId, String key) => switch (key) {
+    NoticeConversation.noticeKey => NoticeConversation(roomId),
+    _ when key.startsWith(ReplyConversation.prefix) => ReplyConversation(
+      roomId,
+      key.substring(ReplyConversation.prefix.length),
+    ),
+    _ => DmConversation(roomId, key),
+  };
 
   final String roomId;
 
@@ -51,4 +56,27 @@ final class DmConversation extends Conversation {
 
   @override
   int get hashCode => Object.hash(DmConversation, roomId, peerId);
+}
+
+/// The replies under room notice [parentId]: everyone in the room sees them.
+/// Stored apart from the notice board, so a notice list never holds them.
+final class ReplyConversation extends Conversation {
+  const new(super.roomId, this.parentId);
+
+  /// Keys of reply conversations start with this; a peer id never does.
+  static const prefix = 'reply:';
+
+  final String parentId;
+
+  @override
+  String get key => '$prefix$parentId';
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReplyConversation &&
+      other.roomId == roomId &&
+      other.parentId == parentId;
+
+  @override
+  int get hashCode => Object.hash(ReplyConversation, roomId, parentId);
 }

@@ -10,16 +10,21 @@ import 'package:retrofit/retrofit.dart'
         Extras,
         CancelRequest,
         POST,
+        GET,
         ParseErrorLogger,
         Body,
         Headers,
-        Path;
+        Path,
+        Query;
 
 import 'models/list_messages_response200.dart'
     as models
     show ListMessagesResponse200;
 import 'models/list_messages_scope.dart' as models show ListMessagesScope;
+import 'models/list_reactions_response200.dart' show ListReactionsResponse200;
+import 'models/list_replies_response200.dart' show ListRepliesResponse200;
 import 'models/polish_delivery_response202.dart' show PolishDeliveryResponse202;
+import 'models/reaction_emoji.dart' as models show ReactionEmoji;
 import 'models/send_message_request.dart' show SendMessageRequest;
 import 'models/send_message_response202.dart' show SendMessageResponse202;
 
@@ -35,7 +40,7 @@ abstract class MessagesClient {
 
   /// Message history
   ///
-  /// Messages the caller sent or received in the room, oldest first by id. Without a cursor the newest page; `before` gives the page just before that message id, `after` the page just after it (use it to catch up after reconnecting); not both. `limit` defaults to 30, at most 100. Receivers are fixed when a message is sent, so later joiners do not see earlier messages. Messages from users the caller has blocked, or who have blocked the caller, are left out. `scope=room` keeps only room notices; `peer_id` keeps only the direct messages between the caller and that user, both directions (also after either left the room). Give at most one of the two; empty values count as not given. The cursor and limit apply to the filtered list. The caller must be seated (else 404 ROOM_NOT_FOUND). A bad cursor, limit or filter (both given, a scope other than `room`, a `peer_id` that is not a uuid or is the caller) is 400 VALIDATION_FAILED with `error.details.fields`. Limited to 120 requests per minute per user.
+  /// Messages the caller sent or received in the room, oldest first by id. Without a cursor the newest page; `before` gives the page just before that message id, `after` the page just after it (use it to catch up after reconnecting); not both. `limit` defaults to 30, at most 100. Receivers are fixed when a message is sent, so later joiners do not see earlier messages. Messages from users the caller has blocked, or who have blocked the caller, are left out. `scope=room` keeps only top-level room notices (replies are left out; list them with /messages/{mid}/replies, while the unfiltered list returns them with `parent_id`); `peer_id` keeps only the direct messages between the caller and that user, both directions (also after either left the room). Give at most one of the two; empty values count as not given. The cursor and limit apply to the filtered list. The caller must be seated (else 404 ROOM_NOT_FOUND). A bad cursor, limit or filter (both given, a scope other than `room`, a `peer_id` that is not a uuid or is the caller) is 400 VALIDATION_FAILED with `error.details.fields`. Limited to 120 requests per minute per user.
   Future<models.ListMessagesResponse200> listMessages({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -132,7 +137,7 @@ abstract class MessagesClient {
 
   /// Send a message to the room or to one member
   ///
-  /// The caller must be seated in the room (else 404 ROOM_NOT_FOUND). `text` is trimmed and must be 1 to 500 characters; a phrase message sends `phrase_id` instead and is never sent to AI. A dm (`scope` dm) needs `to_user_id`, another seated member, and both must be adults (else 403 AGE_RESTRICTED). Idempotent on `client_msg_id`: replaying one returns the stored message and sends no events and charges no polish. `polish` (text only) asks for every receiver's copy to be re-toned for the receiver's MBTI at one charge to the sender's daily polish quota; when the quota, the minute limit or the global budget refuses it the message is still sent with `polish_requested` false. Very short text is polished for free (the polished text equals the base text). Receivers get `message.new` at once, `message.translated` when their translation lands and `message.polished` when their polish ends. Limited to 20 messages per minute and 1000 per day per user (429 RATE_LIMITED). Invalid fields are 400 VALIDATION_FAILED with `error.details.fields`.
+  /// The caller must be seated in the room (else 404 ROOM_NOT_FOUND). `text` is trimmed and must be 1 to 500 characters; a phrase message sends `phrase_id` instead and is never sent to AI. A dm (`scope` dm) needs `to_user_id`, another seated member, and both must be adults (else 403 AGE_RESTRICTED). Idempotent on `client_msg_id`: replaying one returns the stored message and sends no events and charges no polish. `polish` (text only) asks for every receiver's copy to be re-toned for the receiver's MBTI at one charge to the sender's daily polish quota; when the quota, the minute limit or the global budget refuses it the message is still sent with `polish_requested` false. Very short text is polished for free (the polished text equals the base text). Receivers get `message.new` at once, `message.translated` when their translation lands and `message.polished` when their polish ends. Limited to 20 messages per minute and 1000 per day per user (429 RATE_LIMITED). Invalid fields are 400 VALIDATION_FAILED with `error.details.fields`. `parent_id` makes the message a reply to a top-level room notice of this room: text only, scope room, never polished (`polish` is ignored), and only the notice's poster is pushed (`notice_reply`). A parent that is a DM, a reply or in another room is 400 with field `parent_id`; one that is gone, withdrawn by moderation or from someone with a block either way is 404 MESSAGE_NOT_FOUND. Replies are sent to every seated member and carry `parent_id` in every view and event.
   @POST('/api/v1/rooms/{id}/messages')
   @Headers({'Content-Type': 'application/json'})
   Future<SendMessageResponse202> sendMessage({
@@ -153,6 +158,247 @@ abstract class MessagesClient {
     Options? options,
     @Path('id') required String id,
     @Body() required SendMessageRequest body,
+  });
+  Future<ListRepliesResponse200> _listRepliesWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required String mid,
+    String? before,
+    String? after,
+    int? limit,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/rooms/" +
+          id.toString() +
+          "/messages/" +
+          mid.toString() +
+          "/replies",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (before != null) "before": before,
+        if (after != null) "after": after,
+        if (limit != null) "limit": limit,
+      },
+      cancelToken: cancelToken,
+    );
+    return ListRepliesResponse200.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Replies to a room notice
+  ///
+  /// The replies to notice `mid` the caller can see, oldest first by id, with the same visibility, cursor and limit rules as the message history. The caller must be seated (else 404 ROOM_NOT_FOUND). Limited to 120 requests per minute per user.
+  @GET('/api/v1/rooms/{id}/messages/{mid}/replies')
+  Future<ListRepliesResponse200> listReplies({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Path('mid') required String mid,
+    @Query('before') String? before,
+    @Query('after') String? after,
+    @Query('limit') int? limit,
+  });
+
+  /// Put an emoji on a room notice
+  ///
+  /// Idempotent. Only top-level room notices take reactions (else 400 with field `message_id`); an unknown emoji is 400 with field `emoji`. Seated members with no block either way with the caller get `notice.reaction`; the notice's poster gets one merged inbox item per notice. Not pushed. Limited to 60 requests per minute per user.
+  Future<void> addReaction({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required String mid,
+    required models.ReactionEmoji emoji,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(mid))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {
+      '',
+      '.',
+      '..',
+    }.contains(Uri.encodeComponent((emoji.toJson()).toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/rooms/" +
+          Uri.encodeComponent(id) +
+          "/messages/" +
+          Uri.encodeComponent(mid) +
+          "/reactions/" +
+          Uri.encodeComponent((emoji.toJson()).toString()),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Take an emoji off a room notice
+  ///
+  /// Idempotent; same checks as adding. The inbox item is kept.
+  Future<void> removeReaction({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required String mid,
+    required models.ReactionEmoji emoji,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(mid))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {
+      '',
+      '.',
+      '..',
+    }.contains(Uri.encodeComponent((emoji.toJson()).toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 204),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/rooms/" +
+          Uri.encodeComponent(id) +
+          "/messages/" +
+          Uri.encodeComponent(mid) +
+          "/reactions/" +
+          Uri.encodeComponent((emoji.toJson()).toString()),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  Future<ListReactionsResponse200> _listReactionsWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    String? ids,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/rooms/" + id.toString() + "/reactions",
+      options: _options,
+      queryParameters: <String, Object?>{if (ids != null) "ids": ids},
+      cancelToken: cancelToken,
+    );
+    return ListReactionsResponse200.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Reaction counts for notices
+  ///
+  /// Counts per notice id for up to 100 comma-separated `ids`, counting only people with no block either way with the caller; emoji with no reactions are left out, the rest come in the fixed order thumbs_up, heart, joy, wow, sad, pray. More than 100 ids is 400 with field `ids`. Limited to 120 requests per minute per user, apart from adding and removing.
+  @GET('/api/v1/rooms/{id}/reactions')
+  Future<ListReactionsResponse200> listReactions({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+
+    /// Comma-separated notice ids.
+    @Query('ids') String? ids,
   });
   Future<PolishDeliveryResponse202> _polishDeliveryWithOptions({
     Map<String, Object?> extra = const {
@@ -247,6 +493,87 @@ class _MessagesClientWithOptions extends _MessagesClient {
             options: options,
             id: id,
             body: body,
+          );
+  }
+
+  @override
+  Future<ListRepliesResponse200> listReplies({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required String mid,
+    String? before,
+    String? after,
+    int? limit,
+  }) {
+    return options == null
+        ? super.listReplies(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            mid: mid,
+            before: before,
+            after: after,
+            limit: limit,
+          )
+        : _listRepliesWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            mid: mid,
+            before: before,
+            after: after,
+            limit: limit,
+          );
+  }
+
+  @override
+  Future<ListReactionsResponse200> listReactions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    String? ids,
+  }) {
+    return options == null
+        ? super.listReactions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            ids: ids,
+          )
+        : _listReactionsWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            ids: ids,
           );
   }
 

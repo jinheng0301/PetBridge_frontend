@@ -1251,4 +1251,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_analytics_desc =>
       'Helps us improve PetBridge. Never includes your chats.';
+
+  @override
+  String get chat_reply_daily =>
+      'You\'ve reached today\'s replies in this room. Try again tomorrow';
+
+  @override
+  String get chat_reply_action => 'Reply';
+
+  @override
+  String get chat_reply_hint => 'Reply to the poster…';
+
+  @override
+  String chat_reply_view_all(int count) {
+    return 'View all $count replies';
+  }
+
+  @override
+  String get chat_replies_title => 'Replies';
+
+  @override
+  String get chat_notice_gone => 'This notice is no longer available';
+
+  @override
+  String get chat_reaction_add => 'Add a reaction';
+
+  @override
+  String get inbox_title => 'Notifications';
+
+  @override
+  String get inbox_read_all => 'Mark all read';
+
+  @override
+  String get inbox_empty => 'No notifications yet';
+
+  @override
+  String inbox_notice_new(String name) {
+    return '$name posted a notice';
+  }
+
+  @override
+  String inbox_notice_reply(String name) {
+    return '$name replied to your notice';
+  }
+
+  @override
+  String inbox_notice_reaction(String name) {
+    return '$name reacted to your notice';
+  }
+
+  @override
+  String inbox_notice_reaction_many(String name, int count, int others) {
+    return '$name and $others others reacted to your notice';
+  }
+
+  @override
+  String inbox_member_joined(String name) {
+    return '$name joined the cabin 🏠';
+  }
+
+  @override
+  String get inbox_kicked => 'You\'ve left the cabin';
+
+  @override
+  String get inbox_dissolved => 'The cabin was closed';
+
+  @override
+  String get inbox_code_void =>
+      'The cabin is full, so your invite code no longer works';
+
+  @override
+  String inbox_checkin_nudge(String name) {
+    return '$name checked in ✨';
+  }
+
+  @override
+  String inbox_member_leaving(String name) {
+    return '$name asked to delete their account and will leave in 3 days';
+  }
+
+  @override
+  String inbox_member_returned(String name) {
+    return '$name is back in the cabin 🏠';
+  }
 }

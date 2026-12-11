@@ -24,6 +24,9 @@ class const MessageView({
   @JsonKey(name: "room_id", required: true, disallowNullValue: true)
   required final String roomId,
 
+  /// The notice a reply is under; null for a top-level message.
+  @JsonKey(name: "parent_id", includeIfNull: false) final String? parentId,
+
   @JsonKey(required: true, disallowNullValue: true)
   required final SenderInfo sender,
 
@@ -90,6 +93,7 @@ class const MessageView({
   static const _knownKeys = <String>{
     "id",
     "room_id",
+    "parent_id",
     "sender",
     "scope",
     "to_user_id",

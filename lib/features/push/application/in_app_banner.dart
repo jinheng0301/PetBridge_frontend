@@ -69,7 +69,11 @@ BannerEvent? bannerFor({
       final route = switch (message.conversation) {
         DmConversation(:final peerId) => Routes.dmPath(roomId, peerId),
         NoticeConversation() => Routes.noticePath(roomId),
+        // Replies reach the poster through the inbox and push, and are
+        // not news to anyone else.
+        ReplyConversation() => null,
       };
+      if (route == null) return null;
       if (currentPath == route) return null;
       return BannerEvent(
         kind: BannerKind.message,

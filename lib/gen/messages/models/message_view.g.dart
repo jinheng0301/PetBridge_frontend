@@ -39,6 +39,7 @@ MessageView _$MessageViewFromJson(Map<String, dynamic> json) {
   return MessageView(
     id: json['id'] as String,
     roomId: json['room_id'] as String,
+    parentId: json['parent_id'] as String?,
     sender: SenderInfo.fromJson(json['sender'] as Map<String, dynamic>),
     scope: MessageView._read_scope(json['scope']),
     toUserId: json['to_user_id'] as String?,
@@ -65,6 +66,7 @@ Map<String, dynamic> _$MessageViewToJson(MessageView instance) =>
     <String, dynamic>{
       'id': instance.id,
       'room_id': instance.roomId,
+      'parent_id': ?instance.parentId,
       'sender': instance.sender.toJson(),
       'scope': ?MessageView._write_scope(instance.scope),
       'to_user_id': instance.toUserId,

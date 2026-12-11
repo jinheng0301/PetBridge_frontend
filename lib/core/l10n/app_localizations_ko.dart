@@ -1184,4 +1184,85 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settings_analytics_desc =>
       'PetBridge 개선에 도움이 돼요. 채팅 내용은 포함되지 않아요.';
+
+  @override
+  String get chat_reply_daily => '이 방에서 오늘 보낼 수 있는 답글을 모두 보냈어요. 내일 다시 시도해 주세요';
+
+  @override
+  String get chat_reply_action => '답글';
+
+  @override
+  String get chat_reply_hint => '작성자에게 답글…';
+
+  @override
+  String chat_reply_view_all(int count) {
+    return '답글 $count개 모두 보기';
+  }
+
+  @override
+  String get chat_replies_title => '답글';
+
+  @override
+  String get chat_notice_gone => '이 공지는 더 이상 없어요';
+
+  @override
+  String get chat_reaction_add => '반응 추가';
+
+  @override
+  String get inbox_title => '알림';
+
+  @override
+  String get inbox_read_all => '모두 읽음';
+
+  @override
+  String get inbox_empty => '아직 알림이 없어요';
+
+  @override
+  String inbox_notice_new(String name) {
+    return '$name님이 공지를 올렸어요';
+  }
+
+  @override
+  String inbox_notice_reply(String name) {
+    return '$name님이 내 공지에 답글을 남겼어요';
+  }
+
+  @override
+  String inbox_notice_reaction(String name) {
+    return '$name님이 내 공지에 반응했어요';
+  }
+
+  @override
+  String inbox_notice_reaction_many(String name, int count, int others) {
+    return '$name님 외 $others명이 내 공지에 반응했어요';
+  }
+
+  @override
+  String inbox_member_joined(String name) {
+    return '$name님이 오두막에 들어왔어요 🏠';
+  }
+
+  @override
+  String get inbox_kicked => '오두막에서 나왔어요';
+
+  @override
+  String get inbox_dissolved => '오두막이 해산됐어요';
+
+  @override
+  String get inbox_code_void => '오두막이 가득 차서 초대 코드가 만료됐어요';
+
+  @override
+  String inbox_checkin_nudge(String name) {
+    return '$name님이 출석했어요 ✨';
+  }
+
+  @override
+  String inbox_member_leaving(String name) {
+    return '$name님이 계정 삭제를 신청했어요. 3일 후 오두막을 떠나요';
+  }
+
+  @override
+  String inbox_member_returned(String name) {
+    return '$name님이 오두막으로 돌아왔어요 🏠';
+  }
 }

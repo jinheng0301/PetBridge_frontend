@@ -1175,6 +1175,87 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_analytics_desc => '帮助我们改进 PetBridge，不包含聊天内容。';
+
+  @override
+  String get chat_reply_daily => '今天在这间小屋的回复已经发满了，明天再来';
+
+  @override
+  String get chat_reply_action => '回复';
+
+  @override
+  String get chat_reply_hint => '回复楼主…';
+
+  @override
+  String chat_reply_view_all(int count) {
+    return '查看全部 $count 条回复';
+  }
+
+  @override
+  String get chat_replies_title => '回复';
+
+  @override
+  String get chat_notice_gone => '该通知已不存在';
+
+  @override
+  String get chat_reaction_add => '添加表情';
+
+  @override
+  String get inbox_title => '通知';
+
+  @override
+  String get inbox_read_all => '全部已读';
+
+  @override
+  String get inbox_empty => '还没有通知';
+
+  @override
+  String inbox_notice_new(String name) {
+    return '$name 发了一条通知';
+  }
+
+  @override
+  String inbox_notice_reply(String name) {
+    return '$name 回复了你的通知';
+  }
+
+  @override
+  String inbox_notice_reaction(String name) {
+    return '$name 对你的通知点了表情';
+  }
+
+  @override
+  String inbox_notice_reaction_many(String name, int count, int others) {
+    return '$name 等 $count 人对你的通知点了表情';
+  }
+
+  @override
+  String inbox_member_joined(String name) {
+    return '$name 进了小屋 🏠';
+  }
+
+  @override
+  String get inbox_kicked => '你已离开该小屋';
+
+  @override
+  String get inbox_dissolved => '小屋已解散';
+
+  @override
+  String get inbox_code_void => '小屋已满，你的邀请码已失效';
+
+  @override
+  String inbox_checkin_nudge(String name) {
+    return '$name 打卡了 ✨';
+  }
+
+  @override
+  String inbox_member_leaving(String name) {
+    return '$name 申请注销账号，3 天后将离开小屋';
+  }
+
+  @override
+  String inbox_member_returned(String name) {
+    return '$name 回到小屋啦 🏠';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -2347,6 +2428,87 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settings_analytics_desc => '帮助我们改进 PetBridge，不包含聊天内容。';
+
+  @override
+  String get chat_reply_daily => '今天在这间小屋的回复已经发满了，明天再来';
+
+  @override
+  String get chat_reply_action => '回复';
+
+  @override
+  String get chat_reply_hint => '回复楼主…';
+
+  @override
+  String chat_reply_view_all(int count) {
+    return '查看全部 $count 条回复';
+  }
+
+  @override
+  String get chat_replies_title => '回复';
+
+  @override
+  String get chat_notice_gone => '该通知已不存在';
+
+  @override
+  String get chat_reaction_add => '添加表情';
+
+  @override
+  String get inbox_title => '通知';
+
+  @override
+  String get inbox_read_all => '全部已读';
+
+  @override
+  String get inbox_empty => '还没有通知';
+
+  @override
+  String inbox_notice_new(String name) {
+    return '$name 发了一条通知';
+  }
+
+  @override
+  String inbox_notice_reply(String name) {
+    return '$name 回复了你的通知';
+  }
+
+  @override
+  String inbox_notice_reaction(String name) {
+    return '$name 对你的通知点了表情';
+  }
+
+  @override
+  String inbox_notice_reaction_many(String name, int count, int others) {
+    return '$name 等 $count 人对你的通知点了表情';
+  }
+
+  @override
+  String inbox_member_joined(String name) {
+    return '$name 进了小屋 🏠';
+  }
+
+  @override
+  String get inbox_kicked => '你已离开该小屋';
+
+  @override
+  String get inbox_dissolved => '小屋已解散';
+
+  @override
+  String get inbox_code_void => '小屋已满，你的邀请码已失效';
+
+  @override
+  String inbox_checkin_nudge(String name) {
+    return '$name 打卡了 ✨';
+  }
+
+  @override
+  String inbox_member_leaving(String name) {
+    return '$name 申请注销账号，3 天后将离开小屋';
+  }
+
+  @override
+  String inbox_member_returned(String name) {
+    return '$name 回到小屋啦 🏠';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3518,4 +3680,85 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings_analytics_desc => '幫助我們改進 PetBridge，不包含聊天內容。';
+
+  @override
+  String get chat_reply_daily => '今天在這間小屋的回覆已經發滿了，明天再來';
+
+  @override
+  String get chat_reply_action => '回覆';
+
+  @override
+  String get chat_reply_hint => '回覆樓主…';
+
+  @override
+  String chat_reply_view_all(int count) {
+    return '查看全部 $count 則回覆';
+  }
+
+  @override
+  String get chat_replies_title => '回覆';
+
+  @override
+  String get chat_notice_gone => '該通知已不存在';
+
+  @override
+  String get chat_reaction_add => '新增表情';
+
+  @override
+  String get inbox_title => '通知';
+
+  @override
+  String get inbox_read_all => '全部已讀';
+
+  @override
+  String get inbox_empty => '還沒有通知';
+
+  @override
+  String inbox_notice_new(String name) {
+    return '$name 發了一則通知';
+  }
+
+  @override
+  String inbox_notice_reply(String name) {
+    return '$name 回覆了你的通知';
+  }
+
+  @override
+  String inbox_notice_reaction(String name) {
+    return '$name 對你的通知點了表情';
+  }
+
+  @override
+  String inbox_notice_reaction_many(String name, int count, int others) {
+    return '$name 等 $count 人對你的通知點了表情';
+  }
+
+  @override
+  String inbox_member_joined(String name) {
+    return '$name 進了小屋 🏠';
+  }
+
+  @override
+  String get inbox_kicked => '你已離開該小屋';
+
+  @override
+  String get inbox_dissolved => '小屋已解散';
+
+  @override
+  String get inbox_code_void => '小屋已滿，你的邀請碼已失效';
+
+  @override
+  String inbox_checkin_nudge(String name) {
+    return '$name 打卡了 ✨';
+  }
+
+  @override
+  String inbox_member_leaving(String name) {
+    return '$name 申請註銷帳號，3 天後將離開小屋';
+  }
+
+  @override
+  String inbox_member_returned(String name) {
+    return '$name 回到小屋啦 🏠';
+  }
 }

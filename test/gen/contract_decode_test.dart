@@ -74,6 +74,7 @@ void main() {
   Map<String, Object?> message({
     String? clientMsgId,
     Map<String, Object?>? delivery,
+    String? parentId,
   }) => {
     'id': '0193a1b2-0000-7000-8000-000000000001',
     'room_id': '6f1c2a9e-3b7d-4c1e-9a2f-1d2e3f4a5b6c',
@@ -92,7 +93,21 @@ void main() {
     'polish_requested': false,
     'created_at': '2026-11-25T01:02:03.456Z',
     'delivery': delivery,
+    'parent_id': parentId,
   };
+
+  test("MessageView carries a reply's parent_id", () {
+    const parent = '0193a1b2-0000-7000-8000-0000000000aa';
+    expect(MessageView.fromJson(message()).parentId, isNull);
+    expect(MessageView.fromJson(message(parentId: parent)).parentId, parent);
+  });
+
+  test('MessageView without parent_id is a top-level message', () {
+    // A server without the field (old build, unmigrated database) must not
+    // make every message undecodable.
+    final json = message()..remove('parent_id');
+    expect(MessageView.fromJson(json).parentId, isNull);
+  });
 
   test('MessageView decodes the sender view with null delivery', () {
     final view = MessageView.fromJson(message(clientMsgId: 'c1'));

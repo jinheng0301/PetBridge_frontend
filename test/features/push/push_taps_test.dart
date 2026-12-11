@@ -39,6 +39,7 @@ void main() {
         Routes.dmPath('r1', 'p1'),
       );
       expect(routeForTap(tap('message')), Routes.noticePath('r1'));
+      expect(routeForTap(tap('notice_reply')), Routes.noticePath('r1'));
       for (final t in [
         'member_joined',
         'checkin_nudge',

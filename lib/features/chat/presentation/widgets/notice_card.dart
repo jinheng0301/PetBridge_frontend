@@ -17,6 +17,7 @@ class NoticeCard extends StatelessWidget {
     this.onDiscard,
     this.onPolish,
     this.onLongPress,
+    this.footer,
     super.key,
   });
 
@@ -37,6 +38,9 @@ class NoticeCard extends StatelessWidget {
 
   /// Report or block the sender.
   final VoidCallback? onLongPress;
+
+  /// Under a sent notice: its reactions and replies.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +82,7 @@ class NoticeCard extends StatelessWidget {
                 MessageBody(message: message, name: shown),
                 if (onPolish != null && canPolish(message))
                   PolishButton(onPolish: onPolish!),
+                ?footer,
               ],
             ),
             UnsentEntry(:final item) => Column(

@@ -109,10 +109,14 @@ Map<String, Object?> messageJson(ChatMessage m) => {
     'nickname': m.senderNickname,
     'pet_type': m.senderPet,
   },
-  'scope': m.conversation is NoticeConversation ? 'room' : 'dm',
+  'scope': m.conversation is DmConversation ? 'dm' : 'room',
   'to_user_id': switch (m.conversation) {
-    NoticeConversation() => null,
+    NoticeConversation() || ReplyConversation() => null,
     DmConversation(:final peerId) => m.mine ? peerId : kMe,
+  },
+  'parent_id': switch (m.conversation) {
+    ReplyConversation(:final parentId) => parentId,
+    _ => null,
   },
   'kind': m.kind.name,
   'phrase_id': m.phraseId,

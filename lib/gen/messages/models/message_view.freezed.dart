@@ -27,20 +27,20 @@ $MessageViewCopyWith<MessageView> get copyWith => _$MessageViewCopyWithImpl<Mess
 @override
 bool operator ==(Object other) {
   final _this = this as MessageView;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessageView&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.roomId, _this.roomId) || other.roomId == _this.roomId)&&(identical(other.sender, _this.sender) || other.sender == _this.sender)&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&(identical(other.toUserId, _this.toUserId) || other.toUserId == _this.toUserId)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.phraseId, _this.phraseId) || other.phraseId == _this.phraseId)&&(identical(other.srcLang, _this.srcLang) || other.srcLang == _this.srcLang)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.clientMsgId, _this.clientMsgId) || other.clientMsgId == _this.clientMsgId)&&(identical(other.polishRequested, _this.polishRequested) || other.polishRequested == _this.polishRequested)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.delivery, _this.delivery) || other.delivery == _this.delivery)&&const DeepCollectionEquality().equals(other.additionalProperties, _this.additionalProperties));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessageView&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.roomId, _this.roomId) || other.roomId == _this.roomId)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.sender, _this.sender) || other.sender == _this.sender)&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&(identical(other.toUserId, _this.toUserId) || other.toUserId == _this.toUserId)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.phraseId, _this.phraseId) || other.phraseId == _this.phraseId)&&(identical(other.srcLang, _this.srcLang) || other.srcLang == _this.srcLang)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.clientMsgId, _this.clientMsgId) || other.clientMsgId == _this.clientMsgId)&&(identical(other.polishRequested, _this.polishRequested) || other.polishRequested == _this.polishRequested)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.delivery, _this.delivery) || other.delivery == _this.delivery)&&const DeepCollectionEquality().equals(other.additionalProperties, _this.additionalProperties));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MessageView;
-  return Object.hash(runtimeType,_this.id,_this.roomId,_this.sender,_this.scope,_this.toUserId,_this.kind,_this.phraseId,_this.srcLang,_this.text,_this.clientMsgId,_this.polishRequested,_this.createdAt,_this.delivery,const DeepCollectionEquality().hash(_this.additionalProperties));
+  return Object.hash(runtimeType,_this.id,_this.roomId,_this.parentId,_this.sender,_this.scope,_this.toUserId,_this.kind,_this.phraseId,_this.srcLang,_this.text,_this.clientMsgId,_this.polishRequested,_this.createdAt,_this.delivery,const DeepCollectionEquality().hash(_this.additionalProperties));
 }
 
 @override
 String toString() {
   final _this = this as MessageView;
-  return 'MessageView(id: ${_this.id}, roomId: ${_this.roomId}, sender: ${_this.sender}, scope: ${_this.scope}, toUserId: ${_this.toUserId}, kind: ${_this.kind}, phraseId: ${_this.phraseId}, srcLang: ${_this.srcLang}, text: ${_this.text}, clientMsgId: ${_this.clientMsgId}, polishRequested: ${_this.polishRequested}, createdAt: ${_this.createdAt}, delivery: ${_this.delivery}, additionalProperties: ${_this.additionalProperties})';
+  return 'MessageView(id: ${_this.id}, roomId: ${_this.roomId}, parentId: ${_this.parentId}, sender: ${_this.sender}, scope: ${_this.scope}, toUserId: ${_this.toUserId}, kind: ${_this.kind}, phraseId: ${_this.phraseId}, srcLang: ${_this.srcLang}, text: ${_this.text}, clientMsgId: ${_this.clientMsgId}, polishRequested: ${_this.polishRequested}, createdAt: ${_this.createdAt}, delivery: ${_this.delivery}, additionalProperties: ${_this.additionalProperties})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $MessageViewCopyWith<$Res>  {
   factory $MessageViewCopyWith(MessageView value, $Res Function(MessageView) _then) = _$MessageViewCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(required: true, disallowNullValue: true) String id,@JsonKey(name: "room_id", required: true, disallowNullValue: true) String roomId,@JsonKey(required: true, disallowNullValue: true) SenderInfo sender,@JsonKey(required: true, disallowNullValue: true, fromJson: MessageView._read_scope, toJson: MessageView._write_scope) MessageViewScope scope,@JsonKey(name: "to_user_id", required: true) String? toUserId,@JsonKey(required: true, disallowNullValue: true, fromJson: MessageView._read_kind, toJson: MessageView._write_kind) MessageViewKind kind,@JsonKey(name: "phrase_id", required: true) String? phraseId,@JsonKey(name: "src_lang", required: true, disallowNullValue: true, fromJson: MessageView._read_srcLang, toJson: MessageView._write_srcLang) MessageViewSrcLang srcLang,@JsonKey(required: true, disallowNullValue: true) String text,@JsonKey(name: "client_msg_id", required: true) String? clientMsgId,@JsonKey(name: "polish_requested", required: true, disallowNullValue: true) bool polishRequested,@JsonKey(name: "created_at", required: true, disallowNullValue: true, fromJson: MessageView._read_createdAt, toJson: MessageView._write_createdAt) DateTime createdAt,@JsonKey(required: true) DeliveryView? delivery,@JsonKey(readValue: MessageView._extras, fromJson: MessageView._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
+@JsonKey(required: true, disallowNullValue: true) String id,@JsonKey(name: "room_id", required: true, disallowNullValue: true) String roomId,@JsonKey(name: "parent_id", includeIfNull: false) String? parentId,@JsonKey(required: true, disallowNullValue: true) SenderInfo sender,@JsonKey(required: true, disallowNullValue: true, fromJson: MessageView._read_scope, toJson: MessageView._write_scope) MessageViewScope scope,@JsonKey(name: "to_user_id", required: true) String? toUserId,@JsonKey(required: true, disallowNullValue: true, fromJson: MessageView._read_kind, toJson: MessageView._write_kind) MessageViewKind kind,@JsonKey(name: "phrase_id", required: true) String? phraseId,@JsonKey(name: "src_lang", required: true, disallowNullValue: true, fromJson: MessageView._read_srcLang, toJson: MessageView._write_srcLang) MessageViewSrcLang srcLang,@JsonKey(required: true, disallowNullValue: true) String text,@JsonKey(name: "client_msg_id", required: true) String? clientMsgId,@JsonKey(name: "polish_requested", required: true, disallowNullValue: true) bool polishRequested,@JsonKey(name: "created_at", required: true, disallowNullValue: true, fromJson: MessageView._read_createdAt, toJson: MessageView._write_createdAt) DateTime createdAt,@JsonKey(required: true) DeliveryView? delivery,@JsonKey(readValue: MessageView._extras, fromJson: MessageView._readExtras, includeToJson: false) Map<String, Object?> additionalProperties
 });
 
 
@@ -68,11 +68,12 @@ class _$MessageViewCopyWithImpl<$Res>
 
 /// Create a copy of MessageView
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? roomId = null,Object? sender = null,Object? scope = null,Object? toUserId = freezed,Object? kind = null,Object? phraseId = freezed,Object? srcLang = null,Object? text = null,Object? clientMsgId = freezed,Object? polishRequested = null,Object? createdAt = null,Object? delivery = freezed,Object? additionalProperties = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? roomId = null,Object? parentId = freezed,Object? sender = null,Object? scope = null,Object? toUserId = freezed,Object? kind = null,Object? phraseId = freezed,Object? srcLang = null,Object? text = null,Object? clientMsgId = freezed,Object? polishRequested = null,Object? createdAt = null,Object? delivery = freezed,Object? additionalProperties = null,}) {
   return _then(MessageView(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
-as String,sender: null == sender ? _self.sender : sender // ignore: cast_nullable_to_non_nullable
+as String,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
+as String?,sender: null == sender ? _self.sender : sender // ignore: cast_nullable_to_non_nullable
 as SenderInfo,scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
 as MessageViewScope,toUserId: freezed == toUserId ? _self.toUserId : toUserId // ignore: cast_nullable_to_non_nullable
 as String?,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable

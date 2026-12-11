@@ -18,6 +18,7 @@ SendMessageRequest _$SendMessageRequestFromJson(Map<String, dynamic> json) {
       'scope',
       'to_user_id',
       'polish',
+      'parent_id',
     ],
   );
   return SendMessageRequest(
@@ -36,6 +37,7 @@ SendMessageRequest _$SendMessageRequestFromJson(Map<String, dynamic> json) {
         : SendMessageRequest._read_polish(
             SendMessageRequest._presentValue(json, 'polish') as Object,
           ),
+    parentId: json['parent_id'] as String?,
     additionalProperties:
         SendMessageRequest._extras(json, 'additionalProperties') == null
         ? const {}
@@ -54,4 +56,5 @@ Map<String, dynamic> _$SendMessageRequestToJson(SendMessageRequest instance) =>
       'scope': ?SendMessageRequest._write_scope(instance.scope),
       'to_user_id': ?instance.toUserId,
       'polish': ?SendMessageRequest._write_polish(instance.polish),
+      'parent_id': ?instance.parentId,
     };

@@ -12,6 +12,7 @@ import 'package:petbridge/features/chat/application/chat_message.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/conversation_list.dart';
 import 'package:petbridge/features/chat/application/unread.dart';
+import 'package:petbridge/features/inbox/presentation/inbox_bell.dart';
 import 'package:petbridge/features/pet/presentation/pet_catalog.dart';
 import 'package:petbridge/features/pet/presentation/pet_view.dart';
 import 'package:petbridge/features/room/application/room.dart';
@@ -67,14 +68,24 @@ class _Conversations extends ConsumerWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 9, 12, 6),
-          child: RoomTopBar(
-            title: roomTitle(l, room),
-            memberCount: view?.memberCount ?? room.memberCount,
-            capacity: view?.capacity ?? room.capacity,
-            canSwitch: rooms.length > 1,
-            onSwitch: () => switchToNextRoom(ref, rooms, room),
-            dot: ref.watch(otherRoomUnreadProvider(room.id)),
+          padding: const EdgeInsets.fromLTRB(12, 9, 4, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: RoomTopBar(
+                    title: roomTitle(l, room),
+                    memberCount: view?.memberCount ?? room.memberCount,
+                    capacity: view?.capacity ?? room.capacity,
+                    canSwitch: rooms.length > 1,
+                    onSwitch: () => switchToNextRoom(ref, rooms, room),
+                    dot: ref.watch(otherRoomUnreadProvider(room.id)),
+                  ),
+                ),
+              ),
+              const InboxBell(),
+            ],
           ),
         ),
         Expanded(
@@ -217,7 +228,8 @@ class _ConversationTile extends ConsumerWidget {
         roomId,
         peerId,
       ),
-      NoticeConversation(:final roomId) => Routes.noticePath(roomId),
+      NoticeConversation(:final roomId) ||
+      ReplyConversation(:final roomId) => Routes.noticePath(roomId),
     };
     unawaited(context.push(path));
   }

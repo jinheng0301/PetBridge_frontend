@@ -2239,6 +2239,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Helps us improve PetBridge. Never includes your chats.'**
   String get settings_analytics_desc;
+
+  /// RATE_LIMITED on a reply with reason reply_daily.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached today\'s replies in this room. Try again tomorrow'**
+  String get chat_reply_daily;
+
+  /// Button under a notice that opens the reply box.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get chat_reply_action;
+
+  /// Hint of the reply box under a notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to the poster…'**
+  String get chat_reply_hint;
+
+  /// Link under a notice with more than two replies.
+  ///
+  /// In en, this message translates to:
+  /// **'View all {count} replies'**
+  String chat_reply_view_all(int count);
+
+  /// Title of the page with all replies to one notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get chat_replies_title;
+
+  /// Shown when an inbox item or link points to a notice that was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This notice is no longer available'**
+  String get chat_notice_gone;
+
+  /// Tooltip of the add-emoji button under a notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reaction'**
+  String get chat_reaction_add;
+
+  /// Title of the inbox page and tooltip of the bell.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get inbox_title;
+
+  /// Inbox action that marks every item read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get inbox_read_all;
+
+  /// Empty inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get inbox_empty;
+
+  /// Inbox item: a new room notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} posted a notice'**
+  String inbox_notice_new(String name);
+
+  /// Inbox item: a reply to the user's notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} replied to your notice'**
+  String inbox_notice_reply(String name);
+
+  /// Inbox item: one person reacted to the user's notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reacted to your notice'**
+  String inbox_notice_reaction(String name);
+
+  /// Inbox item: several people reacted; count is everyone, others is count - 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {others} others reacted to your notice'**
+  String inbox_notice_reaction_many(String name, int count, int others);
+
+  /// Inbox item: someone joined.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined the cabin 🏠'**
+  String inbox_member_joined(String name);
+
+  /// Inbox item: the user was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve left the cabin'**
+  String get inbox_kicked;
+
+  /// Inbox item: the room was dissolved.
+  ///
+  /// In en, this message translates to:
+  /// **'The cabin was closed'**
+  String get inbox_dissolved;
+
+  /// Inbox item: the user's invite code stopped working.
+  ///
+  /// In en, this message translates to:
+  /// **'The cabin is full, so your invite code no longer works'**
+  String get inbox_code_void;
+
+  /// Inbox item: a roommate checked in.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} checked in ✨'**
+  String inbox_checkin_nudge(String name);
+
+  /// Inbox item: a roommate asked to delete their account.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asked to delete their account and will leave in 3 days'**
+  String inbox_member_leaving(String name);
+
+  /// Inbox item: a roommate withdrew their deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is back in the cabin 🏠'**
+  String inbox_member_returned(String name);
 }
 
 class _AppLocalizationsDelegate

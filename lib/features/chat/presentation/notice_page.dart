@@ -10,6 +10,7 @@ import 'package:petbridge/features/chat/application/chat_sync.dart';
 import 'package:petbridge/features/chat/application/conversation.dart';
 import 'package:petbridge/features/chat/application/conversation_entries.dart';
 import 'package:petbridge/features/chat/presentation/chat_route_guard.dart';
+import 'package:petbridge/features/chat/presentation/message_safety.dart';
 import 'package:petbridge/features/chat/presentation/sender_name.dart';
 import 'package:petbridge/features/chat/presentation/widgets/deliver_in.dart';
 import 'package:petbridge/features/chat/presentation/widgets/input_bar.dart';
@@ -17,14 +18,13 @@ import 'package:petbridge/features/chat/presentation/widgets/message_list.dart';
 import 'package:petbridge/features/chat/presentation/widgets/notice_card.dart';
 import 'package:petbridge/features/chat/presentation/widgets/phrase_bar.dart';
 import 'package:petbridge/features/chat/presentation/widgets/polish_toggle.dart';
+import 'package:petbridge/features/chat/presentation/widgets/reaction_bar.dart';
+import 'package:petbridge/features/chat/presentation/widgets/reply_section.dart';
 import 'package:petbridge/features/chat/presentation/widgets/send_notices.dart';
 import 'package:petbridge/features/room/application/room.dart';
 import 'package:petbridge/features/room/application/room_view.dart';
 import 'package:petbridge/features/room/application/rooms_provider.dart';
 import 'package:petbridge/features/room/presentation/room_member_name.dart';
-import 'package:petbridge/features/safety/application/blocks.dart';
-import 'package:petbridge/features/safety/presentation/person_sheet.dart';
-import 'package:petbridge/features/safety/presentation/safety_actions.dart';
 
 /// The room's notice board (spec 6.4): everyone's notices as full-width
 /// cards, the user's own marked "me". Nothing can be posted while the user
@@ -56,30 +56,18 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
     BuildContext context,
     ChatMessage message,
     String name,
-  ) async {
-    final action = await showPersonSheet(
-      context,
-      title: name,
-      blocked: ref.read(isBlockedProvider(message.senderId)),
-      forMessage: true,
-    );
-    if (action == null || !context.mounted) return;
-    await runPersonAction(
-      context,
-      ref,
-      action,
-      roomId: widget.room.id,
-      userId: message.senderId,
-      name: name,
-      petType: message.senderPet,
-      messageId: message.id,
-    );
-  }
+  ) => openMessageSafety(
+    context,
+    ref,
+    roomId: widget.room.id,
+    message: message,
+    name: name,
+  );
 
   /// The list as last built: kept while names stay the same, so presence
   /// updates do not rebuild it.
   Widget? _list;
-  (RoomNames, ChatSender?, ChatSync?, AppLocalizations, String, String?)?
+  (RoomNames, ChatSender?, ChatSync?, AppLocalizations, String, String?, bool)?
   _listFor;
 
   /// Whether the next text is polished. Off with each visit.
@@ -92,8 +80,9 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
     ChatSync? sync,
     String myName,
     String? myPet,
+    bool canReply,
   ) {
-    final key = (names, sender, sync, l, myName, myPet);
+    final key = (names, sender, sync, l, myName, myPet, canReply);
     final list = _list;
     if (list != null && _listFor == key) return list;
     _listFor = key;
@@ -111,6 +100,18 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
                 ? null
                 : () =>
                       _safety(context, message, senderName(l, message, names)),
+            footer: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ReactionBar(roomId: widget.room.id, messageId: message.id),
+                ReplySection(
+                  notice: message,
+                  enabled: canReply,
+                  nameOf: (r) => r.mine ? myName : senderName(l, r, names),
+                ),
+              ],
+            ),
           ),
           UnsentEntry(:final item) => NoticeCard(
             entry: entry,
@@ -157,7 +158,17 @@ class _NoticeViewState extends ConsumerState<_NoticeView> {
       body: SendNotices(
         child: Column(
           children: [
-            Expanded(child: _messages(l, names, sender, sync, myName, myPet)),
+            Expanded(
+              child: _messages(
+                l,
+                names,
+                sender,
+                sync,
+                myName,
+                myPet,
+                memberCount > 1,
+              ),
+            ),
             PhraseBar(conversation: c, enabled: memberCount > 1),
             InputBar(
               hint: l.chat_notice_hint,

@@ -57,6 +57,7 @@ class _SendNoticesState extends ConsumerState<SendNotices> {
             SendNotice.polishUsedUp => l.chat_polish_used_up,
             SendNotice.rateLimited => l.chat_rate_limited,
             SendNotice.noticeDaily => l.chat_notice_daily,
+            SendNotice.replyDaily => l.chat_reply_daily,
           }),
         ),
       );

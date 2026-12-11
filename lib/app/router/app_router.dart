@@ -10,8 +10,10 @@ import 'package:petbridge/features/auth/presentation/splash_page.dart';
 import 'package:petbridge/features/chat/presentation/chat_tab.dart';
 import 'package:petbridge/features/chat/presentation/dm_page.dart';
 import 'package:petbridge/features/chat/presentation/notice_page.dart';
+import 'package:petbridge/features/chat/presentation/replies_page.dart';
 import 'package:petbridge/features/home/presentation/home_shell.dart';
 import 'package:petbridge/features/home/presentation/me_tab.dart';
+import 'package:petbridge/features/inbox/presentation/inbox_page.dart';
 import 'package:petbridge/features/invite/presentation/bag_tab.dart';
 import 'package:petbridge/features/invite/presentation/join_page.dart';
 import 'package:petbridge/features/invite/presentation/share_page.dart';
@@ -89,6 +91,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.roomNotice,
         builder: (_, state) => NoticePage(roomId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: Routes.inbox, builder: (_, _) => const InboxPage()),
+      GoRoute(
+        path: Routes.noticeReplies,
+        builder: (_, state) => RepliesPage(
+          roomId: state.pathParameters['id']!,
+          noticeId: state.pathParameters['messageId']!,
+        ),
       ),
       GoRoute(
         path: Routes.roomDm,

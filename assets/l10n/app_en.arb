@@ -1708,5 +1708,140 @@
   "settings_analytics_desc": "Helps us improve PetBridge. Never includes your chats.",
   "@settings_analytics_desc": {
     "description": "Settings switch subtitle under settings_analytics"
+  },
+  "chat_reply_daily": "You've reached today's replies in this room. Try again tomorrow",
+  "@chat_reply_daily": {
+    "description": "RATE_LIMITED on a reply with reason reply_daily."
+  },
+  "chat_reply_action": "Reply",
+  "@chat_reply_action": {
+    "description": "Button under a notice that opens the reply box."
+  },
+  "chat_reply_hint": "Reply to the poster…",
+  "@chat_reply_hint": {
+    "description": "Hint of the reply box under a notice."
+  },
+  "chat_reply_view_all": "View all {count} replies",
+  "@chat_reply_view_all": {
+    "description": "Link under a notice with more than two replies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chat_replies_title": "Replies",
+  "@chat_replies_title": {
+    "description": "Title of the page with all replies to one notice."
+  },
+  "chat_notice_gone": "This notice is no longer available",
+  "@chat_notice_gone": {
+    "description": "Shown when an inbox item or link points to a notice that was removed."
+  },
+  "chat_reaction_add": "Add a reaction",
+  "@chat_reaction_add": {
+    "description": "Tooltip of the add-emoji button under a notice."
+  },
+  "inbox_title": "Notifications",
+  "@inbox_title": {
+    "description": "Title of the inbox page and tooltip of the bell."
+  },
+  "inbox_read_all": "Mark all read",
+  "@inbox_read_all": {
+    "description": "Inbox action that marks every item read."
+  },
+  "inbox_empty": "No notifications yet",
+  "@inbox_empty": {
+    "description": "Empty inbox."
+  },
+  "inbox_notice_new": "{name} posted a notice",
+  "@inbox_notice_new": {
+    "description": "Inbox item: a new room notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbox_notice_reply": "{name} replied to your notice",
+  "@inbox_notice_reply": {
+    "description": "Inbox item: a reply to the user's notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbox_notice_reaction": "{name} reacted to your notice",
+  "@inbox_notice_reaction": {
+    "description": "Inbox item: one person reacted to the user's notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbox_notice_reaction_many": "{name} and {others} others reacted to your notice",
+  "@inbox_notice_reaction_many": {
+    "description": "Inbox item: several people reacted; count is everyone, others is count - 1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "others": {
+        "type": "int"
+      }
+    }
+  },
+  "inbox_member_joined": "{name} joined the cabin 🏠",
+  "@inbox_member_joined": {
+    "description": "Inbox item: someone joined.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbox_kicked": "You've left the cabin",
+  "@inbox_kicked": {
+    "description": "Inbox item: the user was removed."
+  },
+  "inbox_dissolved": "The cabin was closed",
+  "@inbox_dissolved": {
+    "description": "Inbox item: the room was dissolved."
+  },
+  "inbox_code_void": "The cabin is full, so your invite code no longer works",
+  "@inbox_code_void": {
+    "description": "Inbox item: the user's invite code stopped working."
+  },
+  "inbox_checkin_nudge": "{name} checked in ✨",
+  "@inbox_checkin_nudge": {
+    "description": "Inbox item: a roommate checked in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbox_member_leaving": "{name} asked to delete their account and will leave in 3 days",
+  "@inbox_member_leaving": {
+    "description": "Inbox item: a roommate asked to delete their account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inbox_member_returned": "{name} is back in the cabin 🏠",
+  "@inbox_member_returned": {
+    "description": "Inbox item: a roommate withdrew their deletion.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

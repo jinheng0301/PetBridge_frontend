@@ -361,13 +361,46 @@ class ChatStore {
       _watch([_db.messages], () async {
         final newest = _db.selectOnly(_db.messages)
           ..addColumns([_db.messages.id.max()])
-          ..where(_db.messages.roomId.equals(roomId))
+          ..where(
+            _db.messages.roomId.equals(roomId) &
+                _db.messages.conversationKey
+                    .like('${ReplyConversation.prefix}%')
+                    .not(),
+          )
           ..groupBy([_db.messages.conversationKey]);
         final rows = await (_db.select(
           _db.messages,
         )..where((t) => t.id.isInQuery(newest))).get();
         return {for (final row in rows) row.conversationKey: _message(row)};
       });
+
+  /// Per notice id, how many replies it has here and the newest two of
+  /// them, oldest first.
+  Stream<Map<String, ({int count, List<ChatMessage> latest})>>
+  watchReplySummary(String roomId) => _watch([_db.messages], () async {
+    final rows =
+        await (_db.select(_db.messages)
+              ..where(
+                (t) =>
+                    t.roomId.equals(roomId) &
+                    t.conversationKey.like('${ReplyConversation.prefix}%'),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+            .get();
+    final out = <String, ({int count, List<ChatMessage> latest})>{};
+    for (final row in rows) {
+      final parent = row.conversationKey.substring(
+        ReplyConversation.prefix.length,
+      );
+      final seen = out[parent];
+      final latest = [...?seen?.latest, _message(row)];
+      out[parent] = (
+        count: (seen?.count ?? 0) + 1,
+        latest: latest.length > 2 ? latest.sublist(latest.length - 2) : latest,
+      );
+    }
+    return out;
+  });
 
   // Unread
 
@@ -389,6 +422,8 @@ class ChatStore {
               'LEFT JOIN conversations c ON c.room_id = m.room_id '
               'AND c.conversation_key = m.conversation_key '
               'WHERE m.room_id = ?1 AND m.mine = 0 '
+              // Replies are told about in the inbox, not counted here.
+              "AND m.conversation_key NOT LIKE 'reply:%' "
               "AND m.id > MAX(?2, COALESCE(c.last_read_id, ''), "
               'COALESCE((SELECT MAX(o.id) FROM messages o '
               'WHERE o.room_id = m.room_id '
