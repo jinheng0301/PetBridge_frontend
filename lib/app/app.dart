@@ -47,6 +47,7 @@ class PetBridgeApp extends ConsumerWidget {
       ..watch(analyticsUserPropsProvider);
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
+      debugShowCheckedModeBanner: false,
       locale: ref.watch(uiLocaleProvider),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),
