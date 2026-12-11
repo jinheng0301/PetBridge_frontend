@@ -1,0 +1,6 @@
+# Copy to android/key.properties (not in git) and fill in.
+# storeFile is relative to android/app/, or an absolute path with forward slashes.
+storeFile=C:/Users/<you>/petbridge-release.jks
+storePassword=<keystore password>
+keyAlias=petbridge
+keyPassword=<key password>
