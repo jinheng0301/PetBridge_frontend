@@ -25,31 +25,18 @@ task up
 task migrate
 ```
 
-## B. 日常开发：模拟器 + 开发登录
+## B. 启动后端（模拟器和真机共用，只开一个）
 
-1. 后端 `.env`：`DEV_LOGIN_ENABLED=true`、`APP_HOST=127.0.0.1`
-2. 启动后端：
+模拟器和真机连的是**同一个后端**，可以同时使用，切换时不用改 `.env`。
 
-```powershell
-task run
-```
-
-3. 启动 App：
-
-```powershell
-flutter run --dart-define-from-file=env/dev_android.json
-```
-
-模拟器通过 `10.0.2.2` 访问的就是电脑的 `127.0.0.1`，不需要 ngrok。种子账号与验证码见前端 TRD 19.5。
-
-## C. 真机：装 APK，经 ngrok 连本机后端（内测）
-
-1. 后端 `.env`：`DEV_LOGIN_ENABLED=false`、`APP_HOST=127.0.0.1`、`TRUSTED_PROXIES=127.0.0.1,::1`，并填好 `GOOGLE_CLIENT_ID`
-2. 开两个窗口，分别运行：
+1. 后端 `.env`（设一次就好）：`DEV_LOGIN_ENABLED=true`、`APP_HOST=127.0.0.1`、`TRUSTED_PROXIES=127.0.0.1,::1`，并填好 `GOOGLE_CLIENT_ID`。
+2. 在后端目录开一个窗口，一直开着：
 
 ```powershell
 task run
 ```
+
+3. 要用真机时，再开一个窗口启动 ngrok（只用模拟器可以不开）：
 
 ```powershell
 ngrok http --url=<你的 ngrok 域名> 127.0.0.1:8090
@@ -57,19 +44,42 @@ ngrok http --url=<你的 ngrok 域名> 127.0.0.1:8090
 
 一定写明 `127.0.0.1:8090`：只写 `8090` 时 ngrok 会先走 IPv6，可能连到别的进程。
 
-3. 手机上直接打开已安装的 App。测试期间电脑不能关机或睡眠。
+> 开发登录只回应本机直连的请求（模拟器的 `10.0.2.2`、本机 curl），经 ngrok 进来的请求一律 404，所以开着 ngrok、同时开着开发登录也安全。
 
-想把改过的代码直接装到这台手机上（不走发版流程），用 USB 连上手机后运行下面这条。它用正式密钥签名，能覆盖已安装的内测版，但没有热重载：
+## C. 模拟器：开发登录
+
+在本仓库目录运行。先启动模拟器（已经开着就跳过；名字用 `flutter emulators` 查）：
+
+```powershell
+flutter emulators --launch Medium_Phone
+```
+
+```powershell
+flutter run -d emulator-5554 --dart-define-from-file=env/dev_android.json
+```
+
+登录页的“开发登录”填种子邮箱，如 `dev-a@local` … `dev-f@local`。模拟器通过 `10.0.2.2` 访问的就是电脑的 `127.0.0.1`，不需要 ngrok。种子账号与验证码见前端 TRD 19.5。
+
+## D. 真机：Google 登录，经 ngrok（内测）
+
+需要 B 的 `task run` 和 ngrok 都开着。测试期间电脑不能关机或睡眠。
+
+- **已装好内测 APK**：手机上直接打开 App，不用跑任何命令。
+- **想把改过的代码装到这台手机上**（不走发版流程）：用 USB 连上手机，先查手机 ID：
+
+```powershell
+flutter devices
+```
+
+再另开一个窗口运行。它用正式密钥签名，能覆盖已安装的内测版，但没有热重载：
 
 ```powershell
 flutter run --release -d <手机ID> --dart-define-from-file=env/tester.json
 ```
 
-手机 ID 用 `flutter devices` 查。
+真机只能用 Google 登录（开发登录经 ngrok 会 404）。模拟器和真机可以同时跑，各开一个 `flutter run` 窗口。
 
-> B 和 C 的 `.env` 有冲突：开发登录在 B 里要开，在 C 里必须关（C 对公网开放）。切换场景时改 `.env`，然后重启后端。
-
-## D. 各种“重启”
+## E. 各种“重启”
 
 | 想做什么 | 怎么做 |
 | :-- | :-- |
@@ -79,15 +89,15 @@ flutter run --release -d <手机ID> --dart-define-from-file=env/tester.json
 | 后端改了 `.env` 或 Go 代码 | 在 `task run` 的窗口按 `Ctrl+C`，再运行 `task run` |
 | ngrok 断开，或电脑重启过 | 重新运行 `ngrok http ...` |
 
-## E. 不确定有几个后端在跑
+## F. 改了配置或代码却不生效：检查是不是旧后端
 
 ```powershell
-netstat -ano | findstr ":8090"
+Get-NetTCPConnection -LocalPort 8090 -State Listen | ForEach-Object { Get-Process -Id $_.OwningProcess | Select-Object Id, ProcessName, StartTime }
 ```
 
-`LISTENING` 只应该有一行。有多行时，到各个终端窗口按 `Ctrl+C` 停掉多余的。
+只应该有一行，而且 `StartTime` 应该是你最近一次 `task run` 的时间。时间更早，说明请求进的是没读到新 `.env` / 新代码的旧后端（模拟器开发登录 404 就是这样来的）：到各个终端窗口按 `Ctrl+C` 停掉，找不到窗口就 `Stop-Process -Id <Id>`，再重新 `task run`。
 
-## F. 发新版内测 APK
+## G. 发新版内测 APK
 
 第一次准备（只做一次）：生成签名密钥、登记 SHA-1、填写 `android/key.properties`（模板 `android/key.properties.example`）与 `env/tester.json`（模板 `env/tester.example.json`），步骤见前端 TRD 19.3。这两个文件和密钥都不进仓库。
 
