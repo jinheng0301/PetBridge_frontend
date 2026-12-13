@@ -65,3 +65,6 @@ android/key.properties
 
 # Firebase client config: each machine downloads its own (the repo is public)
 android/app/google-services.json
+
+# Crashlytics symbol upload tool, downloaded per machine
+/.crashlytics/
