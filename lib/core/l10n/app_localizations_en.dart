@@ -938,6 +938,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_logout_confirm => 'Log out?';
 
   @override
+  String get home_exit_title => 'Leaving already?';
+
+  @override
+  String get home_exit_body => 'I\'ll be right here waiting for you~';
+
+  @override
+  String get home_exit_stay => 'Stay a bit';
+
+  @override
+  String get home_exit_leave => 'See you soon';
+
+  @override
   String get settings_delete_account => 'Delete account';
 
   @override

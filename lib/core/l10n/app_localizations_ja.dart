@@ -878,6 +878,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_logout_confirm => 'ログアウトしますか？';
 
   @override
+  String get home_exit_title => 'もう行っちゃうの？';
+
+  @override
+  String get home_exit_body => 'ここでいい子に待ってるね〜';
+
+  @override
+  String get home_exit_stay => 'もう少しいる';
+
+  @override
+  String get home_exit_leave => 'またね';
+
+  @override
   String get settings_delete_account => 'アカウントを削除';
 
   @override

@@ -1243,6 +1243,22 @@
   "@settings_logout_confirm": {
     "description": "Logout confirm dialog title."
   },
+  "home_exit_title": "Leaving already?",
+  "@home_exit_title": {
+    "description": "Exit dialog title, said by the user's pet; shown when Back on a home tab would leave the app."
+  },
+  "home_exit_body": "I'll be right here waiting for you~",
+  "@home_exit_body": {
+    "description": "Exit dialog line under the title, said by the pet."
+  },
+  "home_exit_stay": "Stay a bit",
+  "@home_exit_stay": {
+    "description": "Exit dialog button that keeps the app open."
+  },
+  "home_exit_leave": "See you soon",
+  "@home_exit_leave": {
+    "description": "Exit dialog button that closes the app."
+  },
   "settings_delete_account": "Delete account",
   "@settings_delete_account": {
     "description": "Settings row (red)."

@@ -881,6 +881,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settings_logout_confirm => '로그아웃할까요?';
 
   @override
+  String get home_exit_title => '벌써 가는 거야?';
+
+  @override
+  String get home_exit_body => '여기서 얌전히 기다리고 있을게~';
+
+  @override
+  String get home_exit_stay => '조금 더 있을래';
+
+  @override
+  String get home_exit_leave => '다음에 봐';
+
+  @override
   String get settings_delete_account => '계정 삭제';
 
   @override

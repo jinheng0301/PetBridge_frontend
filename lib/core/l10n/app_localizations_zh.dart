@@ -875,6 +875,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_logout_confirm => '确定退出登录？';
 
   @override
+  String get home_exit_title => '要走了吗？';
+
+  @override
+  String get home_exit_body => '我会乖乖在这里等你回来的～';
+
+  @override
+  String get home_exit_stay => '再陪我一会';
+
+  @override
+  String get home_exit_leave => '下次见';
+
+  @override
   String get settings_delete_account => '删除账号';
 
   @override
@@ -2128,6 +2140,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settings_logout_confirm => '确定退出登录？';
 
   @override
+  String get home_exit_title => '要走了吗？';
+
+  @override
+  String get home_exit_body => '我会乖乖在这里等你回来的～';
+
+  @override
+  String get home_exit_stay => '再陪我一会';
+
+  @override
+  String get home_exit_leave => '下次见';
+
+  @override
   String get settings_delete_account => '删除账号';
 
   @override
@@ -3378,6 +3402,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings_logout_confirm => '確定登出？';
+
+  @override
+  String get home_exit_title => '要走了嗎？';
+
+  @override
+  String get home_exit_body => '我會乖乖在這裡等你回來的～';
+
+  @override
+  String get home_exit_stay => '再陪我一下';
+
+  @override
+  String get home_exit_leave => '下次見';
 
   @override
   String get settings_delete_account => '刪除帳號';

@@ -1718,6 +1718,30 @@ abstract class AppLocalizations {
   /// **'Log out?'**
   String get settings_logout_confirm;
 
+  /// Exit dialog title, said by the user's pet; shown when Back on a home tab would leave the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving already?'**
+  String get home_exit_title;
+
+  /// Exit dialog line under the title, said by the pet.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll be right here waiting for you~'**
+  String get home_exit_body;
+
+  /// Exit dialog button that keeps the app open.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay a bit'**
+  String get home_exit_stay;
+
+  /// Exit dialog button that closes the app.
+  ///
+  /// In en, this message translates to:
+  /// **'See you soon'**
+  String get home_exit_leave;
+
   /// Settings row (red).
   ///
   /// In en, this message translates to:
