@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ import 'package:petbridge/features/chat/application/unread.dart';
 import 'package:petbridge/features/chat/data/chat_store.dart';
 import 'package:petbridge/features/chat/presentation/chat_tab.dart';
 import 'package:petbridge/features/chat/presentation/notice_page.dart';
+import 'package:petbridge/features/home/presentation/exit_dialog.dart';
 import 'package:petbridge/features/home/presentation/home_shell.dart';
 import 'package:petbridge/features/home/presentation/me_tab.dart';
 import 'package:petbridge/features/invite/data/invite_repository.dart';
@@ -155,6 +157,97 @@ void main() {
 
     expect(session.calls, ['logout']);
     expect(find.byType(LoginPage), findsOneWidget);
+  });
+
+  group('Back on a home tab', () {
+    late List<String> platformCalls;
+
+    setUp(() {
+      platformCalls = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            platformCalls.add(call.method);
+            return null;
+          });
+    });
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    for (final (i, tab) in const ['room', 'chat', 'bag', 'me'].indexed) {
+      testWidgets('on the $tab tab asks with the pet before leaving', (
+        tester,
+      ) async {
+        await pumpHome(tester);
+        final labels = [
+          en.home_tab_room,
+          en.home_tab_chat,
+          en.home_tab_bag,
+          en.home_tab_me,
+        ];
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(labels[i]),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ExitDialog), findsOneWidget);
+        expect(find.text(en.home_exit_title), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(ExitDialog),
+            matching: find.byType(PetView),
+          ),
+          findsOneWidget,
+        );
+        expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+      });
+    }
+
+    testWidgets('stay keeps the app open on the same tab', (tester) async {
+      await pumpHome(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('exit-dialog-stay')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExitDialog), findsNothing);
+      expect(find.byType(HomeShell), findsOneWidget);
+      expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+    });
+
+    testWidgets('see you soon leaves the app', (tester) async {
+      await pumpHome(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('exit-dialog-leave')));
+      await tester.pumpAndSettle();
+
+      expect(platformCalls, contains('SystemNavigator.pop'));
+    });
+
+    testWidgets('on a page above a tab just closes the page', (tester) async {
+      await pumpHome(tester);
+      await tester.tap(find.text(en.home_tab_me).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(en.settings_title));
+      await tester.pumpAndSettle();
+      expect(find.byType(MeTab), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExitDialog), findsNothing);
+      expect(find.byType(MeTab), findsOneWidget);
+    });
   });
 
   testWidgets('refreshes rooms on resume', (tester) async {
